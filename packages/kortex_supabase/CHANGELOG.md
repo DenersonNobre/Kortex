@@ -1,4 +1,8 @@
+## 0.1.1
+
+- Translate package documentation (`README.md`, `CHANGELOG.md`, and `pubspec.yaml` description) to English.
+
 ## 0.1.0
 
-- Padronização do pacote `kortex_supabase` com `kortex_core`, estrutura `lib/supabase/`, exemplo e testes.
-- Documentação e prontidão `pub.dev` para `SupabaseBootstrap`, `SupabaseAuthAdapter`, `SupabasePostgrestAdapter` e `SupabaseIncrementalSync`.
+- Standardized `kortex_supabase` package with `kortex_core`, `lib/supabase/` structure, example, and tests.
+- Documentation and `pub.dev` readiness for `SupabaseBootstrap`, `SupabaseAuthAdapter`, `SupabasePostgrestAdapter`, and `SupabaseIncrementalSync`.

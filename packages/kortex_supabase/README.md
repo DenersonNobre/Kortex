@@ -1,15 +1,15 @@
 # kortex_supabase
 
-Adaptadores Kortex para Supabase (Auth, PostgREST e Sync incremental).
+Kortex adapters for Supabase (Auth, PostgREST, and incremental sync).
 
-## Componentes
+## Components
 
-- `SupabaseBootstrap`: inicializa o `Supabase` de forma segura (retornando `bool` em caso de falha ou configuração ausente) e expõe `SupabaseBootstrap.client`.
-- `SupabaseAuthAdapter`: implementa autenticação (`signIn`, `signUp`, `signOut`, sessão atual e stream de estado) sobre o cliente Supabase.
-- `SupabasePostgrestAdapter`: encapsula operações CRUD e consultas tipadas no PostgREST usando os contratos de `kortex_core`.
-- `SupabaseIncrementalSync`: sincronização incremental baseada em cursor temporal (`updated_at`) com suporte a pull/push determinístico.
+- `SupabaseBootstrap`: safely initializes `Supabase` (returning `bool` on failure or missing configuration) and exposes `SupabaseBootstrap.client`.
+- `SupabaseAuthAdapter`: implements authentication (`signIn`, `signUp`, `signOut`, current session, and state stream) over the Supabase client.
+- `SupabasePostgrestAdapter`: wraps CRUD operations and typed queries in PostgREST using `kortex_core` contracts.
+- `SupabaseIncrementalSync`: incremental synchronization based on a temporal cursor (`updated_at`) with deterministic pull/push support.
 
-## Uso
+## Usage
 
 ```dart
 import 'package:kortex_supabase/kortex_supabase.dart';

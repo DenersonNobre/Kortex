@@ -1,5 +1,10 @@
 # Changelog — kortex_forms
 
+## [0.2.1] - 2026-12-02
+
+### Changed
+- Translate `README.md` to English.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

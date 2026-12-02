@@ -1,6 +1,6 @@
 name: kortex_firebase
-description: Adaptadores Kortex para Firebase (Auth, Cloud Firestore e Sync incremental).
-version: 0.1.0
+description: Kortex adapters for Firebase (Auth, Cloud Firestore, and incremental sync).
+version: 0.1.1
 repository: https://github.com/DenersonNobre/Kortex
 topics:
   - firebase

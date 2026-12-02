@@ -20,7 +20,7 @@ if (form.validate()) {
 }
 ```
 
-## Quando usar / Quando NÃO usar
+## When to use / When NOT to use
 
-- **Quando usar**: formulários reativos com validação síncrona, rastreamento de `dirty`/`touched` e `reset()` seguro (incluindo campos nullable).
-- **Quando NÃO usar**: regras de negócio de domínio/invariantes de agregado (devem ficar na camada de domínio, não em validadores de UI).
+- **When to use**: reactive forms with synchronous validation, `dirty`/`touched` tracking, and safe `reset()` (including nullable fields).
+- **When NOT to use**: domain business rules or aggregate invariants (those belong in the domain layer, not in UI validators).

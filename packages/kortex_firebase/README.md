@@ -1,15 +1,15 @@
 # kortex_firebase
 
-Adaptadores Kortex para Firebase (Auth, Cloud Firestore e Sync incremental).
+Kortex adapters for Firebase (Auth, Cloud Firestore, and incremental sync).
 
-## Componentes
+## Components
 
-- `FirebaseBootstrap`: inicializa o `Firebase` de forma segura e expõe acesso ao `FirebaseApp`.
-- `FirebaseAuthAdapter`: implementa autenticação (`currentUserId`, `signIn`, `signUp`, `signOut`) sobre `FirebaseAuth` retornando `IResult<..., String>`.
-- `FirestoreAdapter`: encapsula operações CRUD (`fetchAll`, `fetchById`, `upsert`, `deleteById`, `fetchUpdatedSince`) sobre `FirebaseFirestore` usando os contratos de `kortex_core`.
-- `FirebaseIncrementalSync`: sincronização incremental baseada em cursor temporal (`updated_at`) com suporte a pull/push determinístico.
+- `FirebaseBootstrap`: safely initializes `Firebase` and exposes access to `FirebaseApp`.
+- `FirebaseAuthAdapter`: implements authentication (`currentUserId`, `signIn`, `signUp`, `signOut`) over `FirebaseAuth` returning `IResult<..., String>`.
+- `FirestoreAdapter`: wraps CRUD operations (`fetchAll`, `fetchById`, `upsert`, `deleteById`, `fetchUpdatedSince`) over `FirebaseFirestore` using `kortex_core` contracts.
+- `FirebaseIncrementalSync`: incremental synchronization based on a temporal cursor (`updated_at`) with deterministic pull/push support.
 
-## Uso
+## Usage
 
 ```dart
 import 'package:kortex_firebase/kortex_firebase.dart';

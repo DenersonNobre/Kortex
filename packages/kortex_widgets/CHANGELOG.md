@@ -1,5 +1,10 @@
 # Changelog — kortex_widgets
 
+## [0.2.1] - 2026-12-02
+
+### Changed
+- Patch release to align documentation in English across published packages.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added
