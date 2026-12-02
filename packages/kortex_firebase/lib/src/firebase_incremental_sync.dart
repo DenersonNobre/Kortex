@@ -8,6 +8,19 @@ abstract interface class IFirebaseSyncCursorStore {
   Future<void> saveCursor(String collection, DateTime cursor);
 }
 
+final class InMemoryFirebaseSyncCursorStore
+    implements IFirebaseSyncCursorStore {
+  final Map<String, DateTime> _cursors = <String, DateTime>{};
+
+  @override
+  Future<DateTime?> readCursor(String collection) async => _cursors[collection];
+
+  @override
+  Future<void> saveCursor(String collection, DateTime cursor) async {
+    _cursors[collection] = cursor;
+  }
+}
+
 final class FirebaseSyncReport {
   const FirebaseSyncReport({
     required this.collection,

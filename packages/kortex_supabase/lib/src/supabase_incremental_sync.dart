@@ -8,6 +8,18 @@ abstract interface class ISupabaseSyncCursorStore {
   Future<void> saveCursor(String table, DateTime cursor);
 }
 
+final class InMemorySupabaseSyncCursorStore implements ISupabaseSyncCursorStore {
+  final Map<String, DateTime> _cursors = <String, DateTime>{};
+
+  @override
+  Future<DateTime?> readCursor(String table) async => _cursors[table];
+
+  @override
+  Future<void> saveCursor(String table, DateTime cursor) async {
+    _cursors[table] = cursor;
+  }
+}
+
 final class SupabaseSyncReport {
   const SupabaseSyncReport({
     required this.table,
@@ -34,6 +46,7 @@ final class SupabaseIncrementalSync {
     DateTime? fallbackSince,
     String updatedAtColumn = 'updated_at',
     String columns = '*',
+    String? deletedAtColumn,
   }) async {
     final savedCursor = await _cursorStore.readCursor(table);
     final since =
@@ -63,14 +76,22 @@ final class SupabaseIncrementalSync {
           );
         }
 
-        await onRows(value);
+        final activeRows = deletedAtColumn == null
+            ? value
+            : value
+                  .where((row) => row[deletedAtColumn] == null)
+                  .toList(growable: false);
+
+        if (activeRows.isNotEmpty) {
+          await onRows(activeRows);
+        }
         final newCursor = _maxUpdatedAt(value, updatedAtColumn);
         await _cursorStore.saveCursor(table, newCursor);
 
         return k.Success(
           SupabaseSyncReport(
             table: table,
-            pulledCount: value.length,
+            pulledCount: activeRows.length,
             pushedCount: 0,
             newCursor: newCursor,
           ),

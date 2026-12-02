@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kortex_core/kortex_core.dart' as k;
 import 'package:kortex_supabase/kortex_supabase.dart';
@@ -10,6 +12,11 @@ final class _FakeGoTrueClient extends Fake implements GoTrueClient {
   AuthResponse? signUpResponse;
   Object? signUpError;
   bool signOutCalled = false;
+  final StreamController<AuthState> authStateController =
+      StreamController<AuthState>.broadcast();
+
+  @override
+  Stream<AuthState> get onAuthStateChange => authStateController.stream;
 
   @override
   User? get currentUser => stubbedUser;
@@ -108,7 +115,7 @@ void main() {
 
       expect(
         result,
-        const k.Failure<String, String>('Usuário não retornado.'),
+        const k.Failure<String, String>('User not returned.'),
       );
     });
 
@@ -171,7 +178,7 @@ void main() {
 
       expect(
         result,
-        const k.Failure<String, String>('Usuário não retornado.'),
+        const k.Failure<String, String>('User not returned.'),
       );
     });
 
@@ -213,6 +220,35 @@ void main() {
     test('delega para _client.auth.signOut()', () async {
       await adapter.signOut();
       expect(auth.signOutCalled, isTrue);
+    });
+  });
+
+  group('onAuthStateChanged', () {
+    test('mapeia eventos de AuthState para user.id ou null', () async {
+      final emitted = <String?>[];
+      final sub = adapter.onAuthStateChanged.listen(emitted.add);
+
+      const user = User(
+        id: 'user-42',
+        appMetadata: {},
+        userMetadata: {},
+        aud: 'authenticated',
+        createdAt: '2026-01-01T00:00:00Z',
+      );
+      final session = Session(
+        accessToken: 'token',
+        tokenType: 'bearer',
+        user: user,
+      );
+
+      auth.authStateController.add(AuthState(AuthChangeEvent.signedIn, session));
+      auth.authStateController.add(const AuthState(AuthChangeEvent.signedOut, null));
+
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+      await auth.authStateController.close();
+
+      expect(emitted, equals(['user-42', null]));
     });
   });
 }

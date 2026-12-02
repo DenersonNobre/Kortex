@@ -333,4 +333,59 @@ void main() {
       expect((result as k.Failure<int, String>).value, 'conflict');
     });
   });
+
+  group('InMemorySupabaseSyncCursorStore', () {
+    test('returns null initially and persists saved cursor per table', () async {
+      final store = InMemorySupabaseSyncCursorStore();
+      expect(await store.readCursor('tasks'), isNull);
+
+      final cursor = DateTime.utc(2026, 5, 1, 10, 30);
+      await store.saveCursor('tasks', cursor);
+
+      expect(await store.readCursor('tasks'), equals(cursor));
+      expect(await store.readCursor('notes'), isNull);
+    });
+  });
+
+  group('SupabaseIncrementalSync.pull with deletedAtColumn', () {
+    test('filters out soft-deleted rows while advancing cursor', () async {
+      final store = InMemorySupabaseSyncCursorStore();
+      final builder = _FakeSupabaseQueryBuilder(
+        rows: [
+          {
+            'id': '1',
+            'updated_at': '2026-01-01T10:00:00Z',
+            'deleted_at': null,
+          },
+          {
+            'id': '2',
+            'updated_at': '2026-01-01T12:00:00Z',
+            'deleted_at': '2026-01-01T12:00:00Z',
+          },
+        ],
+      );
+      final sync = SupabaseIncrementalSync(
+        SupabasePostgrestAdapter(_FakeSupabaseClient(builder)),
+        store,
+      );
+
+      final delivered = <Map<String, dynamic>>[];
+      final result = await sync.pull(
+        table: 'tasks',
+        deletedAtColumn: 'deleted_at',
+        onRows: (rows) async => delivered.addAll(rows),
+      );
+
+      expect(result, isA<k.Success<SupabaseSyncReport, String>>());
+      final report = (result as k.Success<SupabaseSyncReport, String>).value;
+      expect(report.pulledCount, 1);
+      expect(report.newCursor, DateTime.utc(2026, 1, 1, 12, 0, 0));
+      expect(delivered, hasLength(1));
+      expect(delivered.first['id'], '1');
+      expect(
+        await store.readCursor('tasks'),
+        DateTime.utc(2026, 1, 1, 12, 0, 0),
+      );
+    });
+  });
 }

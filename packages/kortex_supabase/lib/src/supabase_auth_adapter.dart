@@ -8,6 +8,9 @@ final class SupabaseAuthAdapter {
 
   String? get currentUserId => _client.auth.currentUser?.id;
 
+  Stream<String?> get onAuthStateChanged =>
+      _client.auth.onAuthStateChange.map((e) => e.session?.user.id);
+
   Future<k.IResult<String, String>> signIn({
     required String email,
     required String password,
@@ -19,7 +22,7 @@ final class SupabaseAuthAdapter {
       );
       final uid = res.user?.id;
       if (uid == null) {
-        return const k.Failure('Usuário não retornado.');
+        return const k.Failure('User not returned.');
       }
       return k.Success(uid);
     } on AuthException catch (e) {
@@ -40,7 +43,7 @@ final class SupabaseAuthAdapter {
       );
       final uid = res.user?.id;
       if (uid == null) {
-        return const k.Failure('Usuário não retornado.');
+        return const k.Failure('User not returned.');
       }
       return k.Success(uid);
     } on AuthException catch (e) {

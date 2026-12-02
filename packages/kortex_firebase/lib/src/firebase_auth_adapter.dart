@@ -8,6 +8,9 @@ final class FirebaseAuthAdapter {
 
   String? get currentUserId => _auth.currentUser?.uid;
 
+  Stream<String?> get onAuthStateChanged =>
+      _auth.authStateChanges().map((u) => u?.uid);
+
   Future<k.IResult<String, String>> signIn({
     required String email,
     required String password,
@@ -19,7 +22,7 @@ final class FirebaseAuthAdapter {
       );
       final uid = credential.user?.uid;
       if (uid == null) {
-        return const k.Failure('Usuário não retornado.');
+        return const k.Failure('User not returned.');
       }
       return k.Success(uid);
     } on FirebaseAuthException catch (e) {
@@ -40,7 +43,7 @@ final class FirebaseAuthAdapter {
       );
       final uid = credential.user?.uid;
       if (uid == null) {
-        return const k.Failure('Usuário não retornado.');
+        return const k.Failure('User not returned.');
       }
       return k.Success(uid);
     } on FirebaseAuthException catch (e) {

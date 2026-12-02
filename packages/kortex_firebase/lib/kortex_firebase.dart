@@ -7,3 +7,4 @@ export 'src/firebase_auth_adapter.dart';
 export 'src/firebase_bootstrap.dart';
 export 'src/firebase_incremental_sync.dart';
 export 'src/firestore_adapter.dart';
+export 'src/firestore_datasource.dart';
