@@ -1,5 +1,10 @@
 # Changelog — kortex_forms
 
+## [0.2.0] - 2026-12-02
+
+### Added
+- Credit card validator with Luhn algorithm check and card brand detection.
+
 ## [0.1.2] - 2026-11-27
 
 ### Added

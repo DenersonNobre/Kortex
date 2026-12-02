@@ -1,8 +1,9 @@
 # Changelog — kortex_widgets
 
-## [Unreleased]
+## [0.2.0] - 2026-12-02
 
 ### Added
+- Specialized Brazilian widgets for UF (`uf_br`), Brazilian date (`date_br`), and NF-e access key (`nfe_access_key`), plus updated examples.
 - `AsyncListView` + `AsyncListController` (paged list: pull-to-refresh, scroll-to-load-more, tail retry, fixed-height skeleton without layout shift; `UC-12.01`).
 - `AsyncPage` (single-resource scaffold over a caller-owned `KortexResource`: loading/error-with-retry/data, no empty flash, caller-owned dispose; `UC-12.02`).
 - `SearchableSelectController` + `SearchableSelectSheet` + `showSearchableSelect` (single/multi pick with debounced async search, generation-based cancellation, confirm delivering the checked list; `UC-12.03`).
