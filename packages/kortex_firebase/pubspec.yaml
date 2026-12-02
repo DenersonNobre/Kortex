@@ -1,0 +1,27 @@
+name: kortex_firebase
+description: Adaptadores Kortex para Firebase (Auth, Cloud Firestore e Sync incremental).
+version: 0.1.0
+repository: https://github.com/DenersonNobre/Kortex
+topics:
+  - firebase
+  - firestore
+  - auth
+  - sync
+  - persistence
+resolution: workspace
+
+environment:
+  sdk: ^3.13.5
+  flutter: ">=3.47.6"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  kortex_core: ^0.1.0
+  firebase_core: ^3.13.0
+  firebase_auth: ^5.5.2
+  cloud_firestore: ^5.6.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
