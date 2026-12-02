@@ -1,7 +1,6 @@
 name: kortex_supabase
 description: Adaptadores Kortex para Supabase (Auth, PostgREST e Sync incremental).
 version: 0.1.0
-publish_to: none
 repository: https://github.com/DenersonNobre/Kortex
 topics:
   - supabase
