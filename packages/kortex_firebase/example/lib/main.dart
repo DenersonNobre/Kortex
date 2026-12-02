@@ -6,6 +6,9 @@ Future<void> main() async {
   await FirebaseBootstrap.initialize();
 
   final auth = FirebaseAuthAdapter(FirebaseAuth.instance);
+  final sub = auth.onAuthStateChanged.listen((uid) {
+    // Reage a mudancas de sessao (uid != null quando autenticado).
+  });
   final result = await auth.signIn(
     email: 'user@example.com',
     password: 'secret',
@@ -15,5 +18,11 @@ Future<void> main() async {
   }
 
   final firestore = FirestoreAdapter(FirebaseFirestore.instance);
-  await firestore.fetchAll(collection: 'tasks');
+  final dataSource = _TaskFirestoreDataSource(firestore);
+  await dataSource.readAll(null);
+  await sub.cancel();
+}
+
+final class _TaskFirestoreDataSource extends IFirestoreCrudDataSource {
+  _TaskFirestoreDataSource(super.firestore) : super(resource: 'tasks');
 }

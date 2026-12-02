@@ -19,12 +19,26 @@ class _ExamplePageState extends State<_ExamplePage> {
     validators: [PhoneBrValidator.validate],
   );
   final _birthDate = kortexField<DateTime?>(null);
+  final _cpfCnpj = kortexField<String>('');
+  final _pix = kortexField<String>('');
+  final _dateBr = kortexField<String>('');
+  final _plate = kortexField<String>('');
+  final _uf = kortexField<UfBr?>(null);
+  final _nfe = kortexField<String>('');
+  final _amount = kortexField<String>('');
 
   @override
   void dispose() {
     _cpf.dispose();
     _phone.dispose();
     _birthDate.dispose();
+    _cpfCnpj.dispose();
+    _pix.dispose();
+    _dateBr.dispose();
+    _plate.dispose();
+    _uf.dispose();
+    _nfe.dispose();
+    _amount.dispose();
     super.dispose();
   }
 
@@ -32,7 +46,7 @@ class _ExamplePageState extends State<_ExamplePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('kortex_widgets example')),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
@@ -41,6 +55,20 @@ class _ExamplePageState extends State<_ExamplePage> {
             KortexPhoneBrField(field: _phone),
             const SizedBox(height: 12),
             KortexDateField(field: _birthDate, label: 'Data de nascimento'),
+            const SizedBox(height: 12),
+            KortexCpfCnpjField(field: _cpfCnpj),
+            const SizedBox(height: 12),
+            KortexPixKeyField(field: _pix),
+            const SizedBox(height: 12),
+            KortexDateBrField(field: _dateBr, label: 'Data BR'),
+            const SizedBox(height: 12),
+            KortexMercosulPlateField(field: _plate),
+            const SizedBox(height: 12),
+            KortexUfDropdown(field: _uf),
+            const SizedBox(height: 12),
+            KortexNfeKeyField(field: _nfe),
+            const SizedBox(height: 12),
+            KortexDecimalBrField(field: _amount, label: 'Valor (R\$)'),
           ],
         ),
       ),
