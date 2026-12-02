@@ -1,6 +1,0 @@
-analyzer:
-  exclude:
-    - build/**
-plugins:
-  kortex_lint:
-    path: ../
