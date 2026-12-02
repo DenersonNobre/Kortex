@@ -1,0 +1,24 @@
+name: kortex_supabase
+description: Adaptadores Kortex para Supabase (Auth, PostgREST e Sync incremental).
+version: 0.1.0
+publish_to: none
+repository: https://github.com/DenersonNobre/Kortex
+topics:
+  - supabase
+  - auth
+  - persistence
+resolution: workspace
+
+environment:
+  sdk: ^3.13.5
+  flutter: ">=3.47.6"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  kortex_core: ^0.1.0
+  supabase_flutter: ^2.8.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

@@ -1,9 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kortex_core/core/core.dart'
-    show Filter, KeyValue, Paginate, Query;
-import 'package:kortex_sqlite/sqlite/sqlite.dart';
+import 'package:kortex_sqlite/kortex_sqlite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class ItemReadSource extends ISqliteDataSource with SqliteReadAllResource {

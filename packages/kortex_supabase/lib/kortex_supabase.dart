@@ -1,0 +1,7 @@
+/// Supabase adapters (Auth, PostgREST and incremental sync) for Kortex.
+library;
+
+export 'package:kortex_core/kortex_core.dart';
+
+export 'src/supabase_auth_adapter.dart';
+export 'src/supabase_bootstrap.dart';
