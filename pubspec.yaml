@@ -18,4 +18,5 @@ workspace:
   - packages/kortex_supabase
   - packages/kortex_firebase
   - packages/kortex_cli
+  - packages/kortex_l10n
   - poc

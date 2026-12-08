@@ -1,0 +1,22 @@
+{
+  "@@locale": "es",
+  "save": "Guardar",
+  "cancel": "Cancelar",
+  "confirm": "Confirmar",
+  "delete": "Eliminar",
+  "edit": "Editar",
+  "close": "Cerrar",
+  "retry": "Reintentar",
+  "search": "Buscar",
+  "loading": "Cargando...",
+  "emptyState": "No se encontraron elementos.",
+  "genericError": "Ocurrió un error inesperado. Inténtalo de nuevo.",
+  "networkError": "Error de conexión. Verifica tu internet e inténtalo de nuevo.",
+  "requiredField": "Este campo es obligatorio.",
+  "invalidEmail": "Ingresa un correo electrónico válido.",
+  "invalidDate": "Ingresa una fecha válida.",
+  "invalidDocument": "Ingresa un documento válido.",
+  "minLength": "Debe tener al menos {min} caracteres.",
+  "maxLength": "Debe tener como máximo {max} caracteres.",
+  "passwordTooShort": "La contraseña debe tener al menos {min} caracteres."
+}

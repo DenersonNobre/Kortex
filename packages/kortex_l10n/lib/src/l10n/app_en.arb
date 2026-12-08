@@ -1,0 +1,22 @@
+{
+  "@@locale": "en",
+  "save": "Save",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "delete": "Delete",
+  "edit": "Edit",
+  "close": "Close",
+  "retry": "Retry",
+  "search": "Search",
+  "loading": "Loading...",
+  "emptyState": "No items found.",
+  "genericError": "An unexpected error occurred. Please try again.",
+  "networkError": "Connection failed. Check your internet and try again.",
+  "requiredField": "This field is required.",
+  "invalidEmail": "Enter a valid email address.",
+  "invalidDate": "Enter a valid date.",
+  "invalidDocument": "Enter a valid document.",
+  "minLength": "Must be at least {min} characters.",
+  "maxLength": "Must be at most {max} characters.",
+  "passwordTooShort": "Password must be at least {min} characters."
+}

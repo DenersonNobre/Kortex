@@ -1,0 +1,97 @@
+{
+  "@@locale": "pt",
+  "save": "Salvar",
+  "@save": {
+    "description": "Rótulo do botão de salvar"
+  },
+  "cancel": "Cancelar",
+  "@cancel": {
+    "description": "Rótulo do botão de cancelar"
+  },
+  "confirm": "Confirmar",
+  "@confirm": {
+    "description": "Rótulo do botão de confirmar"
+  },
+  "delete": "Excluir",
+  "@delete": {
+    "description": "Rótulo do botão de excluir"
+  },
+  "edit": "Editar",
+  "@edit": {
+    "description": "Rótulo do botão de editar"
+  },
+  "close": "Fechar",
+  "@close": {
+    "description": "Rótulo do botão de fechar"
+  },
+  "retry": "Tentar novamente",
+  "@retry": {
+    "description": "Rótulo do botão para tentar novamente"
+  },
+  "search": "Buscar",
+  "@search": {
+    "description": "Rótulo ou placeholder de busca"
+  },
+  "loading": "Carregando...",
+  "@loading": {
+    "description": "Mensagem exibida durante carregamento"
+  },
+  "emptyState": "Nenhum item encontrado.",
+  "@emptyState": {
+    "description": "Mensagem exibida quando não há dados"
+  },
+  "genericError": "Ocorreu um erro inesperado. Tente novamente.",
+  "@genericError": {
+    "description": "Mensagem padrão para erro genérico"
+  },
+  "networkError": "Falha de conexão. Verifique sua internet e tente novamente.",
+  "@networkError": {
+    "description": "Mensagem para erro de rede ou conectividade"
+  },
+  "requiredField": "Este campo é obrigatório.",
+  "@requiredField": {
+    "description": "Erro de validação para campo obrigatório"
+  },
+  "invalidEmail": "Informe um e-mail válido.",
+  "@invalidEmail": {
+    "description": "Erro de validação para e-mail inválido"
+  },
+  "invalidDate": "Informe uma data válida.",
+  "@invalidDate": {
+    "description": "Erro de validação para data inválida"
+  },
+  "invalidDocument": "Informe um documento válido.",
+  "@invalidDocument": {
+    "description": "Erro de validação para documento inválido (CPF/CNPJ)"
+  },
+  "minLength": "Deve ter pelo menos {min} caracteres.",
+  "@minLength": {
+    "description": "Erro de validação para tamanho mínimo de texto",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "maxLength": "Deve ter no máximo {max} caracteres.",
+  "@maxLength": {
+    "description": "Erro de validação para tamanho máximo de texto",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "100"
+      }
+    }
+  },
+  "passwordTooShort": "A senha deve ter pelo menos {min} caracteres.",
+  "@passwordTooShort": {
+    "description": "Erro de validação para senha curta",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  }
+}
