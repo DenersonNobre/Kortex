@@ -2,7 +2,6 @@ name: kortex_l10n
 description: Localization helpers, ARB messages, and locale controller for Kortex Flutter apps.
 version: 0.1.0
 repository: https://github.com/DenersonNobre/Kortex
-publish_to: none
 
 environment:
   sdk: ^3.13.5
