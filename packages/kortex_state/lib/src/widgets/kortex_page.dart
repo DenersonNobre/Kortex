@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import '../reactive/reactive.dart';
 import '../scope/scope.dart';
+import 'kortex_watch.dart';
 
 /// Stateless page whose controller comes from the ancestor `KortexScope`.
 abstract class IKortexPage<TController extends IKortexController>
@@ -29,4 +30,59 @@ abstract class IKortexPage<TController extends IKortexController>
   @override
   Widget build(BuildContext context) =>
       buildPage(context, controllerOf(context));
+}
+
+/// Base widget for any Kortex subwidget that needs direct access to [controller]
+/// via getter without receiving it as a constructor parameter.
+///
+/// Uses a weak-referenced [Expando] keyed by the widget instance so
+/// [controller] is available to helper methods without leaking memory.
+abstract class KortexWidget<TController extends IKortexController>
+    extends StatelessWidget {
+  /// Creates the widget.
+  const KortexWidget({super.key});
+
+  static final Expando<Object> _controllers = Expando<Object>('kortex_widget');
+
+  /// Resolved controller for the current build pass.
+  TController get controller {
+    final resolved = _controllers[this];
+    assert(
+      resolved != null,
+      'controller accessed before build() in $runtimeType.',
+    );
+    return resolved! as TController;
+  }
+
+  /// When true (default), [build] wraps [buildPage] in a root [KortexWatch],
+  /// preserving backward-compatible broad rebuild behavior.
+  ///
+  /// Override to false in pages/widgets that will manage granular watches/selectors
+  /// themselves, avoiding an unnecessary root watch.
+  bool get autoWatch => true;
+
+  /// Builds the UI; [controller] is available directly on `this`.
+  Widget buildPage(BuildContext context);
+
+  @override
+  Widget build(BuildContext context) {
+    _controllers[this] = context.readKortex<TController>();
+    if (!autoWatch) {
+      return buildPage(context);
+    }
+    return KortexWatch(
+      builder: (
+        BuildContext ctx,
+        Widget? _,
+      ) =>
+          buildPage(ctx),
+    );
+  }
+}
+
+/// Top-level Kortex page; shares the exact same mechanism as [KortexWidget].
+abstract class KortexPage<TController extends IKortexController>
+    extends KortexWidget<TController> {
+  /// Creates the page.
+  const KortexPage({super.key});
 }
