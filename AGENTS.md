@@ -26,15 +26,17 @@
 
 ## 4. Convenções & Testes
 
-- **Idioma**: identificadores e APIs em inglês com prefixo `Kortex` (`kortex` em helpers); documentação e mensagens de commit em pt-BR.
+- **Idioma**: identificadores e APIs em inglês com prefixo `Kortex` (`kortex` em helpers). **Artefatos públicos (`pub.dev`)**: `README.md`, `CHANGELOG.md`, `example/` e todos os comentários/docstrings de código dos pacotes publicados devem estar **100% em inglês**; apenas documentação interna/governança (`CHECKPOINT.md`, `LEARNINGS.md`, `docs/`, mensagens de commit) usa **pt-BR**.
 - **Regra `I-` (`INV-08` / `flutter.md`)**: toda interface, classe abstrata ou `sealed` pública inicia obrigatoriamente com `I` (`IKortexObserver`, `IKortexReactiveNode`, `IKortexDisposable`, `IKortexReadonlySignal`, `IKortexAsyncState`, `IKortexScopeReader`, `IKortexController`, `IKortexPage`); classes concretas usam `Kortex*`.
 - **Sintaxe única**: leitura de sinais via `.value` / `.peek()` (sem `call()`); pattern matching em `IKortexAsyncState<T>` via `switch` nativo do Dart 3 (sem `when`/`maybeWhen`).
 - **Testes**: `flutter_test` em `test/` com TDD Red-Before-Green cobrindo reatividade pura, concorrência assíncrona, resolução/ciclos/descarte em `KortexScope` e widgets `StatelessWidget`-first.
+- **Memory leaks**: sempre verificar memory leaks nos pacotes (`leak_tracker_flutter_testing` nos testes).
 
 ## 5. Workflow
 
 - **Commits**: Conventional Commits atômicos, testes e docs (`CHANGELOG.md`, `LEARNINGS.md`, `CHECKPOINT.md`) no mesmo commit; **push somente com pedido explícito do usuário**.
 - **Gate Zero**: não criar código em `lib/src/` antes da aprovação do quarteto canônico (`SPEC.md`, `DESIGN.md`, `docs/plan/README.md`, `docs/plan/epics/epic-00-fundacao.md`).
+- **Qualidade multiagente**: sempre invocar `/review` e `/qa` antes de concluir entregas.
 - **Evidência**: nenhuma conclusão sem a cadeia `[Leitura] → [Verificação] → [Confirmação]`.
 
 ## 6. Tópicos & Skills Carregáveis (sob demanda)

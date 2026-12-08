@@ -8,16 +8,17 @@
 
 ## Contexto
 
-Monorepo Dart Pub Workspace (`pubspec.yaml` raiz) com 5 pacotes publicados no `pub.dev`: `kortex` (`0.2.3`), `kortex_lint` (`0.1.2`), `kortex_persist` (`0.1.0`), `kortex_lib` (`0.1.0`) e `kortex_forms` (`0.1.0`), além da `poc/`.
+Monorepo Dart Pub Workspace (`pubspec.yaml` raiz) com 5 pacotes publicados no `pub.dev`: `kortex` (`0.2.3`), `kortex_lint` (`0.1.2`), `kortex_persist` (`0.1.0`), `kortex_lib` (`0.1.0`) e `kortex_forms` (`0.1.0`), além de `kortex_state`, `kortex_core`, `kortex_widgets`, `kortex_br`, `kortex_rest`, `kortex_sqlite`, `kortex_l10n` e `poc/`.
 
-## Estado real (verificado em 2026-11-26)
+## Estado real (verificado em 2026-12-08)
 
-- 5 pacotes publicados no `pub.dev` (`kortex`, `kortex_lint`, `kortex_persist`, `kortex_lib`, `kortex_forms`) + 5 novos pacotes no workspace (`kortex_br`, `kortex_widgets`, `kortex_core`, `kortex_rest`, `kortex_sqlite`).
-- `EPIC10`, `EPIC11`, `EPIC12` e `EPIC13` (`Concluído`): `kortex_lib` convertido em barrel opt-in (`kortex_core`, `kortex_rest`, `kortex_sqlite`), `kortex_br` puro e `kortex_widgets` com `src/br/` + `src/widgets/`.
+- `kortex_l10n` criado no workspace como pacote próprio.
+- Componentes incubados integrados em `kortex_state`, `kortex_core` e `kortex_widgets`.
+- Pacotes prontos para publicação no `pub.dev` (`0 warnings` em `dry-run`).
 
 ## Próximo passo acionável
 
-1. Validar o ecossistema Kortex em app real (`service_track`) e publicar os novos pacotes (`kortex_br`, `kortex_widgets`, `kortex_core`, `kortex_rest`, `kortex_sqlite`) no `pub.dev` quando desejado.
+1. Publicar os pacotes prontos no `pub.dev` e validar o ecossistema Kortex em app real (`service_track`) quando desejado.
 
 ## Travas vivas
 

@@ -244,3 +244,9 @@
 
 - **`DateTimeRange` em debug**: o construtor de `DateTimeRange` no Flutter dispara `assert(!start.isAfter(end))`; testes de range inválido (`end < start`) devem usar fake `implements DateTimeRange`.
 - **Log de sessão via F5 (`launch.json`)**: `dart.flutterRunLogFile` no `settings.json` não é reconhecido em todas as versões da extensão Dart; usar `"toolArgs": ["--dart-define=LOG_FILE=..."]` no `launch.json` + `FileLogSink` no `main.dart`.
+
+## 2026-12-08 — Integração de incubados, `kortex_l10n` e `dry-run` limpo
+
+- **`kortex_core` exige Dart puro (sem `flutter/foundation.dart`)**: `ErrorBoundary` depende de `flutter/foundation.dart` / camada de widgets, portanto foi movido para `kortex_widgets` para preservar a pureza Dart do `kortex_core`.
+- **`packages/kortex_lint/example` precisa de `pubspec.yaml` próprio**: sem `pubspec.yaml` dedicado no diretório `example/`, o analyzer acusa `depend_on_referenced_packages` ao importar o pacote no exemplo.
+- **`kortex_l10n` isolado como pacote próprio**: localização separada em pacote dedicado no workspace para evitar acoplamento com `kortex_core` ou `kortex_widgets`.
