@@ -101,7 +101,7 @@ Kortex é um pacote Dart/Flutter minimalista e de zero dependências externas (`
 
 ## 4. Requisitos Não Funcionais (RNF) & Restrições de Isolamento
 
-- **RNF-01 (Zero Dependências Externas)**: `pubspec.yaml` contém apenas `flutter` (`sdk: flutter`) em `dependencies`.
+- **RNF-01 (Zero Dependências Externas no Núcleo)**: A regra de zero dependências de terceiros (`pubspec.yaml` contendo apenas `flutter` / `sdk: flutter`) aplica-se estritamente aos pacotes-núcleo (`kortex_state`, `kortex_core`, `kortex_widgets`, `kortex_br`). Pacotes adaptadores opcionais (como `kortex_router` sobre `go_router`) podem encapsular dependências externas sem contaminar o núcleo.
 - **RNF-02 (Pureza da Camada Reativa)**: `lib/src/reactive/` não importa `package:flutter/widgets.dart` nem depende de `BuildContext`.
 - **RNF-03 (Zero Estado Global / Zero Mágica)**: Nenhuma API resolve dependências sem `BuildContext` ou árvore de widgets; nenhuma classe usa reflexão/duck-typing para ciclo de vida.
 - **RNF-04 (Segurança de Ciclo de Vida)**: Nenhuma notificação dispara em nó ou widget já descartado (`disposed` / `!mounted`), e todo efeito fora da UI retorna handle descartável explícito.

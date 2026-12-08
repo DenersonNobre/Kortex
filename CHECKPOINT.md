@@ -12,13 +12,12 @@ Monorepo Dart Pub Workspace (`pubspec.yaml` raiz) com 5 pacotes publicados no `p
 
 ## Estado real (verificado em 2026-12-08)
 
-- `kortex_l10n` criado no workspace como pacote próprio.
-- Componentes incubados integrados em `kortex_state`, `kortex_core` e `kortex_widgets`.
-- Pacotes prontos para publicação no `pub.dev` (`0 warnings` em `dry-run`).
+- `kortex_l10n` (`0.1.0`), `kortex_core` (`0.1.2`), `kortex_widgets` (`0.2.2`) e `kortex` (`0.2.6`) publicados no `pub.dev`.
+- `EPIC14` (`kortex_router`) planejado em `docs/plan/epics/epic-14-kortex-router.md` (proposta v2 em `docs/product/PROPOSTA_KORTEX_ROUTER.md`).
 
 ## Próximo passo acionável
 
-1. Publicar os pacotes prontos no `pub.dev` e validar o ecossistema Kortex em app real (`service_track`) quando desejado.
+1. Executar `UC-14.01` (Fase 0: spike/matriz Flutter/Dart + `go_router` e validação de identidade de `KortexScope` por entrada/branch).
 
 ## Travas vivas
 
