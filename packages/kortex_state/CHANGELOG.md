@@ -3,6 +3,11 @@
 Notable changes to this repository. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [SemVer](https://semver.org/lang/en/). Categories: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
 
+## [Unreleased]
+
+### Added
+- `KortexWidget` and `KortexPage` (stateless-first reactive widget and page base classes).
+
 ## [0.2.5] - 2026-11-27
 
 ### Added

@@ -4,13 +4,13 @@ import 'package:flutter/foundation.dart';
 
 import 'kortex_l10n.dart';
 
-/// Controlador reativo de [Locale] baseado em [ValueNotifier].
+/// Reactive [Locale] controller based on [ValueNotifier].
 class KortexLocaleController extends ValueNotifier<Locale> {
-  /// Cria um [KortexLocaleController].
+  /// Creates a [KortexLocaleController].
   ///
-  /// Quando [initialLocale] não é informado, usa o locale do sistema
-  /// (`PlatformDispatcher.instance.locale`) caso seja suportado em
-  /// [supportedLocales], ou [fallbackLocale] caso contrário.
+  /// When [initialLocale] is not provided, uses the system locale
+  /// (`PlatformDispatcher.instance.locale`) if supported in
+  /// [supportedLocales], or [fallbackLocale] otherwise.
   KortexLocaleController({
     Locale? initialLocale,
     List<Locale> supportedLocales = KortexL10n.defaultSupportedLocales,
@@ -27,16 +27,16 @@ class KortexLocaleController extends ValueNotifier<Locale> {
 
   final List<Locale> _supportedLocales;
 
-  /// Locale de fallback configurado para este controlador.
+  /// Fallback locale configured for this controller.
   final Locale fallbackLocale;
 
-  /// Callback opcional invocado sempre que o locale é alterado.
+  /// Optional callback invoked whenever the locale changes.
   final void Function(Locale locale)? onLocaleChanged;
 
-  /// Lista imutável de locales suportados por este controlador.
+  /// Immutable list of locales supported by this controller.
   List<Locale> get supportedLocales => _supportedLocales;
 
-  /// Atualiza o locale ativo e notifica ouvintes e [onLocaleChanged].
+  /// Updates the active locale and notifies listeners and [onLocaleChanged].
   void setLocale(Locale locale) {
     if (value == locale) {
       return;
@@ -45,7 +45,7 @@ class KortexLocaleController extends ValueNotifier<Locale> {
     onLocaleChanged?.call(locale);
   }
 
-  /// Restaura o locale ativo para o locale atual do sistema (com fallback).
+  /// Restores the active locale to the current system locale (with fallback).
   void resetToSystemLocale() {
     final resolved = KortexL10n.localeResolutionCallback(
       PlatformDispatcher.instance.locale,

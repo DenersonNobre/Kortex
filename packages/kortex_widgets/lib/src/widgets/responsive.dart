@@ -1,18 +1,18 @@
 import 'package:flutter/widgets.dart';
 
-/// Breakpoints responsivos do ecossistema Kortex.
+/// Responsive breakpoints for the Kortex ecosystem.
 enum Breakpoint {
   compact,
   medium,
   expanded,
 }
 
-/// Utilitários para resolução de breakpoints a partir da largura disponível.
+/// Utilities for resolving breakpoints from the available width.
 abstract final class Breakpoints {
   static const double mediumMinWidth = 600;
   static const double expandedMinWidth = 1024;
 
-  /// Resolve o breakpoint a partir da largura disponível em pixels lógicos.
+  /// Resolves the breakpoint from the available width in logical pixels.
   static Breakpoint fromWidth(double width) {
     if (width < mediumMinWidth) {
       return Breakpoint.compact;
@@ -24,7 +24,7 @@ abstract final class Breakpoints {
   }
 }
 
-/// Extensão em [BuildContext] para consultar o breakpoint atual da viewport.
+/// Extension on [BuildContext] to query the current viewport breakpoint.
 extension ResponsiveContext on BuildContext {
   Breakpoint get breakpoint =>
       Breakpoints.fromWidth(MediaQuery.sizeOf(this).width);
@@ -34,7 +34,7 @@ extension ResponsiveContext on BuildContext {
   bool get isExpanded => breakpoint == Breakpoint.expanded;
 }
 
-/// Widget responsivo baseado em [LayoutBuilder] com fallback progressivo.
+/// Responsive widget based on [LayoutBuilder] with progressive fallback.
 class Responsive extends StatelessWidget {
   const Responsive({
     super.key,
@@ -49,8 +49,8 @@ class Responsive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Usa LayoutBuilder em vez de MediaQuery para responder às restrições reais
-    // do container pai (ex.: painéis laterais ou diálogos), não só da janela.
+    // Uses LayoutBuilder instead of MediaQuery to respond to the actual
+    // parent container constraints (e.g., side panels or dialogs), not just the window.
     return LayoutBuilder(
       builder: (context, constraints) {
         final bp = Breakpoints.fromWidth(constraints.maxWidth);

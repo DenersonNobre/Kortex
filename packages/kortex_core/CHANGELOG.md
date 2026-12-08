@@ -1,5 +1,11 @@
 # Changelog — kortex_core
 
+## [Unreleased]
+
+### Added
+- `KortexRequestId` (16-character lowercase hexadecimal correlation ID generator and `X-Request-Id` header constant).
+- `KortexTraceEvent` (lightweight structured telemetry event with automatic redaction of sensitive context keys).
+
 ## [0.1.1] - 2026-11-27
 
 ### Added

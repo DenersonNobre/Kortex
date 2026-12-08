@@ -31,8 +31,8 @@ class KortexTraceEvent {
   final int? durationMs;
   final Map<String, Object?> context;
 
-  // Chaves sensíveis são redigidas na construção do evento para impedir
-  // vazamento acidental de credenciais em logs ou telemetria remota.
+  // Sensitive keys are redacted when constructing the event to prevent
+  // accidental credential leaks in logs or remote telemetry.
   static const Set<String> _sensitiveKeys = <String>{
     'password',
     'token',
@@ -56,8 +56,8 @@ class KortexTraceEvent {
         sanitized[entry.key] = _sanitizeValue(entry.value);
       }
     }
-    // Retorna mapa imutável para garantir que o contexto sanitizado não seja
-    // adulterado após a criação do evento.
+    // Returns an unmodifiable map to ensure the sanitized context cannot be
+    // tampered with after the event is created.
     return Map<String, Object?>.unmodifiable(sanitized);
   }
 

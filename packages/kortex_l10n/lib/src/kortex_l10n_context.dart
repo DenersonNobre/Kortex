@@ -4,9 +4,9 @@ import 'kortex_locale_controller.dart';
 import 'kortex_localization_scope.dart';
 import 'l10n/kortex_localizations.dart';
 
-/// Extensões de conveniência em [BuildContext] para localização Kortex.
+/// Convenience extensions on [BuildContext] for Kortex localization.
 extension KortexL10nContext on BuildContext {
-  /// Retorna as traduções de [KortexLocalizations] para o contexto atual.
+  /// Returns the [KortexLocalizations] translations for the current context.
   KortexLocalizations get kortexL10n {
     final localizations = KortexLocalizations.of(this);
     if (localizations == null) {
@@ -19,14 +19,14 @@ extension KortexL10nContext on BuildContext {
     return localizations;
   }
 
-  /// Retorna o [Locale] ativo no [BuildContext] atual.
+  /// Returns the active [Locale] in the current [BuildContext].
   Locale get currentLocale => Localizations.localeOf(this);
 
-  /// Retorna o [KortexLocaleController] associado ao contexto atual.
+  /// Returns the [KortexLocaleController] associated with the current context.
   KortexLocaleController get localeController =>
       KortexLocalizationScope.of(this);
 
-  /// Atualiza o [Locale] ativo sem inscrever o contexto para rebuilds.
+  /// Updates the active [Locale] without subscribing the context to rebuilds.
   void setLocale(Locale locale) =>
       KortexLocalizationScope.readOf(this).setLocale(locale);
 }

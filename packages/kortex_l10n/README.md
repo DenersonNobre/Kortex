@@ -1,8 +1,8 @@
 # kortex_l10n
 
-Pacote de localização para aplicações Flutter no ecossistema Kortex, com mensagens padrão em `pt_BR`, `en_US` e `es_ES`, controlador reativo de idioma e helpers para `BuildContext`.
+Localization package for Flutter applications in the Kortex ecosystem, featuring default messages in `pt_BR`, `en_US`, and `es_ES`, a reactive locale controller, and `BuildContext` helpers.
 
-## Setup mínimo no `MaterialApp`
+## Minimal setup in `MaterialApp`
 
 ```dart
 import 'package:flutter/material.dart';

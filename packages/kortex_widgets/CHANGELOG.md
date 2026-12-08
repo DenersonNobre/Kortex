@@ -1,5 +1,14 @@
 # Changelog — kortex_widgets
 
+## [Unreleased]
+
+### Added
+- `Responsive` (with `KortexBreakpoint`, `KortexBreakpoints`, and `KortexResponsiveContext` for `LayoutBuilder`-based progressive responsive layouts).
+- `ModulePageShell` (standardized module page layout shell).
+- `EmailField` and `PasswordField` (reactive form fields with built-in validation and visibility toggle).
+- `dataRowHoverColor` (hover color helper for data rows).
+- `ErrorBoundary` (global `FlutterError.onError` and `PlatformDispatcher.instance.onError` handler preserving prior callbacks).
+
 ## [0.2.1] - 2026-12-02
 
 ### Changed

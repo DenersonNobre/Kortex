@@ -3,20 +3,20 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'l10n/kortex_localizations.dart';
 
-/// Configuração e utilitários padrão de localização para apps Kortex.
+/// Default localization configuration and utilities for Kortex apps.
 abstract final class KortexL10n {
-  /// Locale padrão usado quando o locale do sistema não é suportado.
+  /// Default locale used when the system locale is not supported.
   static const Locale fallbackLocale = Locale('pt', 'BR');
 
-  /// Locales suportados por padrão pelo pacote `kortex_l10n`.
+  /// Locales supported by default by the `kortex_l10n` package.
   static const List<Locale> defaultSupportedLocales = <Locale>[
     Locale('pt', 'BR'),
     Locale('en', 'US'),
     Locale('es', 'ES'),
   ];
 
-  /// Delegates padrão incluindo [KortexLocalizations.delegate] e os delegates
-  /// globais do Flutter (Material, Widgets e Cupertino).
+  /// Default delegates including [KortexLocalizations.delegate] and Flutter's
+  /// global delegates (Material, Widgets, and Cupertino).
   static const List<LocalizationsDelegate<dynamic>> defaultDelegates =
       <LocalizationsDelegate<dynamic>>[
     KortexLocalizations.delegate,
@@ -25,8 +25,8 @@ abstract final class KortexL10n {
     GlobalCupertinoLocalizations.delegate,
   ];
 
-  /// Combina [appDelegates] com [defaultDelegates], mantendo os delegates da
-  /// aplicação primeiro e evitando duplicatas.
+  /// Combines [appDelegates] with [defaultDelegates], keeping application
+  /// delegates first and avoiding duplicates.
   static List<LocalizationsDelegate<dynamic>> mergeDelegates(
     List<LocalizationsDelegate<dynamic>> appDelegates,
   ) {
@@ -39,10 +39,10 @@ abstract final class KortexL10n {
     return List<LocalizationsDelegate<dynamic>>.unmodifiable(merged);
   }
 
-  /// Resolve o melhor [Locale] suportado a partir do [locale] requisitado.
+  /// Resolves the best supported [Locale] from the requested [locale].
   ///
-  /// Prioriza correspondência exata (`languageCode` e `countryCode`), depois
-  /// correspondência por `languageCode` e por fim [fallbackLocale].
+  /// Prioritizes exact match (`languageCode` and `countryCode`), then
+  /// `languageCode` match, and finally [fallbackLocale].
   static Locale localeResolutionCallback(
     Locale? locale,
     Iterable<Locale> supportedLocales,

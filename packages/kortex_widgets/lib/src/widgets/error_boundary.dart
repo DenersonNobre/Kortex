@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 
 /// Registers global Flutter and PlatformDispatcher error handlers.
 abstract final class ErrorBoundary {
-  /// Instala os handlers globais de erro preservando os callbacks anteriores
-  /// para não quebrar integrações existentes (ex.: ferramentas de debug/testes).
+  /// Installs global error handlers while preserving previous callbacks
+  /// so existing integrations (e.g., debug/test tools) are not broken.
   static void install({
     required void Function(Object error, StackTrace? stack, String source) onError,
   }) {
@@ -21,8 +21,8 @@ abstract final class ErrorBoundary {
       if (previousPlatformError != null) {
         return previousPlatformError(error, stack);
       }
-      // Retorna true para marcar o erro como tratado quando não há handler prévio,
-      // evitando crash silencioso ou encerramento abrupto do isolate.
+      // Returns true to mark the error as handled when there is no prior handler,
+      // preventing silent crashes or abrupt isolate termination.
       return true;
     };
   }
