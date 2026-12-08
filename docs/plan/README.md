@@ -24,6 +24,7 @@ flowchart LR
     E10 --> E11["EPIC11: Pacote Brasileiro Kortex"]
     E11 --> E12["EPIC12: Segunda Onda de Widgets"]
     E12 --> E13["EPIC13: Split da kortex_lib"]
+    E13 --> E14["EPIC14: kortex_router (Adaptador go_router)"]
 ```
 
 ---
@@ -46,6 +47,7 @@ flowchart LR
 | `EPIC11` | Pacote Brasileiro Kortex | `EPIC10` (mín. `UC-10.03` + `UC-10.05`) | Média | `Concluído` | [epic-11-kortex-br.md](epics/epic-11-kortex-br.md) |
 | `EPIC12` | Segunda Onda de Widgets | `EPIC11` | Alta | `Concluído` | [epic-12-widgets-p2.md](epics/epic-12-widgets-p2.md) |
 | `EPIC13` | Split da `kortex_lib` | `EPIC12` | Média | `Concluído` | [epic-13-kortex-lib-split.md](epics/epic-13-kortex-lib-split.md) |
+| `EPIC14` | `kortex_router` (Adaptador `go_router`) | `EPIC13` | Alta | `Não Iniciado` | [epic-14-kortex-router.md](epics/epic-14-kortex-router.md) |
 ---
 
 ## 3. Definition of Ready (DoR) & Definition of Done (DoD)
