@@ -1,6 +1,6 @@
 # Changelog — kortex_widgets
 
-## [Unreleased]
+## [0.2.2] - 2026-12-08
 
 ### Added
 - `Responsive` (with `KortexBreakpoint`, `KortexBreakpoints`, and `KortexResponsiveContext` for `LayoutBuilder`-based progressive responsive layouts).

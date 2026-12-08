@@ -1,6 +1,6 @@
 # Changelog — kortex_core
 
-## [Unreleased]
+## [0.1.2] - 2026-12-08
 
 ### Added
 - `KortexRequestId` (16-character lowercase hexadecimal correlation ID generator and `X-Request-Id` header constant).

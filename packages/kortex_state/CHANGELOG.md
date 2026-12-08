@@ -5,6 +5,8 @@ Versioning: [SemVer](https://semver.org/lang/en/). Categories: `Added`, `Changed
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-08
+
 ### Added
 - `KortexWidget` and `KortexPage` (stateless-first reactive widget and page base classes).
 
