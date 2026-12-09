@@ -28,7 +28,7 @@ packages:
       path: "../../kortex_state"
       relative: true
     source: path
-    version: "0.2.5"
+    version: "0.2.6"
   material_color_utilities:
     dependency: transitive
     description:
