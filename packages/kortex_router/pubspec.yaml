@@ -1,0 +1,30 @@
+name: kortex_router
+description: Optional go_router adapter for Kortex with per-entry KortexScope, pure tri-state guards, and opt-in telemetry.
+version: 0.1.0
+repository: https://github.com/DenersonNobre/Kortex
+issue_tracker: https://github.com/DenersonNobre/Kortex/issues
+topics:
+  - router
+  - navigation
+  - go-router
+  - state-management
+  - kortex
+
+environment:
+  sdk: ^3.13.5
+  flutter: ">=3.47.6"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  go_router: ^18.2.0
+  kortex: ^0.2.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  leak_tracker: ^11.0.2
+  leak_tracker_testing: ^3.0.2

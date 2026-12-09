@@ -19,4 +19,5 @@ workspace:
   - packages/kortex_firebase
   - packages/kortex_cli
   - packages/kortex_l10n
+  - packages/kortex_router
   - poc

@@ -8,7 +8,7 @@
 | **Dependências Diretas** | `EPIC13` |
 | **Prioridade** | Alta |
 | **Responsável (Arquiteto)** | Denerson Nobre |
-| **Status Atual** | `Não Iniciado` |
+| **Status Atual** | `Concluído` |
 | **Referência da Proposta** | [docs/product/PROPOSTA_KORTEX_ROUTER.md](../../docs/product/PROPOSTA_KORTEX_ROUTER.md) |
 | **Referência da SPEC** | [docs/architecture/SPEC.md](../../docs/architecture/SPEC.md) |
 
@@ -34,23 +34,23 @@ Entregar o pacote adaptador opcional `packages/kortex_router` sobre `go_router`,
 
 | ID do Caso de Uso | Título do Caso de Uso | Fase | Dependências Internas | Status |
 | :--- | :--- | :---: | :--- | :---: |
-| **UC-14.01** | Spike & Matriz SDK/`go_router` + Identidade de `KortexScope` | Fase 0 | Nenhuma | `Pendente` |
-| **UC-14.02** | Scaffold `kortex_router` + `KortexDisposeBag` & Ownership de `Listenable` | Fase 1 | `UC-14.01` | `Pendente` |
-| **UC-14.03** | `KortexRouteContext`, `IKortexGuard` Tri-State & Tratamento de Erros | Fase 1 | `UC-14.02` | `Pendente` |
-| **UC-14.04** | `KortexRouter`, `KortexRoute`, Extensions & Memory Leak Gate | Fase 1 | `UC-14.03` | `Pendente` |
-| **UC-14.05** | `KortexShellRoute` (Scope por Branch) & Telemetria Opt-in Allowlist | Fase 2 | `UC-14.04` | `Pendente` |
-| **UC-14.06** | Docs EN (`pub.dev`), `example/` & `dart pub publish --dry-run` | Fase 3 | `UC-14.05` | `Pendente` |
+| **UC-14.01** | Spike & Matriz SDK/`go_router` + Identidade de `KortexScope` | Fase 0 | Nenhuma | `Concluído` |
+| **UC-14.02** | Scaffold `kortex_router` + `KortexDisposeBag` & Ownership de `Listenable` | Fase 1 | `UC-14.01` | `Concluído` |
+| **UC-14.03** | `KortexRouteContext`, `IKortexGuard` Tri-State & Tratamento de Erros | Fase 1 | `UC-14.02` | `Concluído` |
+| **UC-14.04** | `KortexRouter`, `KortexRoute`, Extensions & Memory Leak Gate | Fase 1 | `UC-14.03` | `Concluído` |
+| **UC-14.05** | `KortexShellRoute` (Scope por Branch) & Telemetria Opt-in Allowlist | Fase 2 | `UC-14.04` | `Concluído` |
+| **UC-14.06** | Docs EN (`pub.dev`), `example/` & `dart pub publish --dry-run` | Fase 3 | `UC-14.05` | `Concluído` |
 
 ---
 
 ## 3. Definição de Pronto (DoD) do Épico
 
-- [ ] Todos os Casos de Uso (`UC-14.01..UC-14.06`) implementados e verdes.
-- [ ] `kortex_state` permanece com zero dependências externas (`pubspec.yaml` apenas com `flutter: sdk: flutter`).
-- [ ] `flutter test` (incluindo `leak_tracker_flutter_testing`) passando 100% sem memory leaks.
-- [ ] `flutter analyze` encerrando com `No issues found!` em todo o monorepo.
-- [ ] `dart pub publish --dry-run` verde em `packages/kortex_router` com artefatos públicos 100% em inglês.
-- [ ] `docs/plan/README.md` e este épico atualizados para `Concluído`.
+- [x] Todos os Casos de Uso (`UC-14.01..UC-14.06`) implementados e verdes.
+- [x] `kortex_state` permanece com zero dependências externas (`pubspec.yaml` apenas com `flutter: sdk: flutter`).
+- [x] `flutter test` (incluindo `leak_tracker_flutter_testing`) passando 100% sem memory leaks.
+- [x] `flutter analyze` encerrando com `No issues found!` em todo o monorepo.
+- [x] `dart pub publish --dry-run` verde em `packages/kortex_router` com artefatos públicos 100% em inglês.
+- [x] `docs/plan/README.md` e este épico atualizados para `Concluído`.
 
 ---
 
