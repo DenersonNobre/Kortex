@@ -61,7 +61,7 @@ Entregar o pacote adaptador opcional `packages/kortex_router` sobre `go_router`,
 ### Caso de Uso UC-14.01 — Spike & Matriz SDK/`go_router` + Identidade de `KortexScope` (Fase 0)
 
 * **Identificador**: `UC-14.01`
-* **Status**: `Pendente`
+* **Status**: `Concluído`
 * **Gate DoR**: `tools/bin/claims claim -path . -slice UC-14.01 -owner <agente> -paths docs/product/PROPOSTA_KORTEX_ROUTER.md`
 * **Gate DoD**: `tools/bin/claims release -path . -slice UC-14.01`
 
@@ -96,7 +96,7 @@ Esquema do Cenário: Validação de identidade de entrada no go_router
 ### Caso de Uso UC-14.02 — Scaffold `kortex_router` + `KortexDisposeBag` & Ownership de `Listenable` (Fase 1)
 
 * **Identificador**: `UC-14.02`
-* **Status**: `Pendente`
+* **Status**: `Concluído`
 * **Gate DoR**: `tools/bin/claims claim -path . -slice UC-14.02 -owner <agente> -paths packages/kortex_router/`
 * **Gate DoD**: `tools/bin/claims release -path . -slice UC-14.02`
 
@@ -131,7 +131,7 @@ Esquema do Cenário: Ownership e descarte determinístico de Listenables
 ### Caso de Uso UC-14.03 — `KortexRouteContext`, `IKortexGuard` Tri-State & Tratamento de Erros (Fase 1)
 
 * **Identificador**: `UC-14.03`
-* **Status**: `Pendente`
+* **Status**: `Concluído`
 * **Gate DoR**: `tools/bin/claims claim -path . -slice UC-14.03 -owner <agente> -paths packages/kortex_router/`
 * **Gate DoD**: `tools/bin/claims release -path . -slice UC-14.03`
 
@@ -167,7 +167,7 @@ Esquema do Cenário: Avaliação de IKortexGuard tri-state e curto-circuito
 ### Caso de Uso UC-14.04 — `KortexRouter`, `KortexRoute`, Extensions & Memory Leak Gate (Fase 1)
 
 * **Identificador**: `UC-14.04`
-* **Status**: `Pendente`
+* **Status**: `Concluído`
 * **Gate DoR**: `tools/bin/claims claim -path . -slice UC-14.04 -owner <agente> -paths packages/kortex_router/`
 * **Gate DoD**: `tools/bin/claims release -path . -slice UC-14.04`
 
@@ -202,7 +202,7 @@ Esquema do Cenário: Ciclo de vida de KortexRoute e navegação imperativa
 ### Caso de Uso UC-14.05 — `KortexShellRoute` (Scope por Branch) & Telemetria Opt-in Allowlist (Fase 2)
 
 * **Identificador**: `UC-14.05`
-* **Status**: `Pendente`
+* **Status**: `Concluído`
 * **Gate DoR**: `tools/bin/claims claim -path . -slice UC-14.05 -owner <agente> -paths packages/kortex_router/`
 * **Gate DoD**: `tools/bin/claims release -path . -slice UC-14.05`
 
@@ -238,7 +238,7 @@ Esquema do Cenário: Telemetria opt-in com schema allowlist
 ### Caso de Uso UC-14.06 — Docs EN (`pub.dev`), `example/` & `dart pub publish --dry-run` (Fase 3)
 
 * **Identificador**: `UC-14.06`
-* **Status**: `Pendente`
+* **Status**: `Concluído`
 * **Gate DoR**: `tools/bin/claims claim -path . -slice UC-14.06 -owner <agente> -paths packages/kortex_router/`
 * **Gate DoD**: `tools/bin/claims release -path . -slice UC-14.06`
 

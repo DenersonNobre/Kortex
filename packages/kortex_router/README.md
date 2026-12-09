@@ -126,6 +126,48 @@ context.kortexPop<int>(42);
 
 `push` returns a `Future` completing with the pop result. `go` replaces the stack.
 
+## Guards
+
+Guards are pure functions evaluated inside the `go_router` redirect
+pipeline — never in widget builders:
+
+1. Router-level `guards` run first, in declaration order.
+2. Route-local `KortexRoute.guards` run next, from the outermost matched
+   route to the innermost one.
+3. The first guard returning a destination different from the current
+   location wins (short-circuit); same-location results are ignored.
+4. Loop detection and `redirectLimit` are enforced by `go_router`; guard
+   failures are routed to `errorBuilder`.
+
+Tri-state example (`loading` never flashes `/login`):
+
+```dart
+enum AuthStatus { loading, authenticated, unauthenticated }
+
+final class AuthGuard implements IKortexGuard {
+  AuthGuard(this.status);
+
+  final IKortexReadonlySignal<AuthStatus> status;
+
+  @override
+  String? redirect(KortexRouteContext context) {
+    return switch (status.peek()) {
+      AuthStatus.loading => context.matchedLocation == '/splash'
+          ? null
+          : '/splash',
+      AuthStatus.unauthenticated => context.matchedLocation == '/login'
+          ? null
+          : '/login',
+      AuthStatus.authenticated =>
+        (context.matchedLocation == '/login' ||
+                context.matchedLocation == '/splash')
+            ? '/home'
+            : null,
+    };
+  }
+}
+```
+
 ## Shell branches
 
 ```dart
@@ -143,7 +185,10 @@ KortexShellRoute(
 );
 ```
 
-Each branch keeps its own scope while preserved by the shell navigator.
+Each branch keeps its own scope at the branch boundary: a `ShellRoute`
+wraps the branch navigator, so branch providers are created once per branch
+lifetime and survive navigation between routes of the same branch. Route
+entries keep their own isolated scopes for route-exclusive providers.
 
 ## Telemetry (opt-in only)
 
@@ -159,6 +204,20 @@ final router = KortexRouter(
 ```
 
 The payload contains only `routeTemplate` and `transitionType`. Full URIs, query parameters, fragments, and `extra` are never emitted.
+
+One user operation maps to one event:
+
+| Operation | Event |
+| --- | --- |
+| `push` | `push` (incoming route template) |
+| `go` (declarative stack replacement) | `go` (incoming route template) |
+| `pop` | `pop` |
+| imperative `Navigator.replace` | `replace` (`go_router` itself performs `pushReplacement` declaratively, so it surfaces as `go`) |
+| guard redirect applied | `redirect`, followed by `go` for the stack effect |
+| shell branch switch | `branch` (static branch identifier) |
+
+`go_router` notifies root observers from nested shell navigators, so pushes
+inside branches are observed as well.
 
 ## Ownership
 

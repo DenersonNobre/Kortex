@@ -269,3 +269,11 @@
 - **Escopo**: KortexRouter/KortexRoute/KortexShellRoute/IKortexGuard/KortexRouteContext/extensions + telemetria opt-in allowlist; pageKey interno (nunca contrato público).
 - **Evidência**: lutter analyze packages/kortex_router limpo; lutter test 8/8 verdes; dart pub publish --dry-run 0 warnings; kortex segue zero deps externas.
 - **Gotchas aplicados**: providers estáveis por entrada (sem lista inline no builder); unmount (pumpWidget(SizedBox)) + dispose() em todo widget-test; xample/ usa kortex hosted (nunca path: misturado com hosted).
+
+## 2026-12-09 — Revisão EPIC14 aplicada (P1+P2 do parecer em docs/notes/epic-14-kortex-router-review.md)
+
+- **Branch scope no limite real**: ShellRoute aninhada por StatefulShellBranch com KortexScope(branch.providers); página do shell persiste entre rotas da branch (identidade provada) e é descartada ao sair do shell. Rotas voltaram a levar só providers próprios.
+- **Guards locais no pipeline**: GoRoute.redirect (global roda primeiro no top-level, depois pai->filho; edirectLimit/loop/erros nativos do go_router, falhas viram GoException -> rrorBuilder). Removido ddPostFrameCallback+SizedBox.shrink do builder.
+- **Leak gate real**: 	est/flutter_test_config.dart com leak_tracker_flutter_testing (padrão kortex_rest) + 	est/support/disposable_lifecycle.dart com 	rack()/	earDown para probes IKortexDisposable (padrão kortex_state); 17/17 verdes com o gate ligado.
+- **Telemetria com semântica provada**: observer coalesce por microtask (batch com remoção = 1 evento go); pushReplacement do go_router é substituição declarativa e aparece como go, não didReplace — eplace documentado só para Navigator imperativo. Branch switch não gera evento de navigator: _BranchReporter no shell builder emite ranch.
+- **Higiene mantida**: 	rack() em todo probe/router/signal + dispose no corpo do teste e ddTearDown de backup; xample/ usa kortex hosted.
