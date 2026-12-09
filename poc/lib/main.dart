@@ -9,18 +9,57 @@ library;
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex_router/kortex_router.dart';
 
 import 'app/visits_app.dart';
 
 const _logFile = String.fromEnvironment('LOG_FILE');
 
+final class _LegacyRedirectGuard implements IKortexGuard {
+  const _LegacyRedirectGuard();
+
+  @override
+  String? redirect(KortexRouteContext context) =>
+      context.matchedLocation == '/home' ? '/' : null;
+}
+
+KortexRouter _createAppRouter() => KortexRouter(
+  initialLocation: '/',
+  guards: const [_LegacyRedirectGuard()],
+  routes: [
+    KortexRoute(
+      path: '/',
+      name: 'visits',
+      builder: (_, _) => createVisitsApp(seedPreview: true),
+    ),
+    KortexRoute(
+      path: '/about',
+      name: 'about',
+      builder: (_, _) => const Scaffold(
+        body: Center(child: Text('Kortex POC')),
+      ),
+    ),
+  ],
+);
+
 /// Ponto de entrada.
 void main() {
   _setupLogging();
   LogManager.scope('App').info('Iniciando POC Kortex');
-  runApp(createVisitsApp(seedPreview: true));
+  runApp(
+    KortexScope(
+      providers: [
+        KortexProvider<KortexRouter>(create: (_) => _createAppRouter()),
+      ],
+      child: Builder(
+        builder: (context) => MaterialApp.router(
+          routerConfig: context.readKortex<KortexRouter>().goRouter,
+        ),
+      ),
+    ),
+  );
 }
 
 void _setupLogging() {

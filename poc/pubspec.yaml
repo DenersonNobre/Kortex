@@ -18,6 +18,7 @@ dependencies:
   kortex_lib:
   kortex_br:
   kortex_widgets:
+  kortex_router:
 
 dev_dependencies:
   flutter_test:
