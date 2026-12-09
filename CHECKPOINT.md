@@ -10,9 +10,9 @@
 
 Monorepo Dart Pub Workspace (`pubspec.yaml` raiz) com 6 pacotes publicados no `pub.dev`: `kortex` (`0.2.6`), `kortex_lint` (`0.1.2`), `kortex_persist` (`0.1.0`), `kortex_lib` (`0.1.0`), `kortex_forms` (`0.1.0`) e `kortex_router` (`0.1.0`), além de `kortex_state`, `kortex_core`, `kortex_widgets`, `kortex_br`, `kortex_rest`, `kortex_sqlite`, `kortex_l10n` e `poc/`.
 
-## Estado real (verificado em 2026-12-09)
+## Estado real (verificado em 2026-12-08)
 
-- `kortex` (`0.2.6`) com zero deps externas; `kortex_router` (`0.1.0`) sobre `go_router ^18.2.0` com 8/8 testes verdes, `analyze` limpo e `dry-run` 0 warnings.
+- `kortex` (`0.2.6`) com zero deps externas; `kortex_router` (`0.1.0`) sobre `go_router ^18.2.0` com 17/17 testes verdes, `analyze` limpo e `dry-run` 0 warnings.
 - `EPIC14` concluído (`UC-14.01`…`UC-14.06` verdes).
 
 ## Próximo passo acionável
