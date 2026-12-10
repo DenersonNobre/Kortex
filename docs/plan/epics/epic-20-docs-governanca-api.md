@@ -24,7 +24,7 @@ Alinhar o quarteto canônico à arquitetura modular real (15 pacotes), fechar o 
 | ID | Título | Dependências | Fonte | Status |
 | :--- | :--- | :--- | :--- | :---: |
 | **UC-20.01** | Quarteto canônico modularizado: limites por pacote (núcleo/suporte/adaptadores), quais podem depender de terceiros, onde cada invariante se aplica | `EPIC18` | D-02 | `Pendente` |
-| **UC-20.02** | Fechar diff local de `kortex_lib`: manifest description, README, CHANGELOG e teste de regressão dos exports (`kortex_router`, `kortex_widgets`) | `EPIC15` | D-04 | `Pendente` |
+| **UC-20.02** | Fechar diff local de `kortex_lib`: manifest description, README, CHANGELOG e teste de regressão dos exports (`kortex_router`, `kortex_widgets`) | `EPIC15` | D-04 | `Concluído (antecipado — desbloqueou o gate de dry-run do CI)` |
 | **UC-20.03** | Governança de nomenclatura: escopo da regra `I-`/`Kortex` decidido, aliases/deprecations para legado, gate automatizado de nomes e idioma em APIs novas | `UC-20.01` | D-09 | `Pendente` |
 
 ## 3. DoD do Épico

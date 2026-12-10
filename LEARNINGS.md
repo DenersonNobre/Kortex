@@ -6,6 +6,13 @@
 > `topics/devops-docker.md` (`container.network` inexistente mata jobs em 2s).
 > Detalhe de implementação desta sessão: entradas datadas abaixo.
 
+## 2026-12-10 — Gate de dry-run pegou débito em flagrante: CHANGELOG atrás do pub.dev
+
+- **Sintoma:** CI vermelho no push dos lints — passo novo `Publish dry-run` exit 65: "CHANGELOG.md doesn't mention current version (0.1.2); latest published is 0.1.3".
+- **Causa:** kortex_lib 0.1.3 publicado no pub.dev sem o repo acompanhar (diff local pendente = débito D-04).
+- **Fix:** fechar D-04 (UC-20.02 antecipado) — description/doc-comment/README alinhados aos 7 re-exports, CHANGELOG consolidado com datas da API do pub.dev, teste de regressão de exports (Red-Before-Green). Dry-run local: exit 0, 0 warnings.
+- **Lição:** o dry-run no CI é o primeiro detector automático de divergência repo↔pub.dev — vale exatamente por pegar o débito que só apareceria na próxima publicação manual.
+
 ## 2026-12-10 — Leak tracker acusou, mas o vazado era do TESTE: leia o código antes de confiar no briefing
 
 - **Sintoma:** gate novo do `kortex_widgets` acusou 13 objetos (`TextEditingController`, `Image`/`ImageInfo`/`ImageStreamCompleterHandle`/`_CachedImage`).
