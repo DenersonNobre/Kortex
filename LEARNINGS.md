@@ -6,6 +6,12 @@
 > `topics/devops-docker.md` (`container.network` inexistente mata jobs em 2s).
 > Detalhe de implementação desta sessão: entradas datadas abaixo.
 
+## 2026-12-10 — PATH do shell resolve Puro errado: `flutter` no PATH ≠ toolchain do projeto
+
+- **Sintoma:** `flutter analyze` de subagente reportou 62 deprecações `material_ui` inexistentes no CI (3.47.6 passou limpo).
+- **Causa:** o PATH do shell resolvia o Puro env `v3-50-0` enquanto o `.puro.json` fixa `v3-47-6`. Sob 3.50, `material.dart` emite deprecações; sob 3.47.6, não.
+- **Fix (para qualquer agente/subagente):** prefixar o PATH com o env do projeto antes de qualquer comando: `$env:Path = 'A:\Ferramentas\Puro\envs\v3-47-6\flutter\bin;' + $env:Path`. Efeito colateral a vigiar: `pub get` sob o SDK errado edita `pubspec.lock` (bump de `meta`/`vector_math`) — reverte-se com `git checkout -- <lock>` e refaz `pub get` no toolchain certo.
+
 ## 2026-12-10 — Gate estreito é gate cego: format check local deve rodar no MESMO escopo do CI
 
 - **Sintoma:** CI passava (6 alvos) enquanto o push com o CI novo reprovou em `kortex_br` e 10 pacotes nunca gateados (59 arquivos fora do padrão).

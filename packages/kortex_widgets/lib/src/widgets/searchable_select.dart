@@ -27,13 +27,12 @@ class SearchableSelectController<T> implements IKortexDisposable {
   /// mode [toggle] replaces the selection. With [immediate] the default
   /// set loads at once.
   SearchableSelectController({
-    required SearchableOptionsLoader<T> optionsLoader,
+    required this._optionsLoader,
     List<T> initialSelection = const [],
     this.multi = true,
     this.debounce = const Duration(milliseconds: 250),
     bool immediate = true,
-  }) : _optionsLoader = optionsLoader,
-       _query = KortexSignal<String>(''),
+  }) : _query = KortexSignal<String>(''),
        _options = KortexSignal<List<T>>(List<T>.unmodifiable(<T>[])),
        _isLoading = KortexSignal<bool>(false),
        _error = KortexSignal<Object?>(null),

@@ -27,14 +27,11 @@ final class _FakePostgrestTransformBuilder<T> extends Fake
 final class _FakePostgrestFilterBuilder<T> extends Fake
     implements PostgrestFilterBuilder<T> {
   _FakePostgrestFilterBuilder({
-    T? listResult,
-    Map<String, dynamic>? singleResult,
-    Object? error,
-    void Function(String column, Object value)? onFilter,
-  }) : _listResult = listResult,
-       _singleResult = singleResult,
-       _error = error,
-       _onFilter = onFilter;
+    this._listResult,
+    this._singleResult,
+    this._error,
+    this._onFilter,
+  });
 
   final T? _listResult;
   final Map<String, dynamic>? _singleResult;
