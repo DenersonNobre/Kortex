@@ -264,3 +264,115 @@ Não foram executados `flutter analyze`, `dart analyze` nem `dart pub publish --
 ### Ajuste de prioridade sugerido
 
 Manter D-11 e D-12 no início da fila. Considerar antecipar D-01 para estabelecer cobertura automatizada antes das correções; tratar D-10 e D-06 como prioritários nos produtos que usam sincronização paginada ou cache de dados mutáveis. Fechar D-04 antes de concluir ou publicar as mudanças locais de `kortex_lib`.
+
+
+## Sessão adicional — auditoria do núcleo reativo (`kortex_state`)
+
+**Data:** 2026-12-10\
+**Escopo:** `packages/kortex_state/lib/src/reactive/` (`kortex_observer.dart`, `kortex_signal.dart`, `kortex_computed.dart`, `kortex_effect.dart`).\
+**Método:** leitura do código e sondas executadas com `flutter test` em arquivo temporário (removido). Nenhuma mitigação implementada.\
+**Resultado:** cinco gaps novos, todos reproduzidos. Nenhum é coberto pelos D-01 a D-12; G-3 e G-4 são adjacentes ao D-07.
+
+### Cruzamento com os itens existentes
+
+| Novo | Relação com a auditoria |
+| --- | --- |
+| D-13 | Novo. |
+| D-14 | Novo. A INV-07 cobre só o `KortexScope`. |
+| D-15 | Adjacente ao D-07 (mesma área), causa distinta: despacho no `KortexTracker`. |
+| D-16 | Adjacente ao D-07 (guard `_isRunning`). |
+| D-17 | Novo. |
+
+Os 107 testes atuais de `kortex_state` passam e não cobrem nenhum destes cenários.
+
+### D-13 — Glitch em diamante fora de `kortexBatch`
+
+**Prioridade:** Alta\
+**Tipo:** corretude da propagação reativa\
+**Evidência:** com `a → b = a*2`, `a → c = a*3` e um `KortexEffect` lendo `b` e `c`, `a.value = 2` registrou `[2/3, 4/3, 4/6]`. O `Computed` com observadores recomputa de imediato em `_invalidate()`, sem ordenação topológica.
+
+**Impacto:** o efeito observa o estado intermediário inconsistente `4/3` e roda mais de uma vez. A RN-02 promete "sem glitches" apenas dentro de batch.
+
+**Mitigação:** modelo push-pull. A notificação só marca dependentes como sujos (com `version`); efeitos são enfileirados e rodam uma vez, relendo os computeds sob demanda.
+
+**Critérios de conclusão:**
+
+- Teste do diamante registra uma única execução com `4/6`.
+- RN-08 na SPEC formaliza a semântica de propagação.
+- Mudança de comportamento observável registrada no `CHANGELOG` (versão minor, pois a versão é `0.x`).
+
+### D-14 — Ciclo em `KortexComputed` causa `StackOverflowError`
+
+**Prioridade:** Média\
+**Tipo:** robustez e falha explícita\
+**Evidência:** `x = KortexComputed(() => x.value + 1); x.value` lançou `StackOverflowError`. `_recompute` não tem guarda de reentrância.
+
+**Impacto:** erro opaco, sem indicar o ciclo; contraria a filosofia de falha explícita da INV-07, restrita ao escopo.
+
+**Mitigação:** flag `_isComputing` em `_recompute()`; reentrada lança `StateError` descritivo. Custo O(1).
+
+**Critérios de conclusão:**
+
+- Ciclo direto e indireto (`a → b → a`) lançam `StateError`.
+- O estado do `Computed` permanece consistente após a falha (sem `_isComputing` preso).
+- Nova invariante registrada na SPEC.
+
+### D-15 — Observer que lança interrompe a notificação dos demais
+
+**Prioridade:** Média\
+**Tipo:** ciclo de vida e isolamento de falhas\
+**Evidência:** efeito `e1` lançou ao ver `s == 1`; o efeito `e2`, também inscrito em `s`, não executou. `_dispatchNow` e `_PendingFlush._notifyEach` não têm `try/finally`. No flush de batch, a fila restante também se perde.
+
+**Impacto:** um consumidor defeituoso deixa outros observers desatualizados, sem sinal.
+
+**Mitigação:** isolar cada observer, guardar o primeiro erro e relançá-lo ao fim com `Error.throwWithStackTrace`, o mesmo padrão do `KortexDisposeBag`.
+
+**Critérios de conclusão:**
+
+- Todos os observers são notificados mesmo com falha de um deles.
+- O primeiro erro é propagado e os demais não são mascarados sem contrato.
+- Cobre `_dispatchNow` e o flush de batch.
+
+### D-16 — Efeito que escreve na própria dependência perde atualizações
+
+**Prioridade:** Média\
+**Tipo:** semântica de efeitos\
+**Evidência:** `KortexEffect((_) { if (s.value < 3) s.value = s.value + 1; })` terminou com `s == 1`, não 3. O guard `_isRunning` descarta a notificação sem reagendar e sem alerta.
+
+**Impacto:** atualização perdida em silêncio; comportamento não documentado.
+
+**Mitigação:** decidir e documentar o contrato. Opção recomendada: reexecutar o efeito com limite de iterações (por exemplo 100) que lança `StateError` em caso de loop.
+
+**Critérios de conclusão:**
+
+- Contrato descrito na SPEC.
+- Teste do caso acima converge ou falha de forma explícita.
+- Loop infinito é interrompido pelo limite.
+
+### D-17 — `KortexComputed` sem observadores nunca se desinscreve da fonte
+
+**Prioridade:** Alta para sinais de vida longa\
+**Tipo:** vazamento de memória e CPU\
+**Evidência:** 1000 `Computed` lidos uma vez e descartados sem `dispose()` foram todos recomputados quando o sinal mudou (`recomputes = 1000`). `_invalidate()` apenas marca sujo; `removeObserver` não solta as dependências ao sair o último observer.
+
+**Impacto:** instâncias abandonadas ficam retidas pelo sinal fonte e consomem CPU a cada mudança.
+
+**Mitigação:** contagem de referências. Quando sai o último observer, o `Computed` chama `_unsubscribeAll()` e volta a avaliar de forma lazy na próxima leitura.
+
+**Critérios de conclusão:**
+
+- Computed sem observadores não fica no conjunto de observers da fonte.
+- Leitura posterior continua correta (recomputa sob demanda).
+- Teste de contagem de recomputações após descarte implícito.
+
+### Ordem sugerida
+
+1. D-14 e D-15: correções pequenas e sem quebra de API.
+2. D-07 + D-16, juntos, por tocarem `kortex_effect.dart`.
+3. D-13 + D-17, juntos, como redesenho push-pull (UC próprio no plano).
+
+### Limites desta sessão
+
+- Só `kortex_state` foi analisado. Os demais itens (D-06, D-08, D-10, D-11, D-12) não foram verificados.
+- O D-07 e o D-03 não foram reproduzidos nem confirmados nesta sessão.
+- As sondas foram feitas num único isolate; concorrência real entre isolates não foi avaliada.
