@@ -1,5 +1,17 @@
 # Changelog — kortex_lib
 
+## [0.1.3] - 2026-12-10
+
+### Added
+
+- Re-export `kortex_router` and `kortex_widgets` from the umbrella barrel, with the corresponding dependencies (`kortex_router: ^0.1.0`, `kortex_widgets: ^0.2.2`).
+
+## [0.1.2] - 2026-11-27
+
+### Removed (breaking)
+
+- `brlib/` and `widgets/` internal libraries removed entirely; migrated to `kortex_br` (pure Dart validators/formatters) and `kortex_widgets` (`src/br/` + `src/widgets/`) — see EPIC11. Consumers must switch imports to the new packages (this supersedes the deprecation notice previously listed here).
+
 ## [0.1.1] - 2026-11-23
 
 ### Added
@@ -11,12 +23,3 @@
 ### Added
 
 - Initial release bundling `brlib`, `core`, `rest`, `sqlite`, and `widgets` with `package:kortex/kortex.dart` re-exported from `package:kortex_lib/kortex_lib.dart`.
-
-## [Unreleased]
-
-### Removed (breaking)
-
-- `brlib/` (validadores/formatadores BR) e `widgets/` removidos integralmente; migrados para `kortex_br` (núcleo puro) e `kortex_widgets` (`src/br/` + `src/widgets/`) — ver EPIC11. Consumidores devem trocar o import para os novos pacotes.
-
-### Deprecated
-- `brlib/brlib.dart` export in `kortex_lib` — migrate to `package:kortex_br/kortex_br.dart` (pure Dart) and `package:kortex_widgets/kortex_widgets.dart` (BR input fields) (`UC-11.03`).

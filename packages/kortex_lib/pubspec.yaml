@@ -1,6 +1,6 @@
 name: kortex_lib
-description: "Opt-in umbrella barrel re-exporting kortex_core, kortex_rest, and kortex_sqlite."
-version: 0.1.2
+description: "Umbrella barrel re-exporting the seven Kortex packages: kortex, kortex_core, kortex_forms, kortex_rest, kortex_router, kortex_sqlite, and kortex_widgets."
+version: 0.1.3
 repository: https://github.com/DenersonNobre/Kortex
 issue_tracker: https://github.com/DenersonNobre/Kortex/issues
 topics:
@@ -23,7 +23,9 @@ dependencies:
   kortex_core: ^0.1.0
   kortex_forms: ^0.2.0
   kortex_rest: ^0.1.0
+  kortex_router: ^0.1.0
   kortex_sqlite: ^0.1.0
+  kortex_widgets: ^0.2.2
 
 dev_dependencies:
   flutter_test:
