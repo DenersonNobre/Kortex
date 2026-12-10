@@ -11,7 +11,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
-import 'package:kortex_router/kortex_router.dart';
 
 import 'app/visits_app.dart';
 
