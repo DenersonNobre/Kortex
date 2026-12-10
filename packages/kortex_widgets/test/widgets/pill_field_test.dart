@@ -55,6 +55,7 @@ void main() {
     (tester) async {
       var tapped = 0;
       final controller = TextEditingController();
+      addTearDown(controller.dispose);
 
       await tester.pumpWidget(
         MaterialApp(

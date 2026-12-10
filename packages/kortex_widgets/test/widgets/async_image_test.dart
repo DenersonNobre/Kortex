@@ -102,6 +102,7 @@ void main() {
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.byIcon(Icons.broken_image_outlined), findsNothing);
+    await _releaseImageResources(tester);
   });
 
   testWidgets('AsyncImage usa o loadingBuilder do chamador quando informado', (
@@ -132,6 +133,7 @@ void main() {
     await _finishRealAsync(tester);
 
     expect(find.byIcon(Icons.broken_image_outlined), findsNothing);
+    await _releaseImageResources(tester);
   });
 
   testWidgets('AsyncImage mostra indicador indeterminado sem total de bytes', (
@@ -156,6 +158,7 @@ void main() {
     await _finishRealAsync(tester);
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
+    await _releaseImageResources(tester);
   });
 }
 
@@ -259,4 +262,12 @@ class _FakeResponse extends StreamView<List<int>>
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('HttpClientResponse.${invocation.memberName}');
+}
+
+/// Disposes the widget tree and clears the global image caches so decoded
+/// images held by [AsyncImage] do not leak across tests.
+Future<void> _releaseImageResources(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  imageCache.clear();
+  imageCache.clearLiveImages();
 }

@@ -6,6 +6,12 @@
 > `topics/devops-docker.md` (`container.network` inexistente mata jobs em 2s).
 > Detalhe de implementação desta sessão: entradas datadas abaixo.
 
+## 2026-12-10 — Leak tracker acusou, mas o vazado era do TESTE: leia o código antes de confiar no briefing
+
+- **Sintoma:** gate novo do `kortex_widgets` acusou 13 objetos (`TextEditingController`, `Image`/`ImageInfo`/`ImageStreamCompleterHandle`/`_CachedImage`).
+- **Diagnóstico real:** ambos os widgets (`AsyncImage`, `PillField`) são **Stateless e corretos** — o controller era criado pelo próprio teste sem `dispose` (fix: `addTearDown(controller.dispose)`), e os objetos de imagem são retenção do `ImageCache` global por design (fix: `pumpWidget(const SizedBox())` + `imageCache.clear()` + `clearLiveImages()` no fim do teste).
+- **Lição:** o briefing do orquestrador ("widget não dispõe controller interno") estava errado; o subagente que leu o código corrigiu o alvo do fix. Cadeia de evidência vence briefing — sempre.
+
 ## 2026-12-10 — PATH do shell resolve Puro errado: `flutter` no PATH ≠ toolchain do projeto
 
 - **Sintoma:** `flutter analyze` de subagente reportou 62 deprecações `material_ui` inexistentes no CI (3.47.6 passou limpo).
