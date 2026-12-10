@@ -142,3 +142,17 @@ jobs:
         run: |
           flutter analyze
           flutter test
+
+      - name: Publish dry-run (pacotes publicáveis; privados excluídos explicitamente)
+        run: |
+          set -euo pipefail
+          for pubspec in packages/*/pubspec.yaml; do
+            dir=$(dirname "$pubspec")
+            if grep -q '^publish_to:' "$pubspec"; then
+              echo "SKIP (private): $dir"
+              continue
+            fi
+            echo "==> dart pub publish --dry-run: $dir"
+            (cd "$dir" && dart pub publish --dry-run)
+          done
+          echo "Privados excluídos do gate: poc/, packages/kortex_state/example/, raiz (publish_to: none)."
