@@ -6,6 +6,12 @@
 > `topics/devops-docker.md` (`container.network` inexistente mata jobs em 2s).
 > Detalhe de implementação desta sessão: entradas datadas abaixo.
 
+## 2026-12-10 — Runner Gitea self-hosted não cacheia Flutter por job de matrix
+
+- **Contexto:** UC-15.01 (CI matrix dos 15 pacotes) avaliou `strategy.matrix` vs passos sequenciais.
+- **Decisão:** sequencial — em matrix, cada job repetiria a instalação do SDK Flutter no runner self-hosted do Gitea (sem cache entre jobs), custo alto por push; sequencial instala 1× e mantém paridade GH/Gitea trivial (steps byte-idênticos, só o setup do SDK difere).
+- **Trade-off:** perde paralelismo de jobs; ganha simplicidade e custo. Revisitar se o gate ficar lento (>15 min).
+
 ## 2026-11-23 — `dart format` no CI antes do `pub get` falha ao resolver `analysis_options.yaml`
 
 - **Sintoma:** o workflow do GitHub Actions (`45099719485`) falhou no step `Format check` com `Failed to resolve package URI "package:flutter_lints/flutter.yaml"`.

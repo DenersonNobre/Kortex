@@ -3,6 +3,11 @@
 # Flutter pinado na 3.47.6 (a 3.50.0 deprecia `material.dart`, o que
 # conflita com o RNF-01 zero-deps; ver LEARNINGS). Mesmos comandos do DoD
 # local: format, analyze, test — qualquer exit != 0 reprova o job.
+#
+# Cobertura completa do workspace (UC-15.01): os 16 membros + o example
+# de kortex_state (pub get próprio) passam por analyze + test. Pacotes
+# Dart puro (kortex_br, kortex_cli, kortex_lint) usam `dart`; os demais,
+# `flutter` (classificação conforme o pubspec de cada pacote).
 name: CI
 
 on:
@@ -22,8 +27,18 @@ jobs:
       - name: Workspace pub get
         run: flutter pub get
 
-      - name: Format check (igual ao gate local)
-        run: dart format --output=none --set-exit-if-changed packages/kortex_state/lib packages/kortex_state/test packages/kortex_state/example/lib packages/kortex_state/example/test packages/kortex_lib/lib packages/kortex_lib/test packages/kortex_lint/lib packages/kortex_lint/test packages/kortex_persist/lib packages/kortex_persist/test packages/kortex_forms/lib packages/kortex_forms/test poc/lib poc/test
+      - name: Format check (lib/test de todos os alvos, igual ao gate local)
+        run: |
+          for pkg in \
+            packages/kortex_state packages/kortex_lib packages/kortex_lint \
+            packages/kortex_persist packages/kortex_forms packages/kortex_br \
+            packages/kortex_widgets packages/kortex_core packages/kortex_rest \
+            packages/kortex_sqlite packages/kortex_supabase packages/kortex_firebase \
+            packages/kortex_cli packages/kortex_l10n packages/kortex_router poc; do
+            dart format --output=none --set-exit-if-changed "$pkg/lib" "$pkg/test"
+          done
+          dart format --output=none --set-exit-if-changed \
+            packages/kortex_state/example/lib packages/kortex_state/example/test
 
       - name: Kortex (analyze + test)
         working-directory: packages/kortex_state
@@ -54,6 +69,66 @@ jobs:
         run: |
           flutter analyze
           flutter test
+
+      - name: Kortex BR (analyze + test)
+        working-directory: packages/kortex_br
+        run: |
+          dart analyze
+          dart test
+
+      - name: Kortex Core (analyze + test)
+        working-directory: packages/kortex_core
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Kortex REST (analyze + test)
+        working-directory: packages/kortex_rest
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Kortex SQLite (analyze + test)
+        working-directory: packages/kortex_sqlite
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Kortex Supabase (analyze + test)
+        working-directory: packages/kortex_supabase
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Kortex Firebase (analyze + test)
+        working-directory: packages/kortex_firebase
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Kortex Widgets (analyze + test)
+        working-directory: packages/kortex_widgets
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Kortex Router (analyze + test)
+        working-directory: packages/kortex_router
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Kortex L10n (analyze + test)
+        working-directory: packages/kortex_l10n
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Kortex CLI (analyze + test)
+        working-directory: packages/kortex_cli
+        run: |
+          dart analyze
+          dart test
 
       - name: Example (pub get + analyze + test)
         working-directory: packages/kortex_state/example

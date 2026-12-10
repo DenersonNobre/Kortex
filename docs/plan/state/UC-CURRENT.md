@@ -1,6 +1,6 @@
 # UC-CURRENT — Estado da Fatia Corrente
 
-- **Épico ativo**: `EPIC14` (`kortex_router` adaptador `go_router`; `UC-14.01`…`UC-14.06` concluídos)
-- **Status**: `EPIC14` concluído e verificado (`flutter analyze` limpo, `flutter test` 8/8 verdes em `kortex_router`, `dart pub publish --dry-run` 0 warnings)
-- **Último passo concluído**: `kortex_router 0.1.0` (scope por entrada/branch, guards tri-state puros, extensions, telemetria opt-in allowlist, docs EN + `example/`)
-- **Próximo passo**: Publicar pacotes prontos no `pub.dev` quando desejado (`kortex_router` incluso)
+- **Épico ativo**: `EPIC15` (Gate de Qualidade do Workspace — `docs/plan/epics/epic-15-gate-qualidade.md`)
+- **Status**: `UC-15.01` implementado (CI matrix: 17 alvos em GH/Gitea em paridade; Dart puro: lint/br/cli; Flutter pin 3.47.6) — **prova de reprovação pendente do próximo push**; `UC-15.02..05` pendentes
+- **Último passo concluído**: `UC-15.05` (CHECKPOINT atualizado, commit `603e314`)
+- **Próximo passo**: `UC-15.02` (`analysis_options.yaml` nos 8 pacotes sem lint) → `UC-15.03` (leak tracker) → `UC-15.04` (dry-run gate)
