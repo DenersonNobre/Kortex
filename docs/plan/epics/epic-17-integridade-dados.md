@@ -1,0 +1,36 @@
+# Épico 17: Integridade de Dados — Correções Imediatas
+
+## Metadados
+
+| Atributo | Valor |
+| :--- | :--- |
+| **Identificador** | `EPIC17` |
+| **Dependências Diretas** | `EPIC15` |
+| **Prioridade** | Crítica (risco de perda de dados silenciosa e cache consistente) |
+| **Fonte** | D-10, D-06, D-08 · auditoria de gaps (P0-4, P1-6, P1-7, P2-4, P2-5, doc divergente do build) |
+| **Status Atual** | `Pendente` |
+
+---
+
+## 1. Objetivo & Escopo
+
+Corrigir bugs concretos de corretude nos adapters **antes** do redesenho de contratos (EPIC18), evitando que o redesenho herde algoritmos defeituosos: cursor de sync que avança sobre resultado truncado, cache anulável por carga tardia, rewrap de Failure no Firestore e path REST sem encode.
+
+- **Incluso**: `kortex_supabase` (sync/adapter), `kortex_core` (patterns), `kortex_firebase` (firestore datasource), `kortex_rest` (datasource/client, `FailureCode`).
+- **Não incluso**: extração de portas `IAuthPort`/`ISyncPort` (EPIC18), mappers semânticos globais (EPIC18).
+
+## 2. Matriz de Casos de Uso
+
+| ID | Título | Dependências | Fonte | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **UC-17.01** | Pull Supabase: paginação até o fim, ordenação `(updated_at, id)`, cursor só após todos os lotes persistidos | `EPIC15` | D-10 | `Pendente` |
+| **UC-17.02** | `AsyncCache`: geração monotônica — `invalidate()` anula carga em andamento; política single-flight documentada | `EPIC15` | D-06 | `Pendente` |
+| **UC-17.03** | Firestore: repassar `IResult` sem `Failure→throw→rewrap`; `ArgumentError`→`ValidationFailure`; `readAll` com `where`/`limit`/`startAfter` nativos | `EPIC15` | P0-4, P1-6, E4 | `Pendente` |
+| **UC-17.04** | REST: `Uri.encodeComponent(resource)` (ou allowlist), `FailureCode.timeout`/circuito aberto, body malformado ≠ `Success(null)`, docstring do `ClientStack` = `build()` | `EPIC15` | P1-7, P2-4, P2-5, P2-3 | `Pendente` |
+
+## 3. DoD do Épico
+
+- [ ] Teste com >1 página prova que nenhuma linha é omitida; falha em qualquer lote mantém cursor anterior.
+- [ ] Teste de corrida: carga antiga concluída após `invalidate()` não repõe o valor; próximo acesso recarrega.
+- [ ] Nenhum caminho do Firestore degrada `Failure` para exceção e de volta; stack original preservado.
+- [ ] Resource com `/` ou `..` é rejeitado/encodado; timeout e circuito aberto distinguíveis no `FailureCode`.

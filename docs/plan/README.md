@@ -25,6 +25,18 @@ flowchart LR
     E11 --> E12["EPIC12: Segunda Onda de Widgets"]
     E12 --> E13["EPIC13: Split da kortex_lib"]
     E13 --> E14["EPIC14: kortex_router (Adaptador go_router)"]
+    E14 --> E15["EPIC15: Gate de Qualidade (15 pacotes)"]
+    E15 --> E16["EPIC16: Compliance BR & Segurança CLI"]
+    E15 --> E17["EPIC17: Integridade de Dados (imediato)"]
+    E15 --> E19["EPIC19: Núcleo Reativo Robusto"]
+    E17 --> E18["EPIC18: Contratos de Dados (DIP)"]
+    E15 --> E18
+    E15 --> E20["EPIC20: Docs Canônicos & Governança API"]
+    E17 --> E20
+    E18 --> E20
+    E15 --> E21["EPIC21: UX, Produto & Cobertura"]
+    E16 --> E21
+    E19 --> E21
 ```
 
 ---
@@ -48,6 +60,13 @@ flowchart LR
 | `EPIC12` | Segunda Onda de Widgets | `EPIC11` | Alta | `Concluído` | [epic-12-widgets-p2.md](epics/epic-12-widgets-p2.md) |
 | `EPIC13` | Split da `kortex_lib` | `EPIC12` | Média | `Concluído` | [epic-13-kortex-lib-split.md](epics/epic-13-kortex-lib-split.md) |
 | `EPIC14` | `kortex_router` (Adaptador `go_router`) | `EPIC13` | Alta | `Concluído` | [epic-14-kortex-router.md](epics/epic-14-kortex-router.md) |
+| `EPIC15` | Gate de Qualidade do Workspace | `EPIC14` | Crítica | `Pendente` | [epic-15-gate-qualidade.md](epics/epic-15-gate-qualidade.md) |
+| `EPIC16` | Compliance BR & Segurança do CLI | `EPIC15` | Crítica | `Pendente` | [epic-16-compliance-seguranca.md](epics/epic-16-compliance-seguranca.md) |
+| `EPIC17` | Integridade de Dados — Correções Imediatas | `EPIC15` | Crítica | `Pendente` | [epic-17-integridade-dados.md](epics/epic-17-integridade-dados.md) |
+| `EPIC18` | Contratos de Dados — DIP nas Bordas | `EPIC15`, `EPIC17` | Alta | `Pendente` | [epic-18-contratos-dados.md](epics/epic-18-contratos-dados.md) |
+| `EPIC19` | Robustez do Núcleo Reativo | `EPIC15` | Alta | `Pendente` | [epic-19-nucleo-reativo-robusto.md](epics/epic-19-nucleo-reativo-robusto.md) |
+| `EPIC20` | Documentação Canônica & Governança de API | `EPIC15`, `EPIC17`, `EPIC18` | Média-Alta | `Pendente` | [epic-20-docs-governanca-api.md](epics/epic-20-docs-governanca-api.md) |
+| `EPIC21` | UX, Produto & Cobertura Residual | `EPIC15`, `EPIC16`, `EPIC19` | Média | `Pendente` | [epic-21-ux-produto.md](epics/epic-21-ux-produto.md) |
 ---
 
 ## 3. Definition of Ready (DoR) & Definition of Done (DoD)
@@ -62,3 +81,7 @@ flowchart LR
 - `flutter analyze` encerrando com `No issues found!` (zero warnings).
 - Pureza `INV-05` respeitada em `lib/src/reactive/`.
 - Documentação (`CHANGELOG.md`, `LEARNINGS.md`, `CHECKPOINT.md`, status do épico) atualizada no mesmo commit atômico.
+
+## 4. Débitos técnicos identificados
+
+Relatório e plano de mitigação: [Auditoria de débitos técnicos — 2026-12-10](../notes/auditoria-debitos-mitigacao-2026-12-10.md), cruzado com a auditoria de gaps complementar (contratos de dados, higiene de gate, UX). A união dos achados foi fatiada em `EPIC15..EPIC21` (matriz acima), ordenada por dependência/criticidade; `EPIC15` (gate) precede todas as correções.
