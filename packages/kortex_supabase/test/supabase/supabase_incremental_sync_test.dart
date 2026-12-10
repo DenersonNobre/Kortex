@@ -205,10 +205,7 @@ void main() {
         cursorStore,
       );
 
-      final result = await sync.pull(
-        table: 'tasks',
-        onRows: (_) async {},
-      );
+      final result = await sync.pull(table: 'tasks', onRows: (_) async {});
 
       expect(
         capturedSince,
@@ -240,31 +237,34 @@ void main() {
       expect(report.newCursor, saved);
     });
 
-    test('propagates Failure without calling onRows or saving cursor', () async {
-      final saved = DateTime.utc(2026, 1, 1);
-      final cursorStore = _InMemoryCursorStore()..cursors['tasks'] = saved;
-      final builder = _FakeSupabaseQueryBuilder(
-        fetchError: const PostgrestException(message: 'network error'),
-      );
-      final sync = SupabaseIncrementalSync(
-        SupabasePostgrestAdapter(_FakeSupabaseClient(builder)),
-        cursorStore,
-      );
+    test(
+      'propagates Failure without calling onRows or saving cursor',
+      () async {
+        final saved = DateTime.utc(2026, 1, 1);
+        final cursorStore = _InMemoryCursorStore()..cursors['tasks'] = saved;
+        final builder = _FakeSupabaseQueryBuilder(
+          fetchError: const PostgrestException(message: 'network error'),
+        );
+        final sync = SupabaseIncrementalSync(
+          SupabasePostgrestAdapter(_FakeSupabaseClient(builder)),
+          cursorStore,
+        );
 
-      var onRowsCalled = false;
-      final result = await sync.pull(
-        table: 'tasks',
-        onRows: (_) async => onRowsCalled = true,
-      );
+        var onRowsCalled = false;
+        final result = await sync.pull(
+          table: 'tasks',
+          onRows: (_) async => onRowsCalled = true,
+        );
 
-      expect(onRowsCalled, isFalse);
-      expect(cursorStore.saveCalls, 0);
-      expect(result, isA<k.Failure<SupabaseSyncReport, String>>());
-      expect(
-        (result as k.Failure<SupabaseSyncReport, String>).value,
-        'network error',
-      );
-    });
+        expect(onRowsCalled, isFalse);
+        expect(cursorStore.saveCalls, 0);
+        expect(result, isA<k.Failure<SupabaseSyncReport, String>>());
+        expect(
+          (result as k.Failure<SupabaseSyncReport, String>).value,
+          'network error',
+        );
+      },
+    );
   });
 
   group('SupabaseIncrementalSync.push', () {
@@ -306,45 +306,51 @@ void main() {
       expect((result as k.Success<int, String>).value, 2);
     });
 
-    test('stops and returns Failure immediately on first upsert error', () async {
-      final upserted = <Map<String, dynamic>>[];
-      final builder = _FakeSupabaseQueryBuilder(
-        upsertErrorsByIndex: {
-          1: const PostgrestException(message: 'conflict'),
-        },
-        onUpsert: (data, _) => upserted.add(data),
-      );
-      final sync = SupabaseIncrementalSync(
-        SupabasePostgrestAdapter(_FakeSupabaseClient(builder)),
-        _InMemoryCursorStore(),
-      );
+    test(
+      'stops and returns Failure immediately on first upsert error',
+      () async {
+        final upserted = <Map<String, dynamic>>[];
+        final builder = _FakeSupabaseQueryBuilder(
+          upsertErrorsByIndex: {
+            1: const PostgrestException(message: 'conflict'),
+          },
+          onUpsert: (data, _) => upserted.add(data),
+        );
+        final sync = SupabaseIncrementalSync(
+          SupabasePostgrestAdapter(_FakeSupabaseClient(builder)),
+          _InMemoryCursorStore(),
+        );
 
-      final result = await sync.push(
-        table: 'tasks',
-        pendingRows: const [
-          {'id': '1'},
-          {'id': '2'},
-          {'id': '3'},
-        ],
-      );
+        final result = await sync.push(
+          table: 'tasks',
+          pendingRows: const [
+            {'id': '1'},
+            {'id': '2'},
+            {'id': '3'},
+          ],
+        );
 
-      expect(upserted, hasLength(2));
-      expect(result, isA<k.Failure<int, String>>());
-      expect((result as k.Failure<int, String>).value, 'conflict');
-    });
+        expect(upserted, hasLength(2));
+        expect(result, isA<k.Failure<int, String>>());
+        expect((result as k.Failure<int, String>).value, 'conflict');
+      },
+    );
   });
 
   group('InMemorySupabaseSyncCursorStore', () {
-    test('returns null initially and persists saved cursor per table', () async {
-      final store = InMemorySupabaseSyncCursorStore();
-      expect(await store.readCursor('tasks'), isNull);
+    test(
+      'returns null initially and persists saved cursor per table',
+      () async {
+        final store = InMemorySupabaseSyncCursorStore();
+        expect(await store.readCursor('tasks'), isNull);
 
-      final cursor = DateTime.utc(2026, 5, 1, 10, 30);
-      await store.saveCursor('tasks', cursor);
+        final cursor = DateTime.utc(2026, 5, 1, 10, 30);
+        await store.saveCursor('tasks', cursor);
 
-      expect(await store.readCursor('tasks'), equals(cursor));
-      expect(await store.readCursor('notes'), isNull);
-    });
+        expect(await store.readCursor('tasks'), equals(cursor));
+        expect(await store.readCursor('notes'), isNull);
+      },
+    );
   });
 
   group('SupabaseIncrementalSync.pull with deletedAtColumn', () {
@@ -352,11 +358,7 @@ void main() {
       final store = InMemorySupabaseSyncCursorStore();
       final builder = _FakeSupabaseQueryBuilder(
         rows: [
-          {
-            'id': '1',
-            'updated_at': '2026-01-01T10:00:00Z',
-            'deleted_at': null,
-          },
+          {'id': '1', 'updated_at': '2026-01-01T10:00:00Z', 'deleted_at': null},
           {
             'id': '2',
             'updated_at': '2026-01-01T12:00:00Z',

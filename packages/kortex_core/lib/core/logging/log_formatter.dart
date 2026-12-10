@@ -86,7 +86,6 @@ class FormattedLogSink implements ILogSink {
   }
 }
 
-
 /// Formatter com cores ANSI e destaque em negrito por [LogLevel] para console.
 class AnsiTextLogFormatter implements ILogFormatter {
   const AnsiTextLogFormatter({this.inner = const TextLogFormatter()});

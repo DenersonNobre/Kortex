@@ -1,4 +1,5 @@
-String pageTemplate(String pascal, String name) => '''
+String pageTemplate(String pascal, String name) =>
+    '''
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 

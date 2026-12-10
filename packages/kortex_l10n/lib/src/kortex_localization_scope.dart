@@ -3,7 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'kortex_locale_controller.dart';
 
 /// Inherited scope that exposes a [KortexLocaleController] in the widget tree.
-class KortexLocalizationScope extends InheritedNotifier<KortexLocaleController> {
+class KortexLocalizationScope
+    extends InheritedNotifier<KortexLocaleController> {
   /// Creates a [KortexLocalizationScope] associated with [controller].
   const KortexLocalizationScope({
     super.key,

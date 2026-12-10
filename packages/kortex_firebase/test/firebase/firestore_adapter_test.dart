@@ -177,16 +177,28 @@ void main() {
       expect(upserted, isA<Success<Map<String, dynamic>, String>>());
 
       final fetched = await adapter.fetchById(collection: 'tasks', id: 't1');
-      expect((fetched as Success<Map<String, dynamic>?, String>).value?['id'], 't1');
+      expect(
+        (fetched as Success<Map<String, dynamic>?, String>).value?['id'],
+        't1',
+      );
 
       final all = await adapter.fetchAll(collection: 'tasks');
-      expect((all as Success<List<Map<String, dynamic>>, String>).value, hasLength(1));
+      expect(
+        (all as Success<List<Map<String, dynamic>>, String>).value,
+        hasLength(1),
+      );
 
       final deleted = await adapter.deleteById(collection: 'tasks', id: 't1');
       expect(deleted, isA<Success<void, String>>());
 
-      final afterDelete = await adapter.fetchById(collection: 'tasks', id: 't1');
-      expect((afterDelete as Success<Map<String, dynamic>?, String>).value, isNull);
+      final afterDelete = await adapter.fetchById(
+        collection: 'tasks',
+        id: 't1',
+      );
+      expect(
+        (afterDelete as Success<Map<String, dynamic>?, String>).value,
+        isNull,
+      );
     });
 
     test('fetchUpdatedSince filtra por updated_at', () async {
@@ -208,7 +220,8 @@ void main() {
         collection: 'tasks',
         since: DateTime.utc(2026, 1, 15),
       );
-      final rows = (result as Success<List<Map<String, dynamic>>, String>).value;
+      final rows =
+          (result as Success<List<Map<String, dynamic>>, String>).value;
       expect(rows, hasLength(1));
       expect(rows.first['id'], 'new');
     });
@@ -219,7 +232,10 @@ void main() {
 
       final result = await adapter.fetchAll(collection: 'tasks');
       expect(result, isA<Failure<List<Map<String, dynamic>>, String>>());
-      expect((result as Failure<List<Map<String, dynamic>>, String>).value, 'Erro');
+      expect(
+        (result as Failure<List<Map<String, dynamic>>, String>).value,
+        'Erro',
+      );
     });
   });
 }

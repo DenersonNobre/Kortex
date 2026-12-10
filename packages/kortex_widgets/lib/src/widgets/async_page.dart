@@ -6,8 +6,10 @@ import 'package:kortex/kortex.dart';
 import 'state_views.dart';
 
 /// Builds the content for the loaded [value] of an [AsyncPage].
-typedef AsyncPageContentBuilder<T> =
-    Widget Function(BuildContext context, T value);
+typedef AsyncPageContentBuilder<T> = Widget Function(
+  BuildContext context,
+  T value,
+);
 
 /// Single-resource scaffold: loading, error with retry, or content.
 ///

@@ -1,4 +1,5 @@
-String controllerTemplate(String pascal) => '''
+String controllerTemplate(String pascal) =>
+    '''
 import 'package:kortex/kortex.dart';
 
 class ${pascal}Controller extends IKortexController {

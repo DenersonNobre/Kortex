@@ -11,8 +11,10 @@ import 'package:kortex/kortex.dart';
 import 'kortex_route_context.dart';
 
 /// Builder receiving the route context alongside the [BuildContext].
-typedef KortexRouteBuilder =
-    Widget Function(BuildContext context, KortexRouteContext route);
+typedef KortexRouteBuilder = Widget Function(
+  BuildContext context,
+  KortexRouteContext route,
+);
 
 /// Declarative route with an isolated scope per stack entry.
 class KortexRoute {

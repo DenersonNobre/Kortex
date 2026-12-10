@@ -5,7 +5,8 @@ abstract final class ErrorBoundary {
   /// Installs global error handlers while preserving previous callbacks
   /// so existing integrations (e.g., debug/test tools) are not broken.
   static void install({
-    required void Function(Object error, StackTrace? stack, String source) onError,
+    required void Function(Object error, StackTrace? stack, String source)
+    onError,
   }) {
     final FlutterExceptionHandler? previousFlutterError = FlutterError.onError;
     final bool Function(Object, StackTrace)? previousPlatformError =

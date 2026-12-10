@@ -211,7 +211,9 @@ void main() {
     });
 
     test('retorna Failure(e.message) em PostgrestException', () async {
-      queryBuilder.error = const PostgrestException(message: 'permission denied');
+      queryBuilder.error = const PostgrestException(
+        message: 'permission denied',
+      );
 
       final result = await adapter.fetchAll(table: 'items');
 
@@ -318,12 +320,11 @@ void main() {
     });
 
     test('retorna Failure(e.message) em PostgrestException', () async {
-      queryBuilder.error = const PostgrestException(message: 'unique violation');
-
-      final result = await adapter.upsert(
-        table: 'items',
-        data: {'id': '1'},
+      queryBuilder.error = const PostgrestException(
+        message: 'unique violation',
       );
+
+      final result = await adapter.upsert(table: 'items', data: {'id': '1'});
 
       expect(
         result,
@@ -338,10 +339,7 @@ void main() {
     test('retorna Failure em exceção genérica', () async {
       queryBuilder.error = StateError('offline');
 
-      final result = await adapter.upsert(
-        table: 'items',
-        data: {'id': '1'},
-      );
+      final result = await adapter.upsert(table: 'items', data: {'id': '1'});
 
       expect(result, isA<k.Failure<Map<String, dynamic>, String>>());
     });

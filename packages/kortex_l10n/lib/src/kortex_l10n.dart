@@ -19,11 +19,11 @@ abstract final class KortexL10n {
   /// global delegates (Material, Widgets, and Cupertino).
   static const List<LocalizationsDelegate<dynamic>> defaultDelegates =
       <LocalizationsDelegate<dynamic>>[
-    KortexLocalizations.delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-  ];
+        KortexLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ];
 
   /// Combines [appDelegates] with [defaultDelegates], keeping application
   /// delegates first and avoiding duplicates.
@@ -63,7 +63,7 @@ abstract final class KortexL10n {
     return supportedLocales.contains(fallbackLocale)
         ? fallbackLocale
         : (supportedLocales.isNotEmpty
-            ? supportedLocales.first
-            : fallbackLocale);
+              ? supportedLocales.first
+              : fallbackLocale);
   }
 }

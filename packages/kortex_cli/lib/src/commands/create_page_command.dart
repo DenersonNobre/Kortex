@@ -15,7 +15,8 @@ class CreatePageCommand implements IKortexCliCommand {
   String get name => 'page';
 
   @override
-  String get usage => 'kortex page <module_name> <page>     Cria page + controller em lib/modules/<module_name>/ui/';
+  String get usage =>
+      'kortex page <module_name> <page>     Cria page + controller em lib/modules/<module_name>/ui/';
 
   @override
   int execute(List<String> args, Directory workingDirectory) {
@@ -24,8 +25,16 @@ class CreatePageCommand implements IKortexCliCommand {
     final pageName = args[1];
     final pascal = toPascalCase(pageName);
     final base = 'lib/modules/$moduleName/ui';
-    _writer.writeFile(workingDirectory, '$base/${pageName}_controller.dart', controllerTemplate(pascal));
-    _writer.writeFile(workingDirectory, '$base/${pageName}_page.dart', pageTemplate(pascal, pageName));
+    _writer.writeFile(
+      workingDirectory,
+      '$base/${pageName}_controller.dart',
+      controllerTemplate(pascal),
+    );
+    _writer.writeFile(
+      workingDirectory,
+      '$base/${pageName}_page.dart',
+      pageTemplate(pascal, pageName),
+    );
     stdout.writeln('Page "$pageName" criada em $base');
     return 0;
   }

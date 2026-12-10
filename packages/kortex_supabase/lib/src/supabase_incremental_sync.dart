@@ -8,7 +8,8 @@ abstract interface class ISupabaseSyncCursorStore {
   Future<void> saveCursor(String table, DateTime cursor);
 }
 
-final class InMemorySupabaseSyncCursorStore implements ISupabaseSyncCursorStore {
+final class InMemorySupabaseSyncCursorStore
+    implements ISupabaseSyncCursorStore {
   final Map<String, DateTime> _cursors = <String, DateTime>{};
 
   @override

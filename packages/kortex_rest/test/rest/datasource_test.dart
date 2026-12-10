@@ -79,9 +79,8 @@ void main() {
       'id': 1,
     });
     expect(
-      (await dataSource.readById(
-        const KeyValue(key: 'id', value: 'a/b'),
-      )).getOrNull(),
+      (await dataSource.readById(const KeyValue(key: 'id', value: 'a/b')))
+          .getOrNull(),
       {'id': 'a/b'},
     );
     await dataSource.update(const KeyValue(key: 'id', value: 'a/b'), {

@@ -6,11 +6,7 @@ import 'package:kortex_forms/kortex_forms.dart';
 /// Dropdown form field for selecting one of the 27 Brazilian [UfBr] states.
 class KortexUfDropdown extends StatelessWidget {
   /// Creates a UF dropdown bound to [field].
-  const KortexUfDropdown({
-    super.key,
-    required this.field,
-    this.label = 'UF',
-  });
+  const KortexUfDropdown({super.key, required this.field, this.label = 'UF'});
 
   /// Reactive form field.
   final KortexField<UfBr?> field;

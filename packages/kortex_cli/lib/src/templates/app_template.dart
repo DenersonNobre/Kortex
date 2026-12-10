@@ -1,4 +1,5 @@
-String appTemplate(String appName) => '''
+String appTemplate(String appName) =>
+    '''
 import 'package:flutter/material.dart';
 
 import 'routes/app_pages.dart';

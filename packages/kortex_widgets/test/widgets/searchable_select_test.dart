@@ -164,7 +164,9 @@ void main() {
       var confirmed = <String>[];
 
       await tester.pumpWidget(
-        _wrap(_sheet(controller, onConfirm: (selection) => confirmed = selection)),
+        _wrap(
+          _sheet(controller, onConfirm: (selection) => confirmed = selection),
+        ),
       );
       controller.search('q');
       await tester.pump();

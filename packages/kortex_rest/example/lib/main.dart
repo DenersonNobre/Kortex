@@ -5,9 +5,7 @@ import 'package:kortex_rest/kortex_rest.dart';
 Future<void> main() async {
   final baseClient = _FakeHttpClient();
 
-  final client = ClientStack.start(baseClient)
-      .retrying(maxAttempts: 2)
-      .build();
+  final client = ClientStack.start(baseClient).retrying(maxAttempts: 2).build();
 
   final response = await client.get(Uri.parse('https://api.exemplo.com/ping'));
   print('Status: ${response.statusCode} | Body: ${response.body}');
@@ -17,9 +15,6 @@ Future<void> main() async {
 class _FakeHttpClient extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    return http.StreamedResponse(
-      Stream.value('{"ok":true}'.codeUnits),
-      200,
-    );
+    return http.StreamedResponse(Stream.value('{"ok":true}'.codeUnits), 200);
   }
 }

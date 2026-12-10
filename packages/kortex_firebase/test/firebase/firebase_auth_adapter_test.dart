@@ -76,10 +76,7 @@ void main() {
       final adapter = FirebaseAuthAdapter(auth);
 
       expect(adapter.currentUserId, isNull);
-      final result = await adapter.signIn(
-        email: 'a@b.com',
-        password: '123',
-      );
+      final result = await adapter.signIn(email: 'a@b.com', password: '123');
 
       expect(result, isA<Success<String, String>>());
       expect((result as Success<String, String>).value, 'uid-123');
@@ -90,23 +87,20 @@ void main() {
       final auth = _FakeFirebaseAuth()..throwAuthError = true;
       final adapter = FirebaseAuthAdapter(auth);
 
-      final result = await adapter.signIn(
-        email: 'a@b.com',
-        password: 'wrong',
-      );
+      final result = await adapter.signIn(email: 'a@b.com', password: 'wrong');
 
       expect(result, isA<Failure<String, String>>());
-      expect((result as Failure<String, String>).value, 'Credenciais inválidas');
+      expect(
+        (result as Failure<String, String>).value,
+        'Credenciais inválidas',
+      );
     });
 
     test('signIn trata exceção genérica como Failure', () async {
       final auth = _FakeFirebaseAuth()..throwGenericError = true;
       final adapter = FirebaseAuthAdapter(auth);
 
-      final result = await adapter.signIn(
-        email: 'a@b.com',
-        password: '123',
-      );
+      final result = await adapter.signIn(email: 'a@b.com', password: '123');
 
       expect(result, isA<Failure<String, String>>());
     });
@@ -115,10 +109,7 @@ void main() {
       final auth = _FakeFirebaseAuth();
       final adapter = FirebaseAuthAdapter(auth);
 
-      final result = await adapter.signUp(
-        email: 'new@b.com',
-        password: '123',
-      );
+      final result = await adapter.signUp(email: 'new@b.com', password: '123');
       expect((result as Success<String, String>).value, 'uid-456');
 
       await adapter.signOut();

@@ -122,10 +122,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: ModalHeader(
-            title: 'Filtro',
-            onClose: () => closed++,
-          ),
+          body: ModalHeader(title: 'Filtro', onClose: () => closed++),
         ),
       ),
     );
@@ -141,10 +138,7 @@ void main() {
       const MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
-            child: ModalSheet(
-              title: 'Altura livre',
-              child: Text('Conteudo'),
-            ),
+            child: ModalSheet(title: 'Altura livre', child: Text('Conteudo')),
           ),
         ),
       ),

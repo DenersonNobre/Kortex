@@ -175,8 +175,7 @@ class SearchableSelectController<T> implements IKortexDisposable {
     _error.value = error;
   }
 
-  bool _isCurrent(int generation) =>
-      !_isDisposed && generation == _generation;
+  bool _isCurrent(int generation) => !_isDisposed && generation == _generation;
 
   void _requireAlive() {
     if (_isDisposed) throw StateError(_disposedMessage);
@@ -233,8 +232,7 @@ class SearchableSelectSheet<T> extends StatefulWidget {
       _SearchableSelectSheetState<T>();
 }
 
-class _SearchableSelectSheetState<T>
-    extends State<SearchableSelectSheet<T>> {
+class _SearchableSelectSheetState<T> extends State<SearchableSelectSheet<T>> {
   late final TextEditingController _searchController;
 
   @override
@@ -312,9 +310,7 @@ class _SearchableSelectSheetState<T>
                 return FilledButton(
                   key: const ValueKey<String>('confirm'),
                   onPressed: () {
-                    widget.onConfirm?.call(
-                      List<T>.unmodifiable(selected),
-                    );
+                    widget.onConfirm?.call(List<T>.unmodifiable(selected));
                   },
                   child: Text(widget.confirmLabel),
                 );

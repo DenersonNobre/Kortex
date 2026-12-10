@@ -36,9 +36,6 @@ class KortexCpfCnpjField extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => KortexMaskedBrField(
-    field: field,
-    label: label,
-    format: format,
-  );
+  Widget build(BuildContext context) =>
+      KortexMaskedBrField(field: field, label: label, format: format);
 }

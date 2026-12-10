@@ -111,17 +111,14 @@ void main() {
       },
     );
 
-    test(
-      'send despacha IRequest para IRequestHandler registrado via registerHandler',
-      () async {
-        final med = Mediator();
-        med.registerHandler(_SomaHandler());
+    test('send despacha IRequest para IRequestHandler registrado via registerHandler', () async {
+      final med = Mediator();
+      med.registerHandler(_SomaHandler());
 
-        final resposta = await med.send(_SomaCommand(10, 32));
+      final resposta = await med.send(_SomaCommand(10, 32));
 
-        expect(resposta, equals(42));
-      },
-    );
+      expect(resposta, equals(42));
+    });
 
     test(
       'send lanca StateError se nenhum handler estiver registrado',

@@ -14,10 +14,8 @@ extension KortexRouterContext on BuildContext {
       GoRouter.of(this).go(location, extra: extra);
 
   /// Pushes [location] and completes with the pop result.
-  Future<T?> kortexPush<T extends Object?>(
-    String location, {
-    Object? extra,
-  }) => GoRouter.of(this).push<T>(location, extra: extra);
+  Future<T?> kortexPush<T extends Object?>(String location, {Object? extra}) =>
+      GoRouter.of(this).push<T>(location, extra: extra);
 
   /// Pops the current entry with an optional [result].
   void kortexPop<T extends Object?>([T? result]) =>

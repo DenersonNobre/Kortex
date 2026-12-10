@@ -7,9 +7,7 @@ void main() {
 
   testWidgets(
     'SectionTitle renderiza titulo e subtitulo com o tamanho pedido',
-    (
-      tester,
-    ) async {
+    (tester) async {
       const title = 'Vendas';
       const subtitle = 'Fechamento do mes';
 

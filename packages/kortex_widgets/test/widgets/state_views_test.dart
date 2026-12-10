@@ -65,14 +65,10 @@ void main() {
     expect(pressed, 1);
   });
 
-  testWidgets('Loading renderiza o rotulo informado', (
-    tester,
-  ) async {
+  testWidgets('Loading renderiza o rotulo informado', (tester) async {
     const label = 'Carregando dados';
 
-    await tester.pumpWidget(
-      wrap(const Loading(label: label)),
-    );
+    await tester.pumpWidget(wrap(const Loading(label: label)));
 
     expect(find.text(label), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);

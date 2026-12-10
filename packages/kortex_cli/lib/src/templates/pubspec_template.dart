@@ -1,4 +1,5 @@
-String pubspecTemplate(String appName) => '''
+String pubspecTemplate(String appName) =>
+    '''
 name: $appName
 publish_to: none
 

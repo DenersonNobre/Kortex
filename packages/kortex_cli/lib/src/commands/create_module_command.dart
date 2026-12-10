@@ -17,7 +17,8 @@ class CreateModuleCommand implements IKortexCliCommand {
   String get name => 'module';
 
   @override
-  String get usage => 'kortex module <module_name>          Cria fatia vertical em lib/modules/<module_name>/';
+  String get usage =>
+      'kortex module <module_name>          Cria fatia vertical em lib/modules/<module_name>/';
 
   @override
   int execute(List<String> args, Directory workingDirectory) {
@@ -25,10 +26,26 @@ class CreateModuleCommand implements IKortexCliCommand {
     final moduleName = args.first;
     final pascal = toPascalCase(moduleName);
     final base = 'lib/modules/$moduleName';
-    _writer.writeFile(workingDirectory, '$base/ui/${moduleName}_controller.dart', controllerTemplate(pascal));
-    _writer.writeFile(workingDirectory, '$base/ui/${moduleName}_page.dart', pageTemplate(pascal, moduleName));
-    _writer.writeFile(workingDirectory, '$base/ui/${moduleName}_routes.dart', moduleRoutesTemplate(pascal, moduleName));
-    _writer.writeFile(workingDirectory, 'test/modules/$moduleName/${moduleName}_controller_test.dart', controllerTestTemplate(pascal, moduleName));
+    _writer.writeFile(
+      workingDirectory,
+      '$base/ui/${moduleName}_controller.dart',
+      controllerTemplate(pascal),
+    );
+    _writer.writeFile(
+      workingDirectory,
+      '$base/ui/${moduleName}_page.dart',
+      pageTemplate(pascal, moduleName),
+    );
+    _writer.writeFile(
+      workingDirectory,
+      '$base/ui/${moduleName}_routes.dart',
+      moduleRoutesTemplate(pascal, moduleName),
+    );
+    _writer.writeFile(
+      workingDirectory,
+      'test/modules/$moduleName/${moduleName}_controller_test.dart',
+      controllerTestTemplate(pascal, moduleName),
+    );
     for (final sub in ['domain', 'data', 'features']) {
       _writer.ensureDir(workingDirectory, '$base/$sub');
     }

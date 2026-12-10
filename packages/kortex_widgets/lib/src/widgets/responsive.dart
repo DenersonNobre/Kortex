@@ -1,11 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 /// Responsive breakpoints for the Kortex ecosystem.
-enum Breakpoint {
-  compact,
-  medium,
-  expanded,
-}
+enum Breakpoint { compact, medium, expanded }
 
 /// Utilities for resolving breakpoints from the available width.
 abstract final class Breakpoints {

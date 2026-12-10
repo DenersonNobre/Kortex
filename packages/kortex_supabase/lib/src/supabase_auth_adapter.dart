@@ -37,10 +37,7 @@ final class SupabaseAuthAdapter {
     required String password,
   }) async {
     try {
-      final res = await _client.auth.signUp(
-        email: email,
-        password: password,
-      );
+      final res = await _client.auth.signUp(email: email, password: password);
       final uid = res.user?.id;
       if (uid == null) {
         return const k.Failure('User not returned.');

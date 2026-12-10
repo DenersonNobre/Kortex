@@ -64,9 +64,7 @@ void main() {
 
   testWidgets(
     'DetailItem horizontal renderiza rotulo com largura fixa e valor',
-    (
-      tester,
-    ) async {
+    (tester) async {
       await tester.pumpWidget(
         wrap(
           const DetailItem(

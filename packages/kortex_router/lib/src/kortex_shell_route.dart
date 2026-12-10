@@ -30,10 +30,7 @@ class KortexShellBranch {
 /// Shell grouping branches that preserve their own scope.
 class KortexShellRoute {
   /// Creates a shell with per-branch scopes.
-  const KortexShellRoute({
-    required this.branches,
-    this.providers = const [],
-  });
+  const KortexShellRoute({required this.branches, this.providers = const []});
 
   /// Branches of the shell.
   final List<KortexShellBranch> branches;

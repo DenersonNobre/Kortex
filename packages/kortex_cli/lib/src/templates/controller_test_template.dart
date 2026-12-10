@@ -1,4 +1,5 @@
-String controllerTestTemplate(String pascal, String moduleName) => '''
+String controllerTestTemplate(String pascal, String moduleName) =>
+    '''
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

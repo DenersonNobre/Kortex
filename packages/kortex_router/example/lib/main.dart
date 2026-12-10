@@ -12,12 +12,10 @@ final class ExampleAuthGuard implements IKortexGuard {
   @override
   String? redirect(KortexRouteContext context) {
     return switch (status.peek()) {
-      AuthStatus.loading => context.matchedLocation == '/splash'
-          ? null
-          : '/splash',
-      AuthStatus.unauthenticated => context.matchedLocation == '/login'
-          ? null
-          : '/login',
+      AuthStatus.loading =>
+        context.matchedLocation == '/splash' ? null : '/splash',
+      AuthStatus.unauthenticated =>
+        context.matchedLocation == '/login' ? null : '/login',
       AuthStatus.authenticated =>
         (context.matchedLocation == '/login' ||
                 context.matchedLocation == '/splash')

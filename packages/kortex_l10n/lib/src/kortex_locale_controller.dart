@@ -16,14 +16,14 @@ class KortexLocaleController extends ValueNotifier<Locale> {
     List<Locale> supportedLocales = KortexL10n.defaultSupportedLocales,
     this.fallbackLocale = KortexL10n.fallbackLocale,
     this.onLocaleChanged,
-  })  : _supportedLocales = List<Locale>.unmodifiable(supportedLocales),
-        super(
-          initialLocale ??
-              KortexL10n.localeResolutionCallback(
-                PlatformDispatcher.instance.locale,
-                supportedLocales,
-              ),
-        );
+  }) : _supportedLocales = List<Locale>.unmodifiable(supportedLocales),
+       super(
+         initialLocale ??
+             KortexL10n.localeResolutionCallback(
+               PlatformDispatcher.instance.locale,
+               supportedLocales,
+             ),
+       );
 
   final List<Locale> _supportedLocales;
 

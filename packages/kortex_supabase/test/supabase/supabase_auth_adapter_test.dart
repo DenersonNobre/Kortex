@@ -94,38 +94,30 @@ void main() {
     test('retorna Success(uid) quando login sucede com usuário', () async {
       auth.signInResponse = AuthResponse(user: _makeUser('uid-1'));
 
-      final result = await adapter.signIn(
-        email: 'a@b.com',
-        password: 'secret',
-      );
+      final result = await adapter.signIn(email: 'a@b.com', password: 'secret');
 
       expect(
         result,
-        isA<k.Success<String, String>>().having((r) => r.value, 'value', 'uid-1'),
+        isA<k.Success<String, String>>().having(
+          (r) => r.value,
+          'value',
+          'uid-1',
+        ),
       );
     });
 
     test('retorna Failure quando resposta não contém usuário', () async {
       auth.signInResponse = AuthResponse(user: null);
 
-      final result = await adapter.signIn(
-        email: 'a@b.com',
-        password: 'secret',
-      );
+      final result = await adapter.signIn(email: 'a@b.com', password: 'secret');
 
-      expect(
-        result,
-        const k.Failure<String, String>('User not returned.'),
-      );
+      expect(result, const k.Failure<String, String>('User not returned.'));
     });
 
     test('retorna Failure(e.message) quando AuthException é lançada', () async {
       auth.signInError = const AuthException('Credenciais inválidas');
 
-      final result = await adapter.signIn(
-        email: 'a@b.com',
-        password: 'wrong',
-      );
+      final result = await adapter.signIn(email: 'a@b.com', password: 'wrong');
 
       expect(
         result,
@@ -140,10 +132,7 @@ void main() {
     test('retorna Failure quando exceção genérica é lançada', () async {
       auth.signInError = StateError('falha de rede');
 
-      final result = await adapter.signIn(
-        email: 'a@b.com',
-        password: 'secret',
-      );
+      final result = await adapter.signIn(email: 'a@b.com', password: 'secret');
 
       expect(result, isA<k.Failure<String, String>>());
       expect(
@@ -157,38 +146,30 @@ void main() {
     test('retorna Success(uid) quando cadastro sucede com usuário', () async {
       auth.signUpResponse = AuthResponse(user: _makeUser('uid-2'));
 
-      final result = await adapter.signUp(
-        email: 'a@b.com',
-        password: 'secret',
-      );
+      final result = await adapter.signUp(email: 'a@b.com', password: 'secret');
 
       expect(
         result,
-        isA<k.Success<String, String>>().having((r) => r.value, 'value', 'uid-2'),
+        isA<k.Success<String, String>>().having(
+          (r) => r.value,
+          'value',
+          'uid-2',
+        ),
       );
     });
 
     test('retorna Failure quando resposta não contém usuário', () async {
       auth.signUpResponse = AuthResponse(user: null);
 
-      final result = await adapter.signUp(
-        email: 'a@b.com',
-        password: 'secret',
-      );
+      final result = await adapter.signUp(email: 'a@b.com', password: 'secret');
 
-      expect(
-        result,
-        const k.Failure<String, String>('User not returned.'),
-      );
+      expect(result, const k.Failure<String, String>('User not returned.'));
     });
 
     test('retorna Failure(e.message) quando AuthException é lançada', () async {
       auth.signUpError = const AuthException('Email já cadastrado');
 
-      final result = await adapter.signUp(
-        email: 'a@b.com',
-        password: 'secret',
-      );
+      final result = await adapter.signUp(email: 'a@b.com', password: 'secret');
 
       expect(
         result,
@@ -203,16 +184,10 @@ void main() {
     test('retorna Failure quando exceção genérica é lançada', () async {
       auth.signUpError = Exception('timeout');
 
-      final result = await adapter.signUp(
-        email: 'a@b.com',
-        password: 'secret',
-      );
+      final result = await adapter.signUp(email: 'a@b.com', password: 'secret');
 
       expect(result, isA<k.Failure<String, String>>());
-      expect(
-        (result as k.Failure<String, String>).value,
-        contains('timeout'),
-      );
+      expect((result as k.Failure<String, String>).value, contains('timeout'));
     });
   });
 
@@ -241,8 +216,12 @@ void main() {
         user: user,
       );
 
-      auth.authStateController.add(AuthState(AuthChangeEvent.signedIn, session));
-      auth.authStateController.add(const AuthState(AuthChangeEvent.signedOut, null));
+      auth.authStateController.add(
+        AuthState(AuthChangeEvent.signedIn, session),
+      );
+      auth.authStateController.add(
+        const AuthState(AuthChangeEvent.signedOut, null),
+      );
 
       await Future<void>.delayed(Duration.zero);
       await sub.cancel();

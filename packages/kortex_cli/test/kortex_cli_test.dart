@@ -17,8 +17,14 @@ void main() {
     expect(runKortexCli(['create', 'meu_app'], dir), 0);
     expect(File('${dir.path}/meu_app/lib/main.dart').existsSync(), isTrue);
     expect(File('${dir.path}/meu_app/lib/app/app.dart').existsSync(), isTrue);
-    expect(File('${dir.path}/meu_app/lib/app/routes/app_routes.dart').existsSync(), isTrue);
-    expect(File('${dir.path}/meu_app/lib/app/routes/app_pages.dart').existsSync(), isTrue);
+    expect(
+      File('${dir.path}/meu_app/lib/app/routes/app_routes.dart').existsSync(),
+      isTrue,
+    );
+    expect(
+      File('${dir.path}/meu_app/lib/app/routes/app_pages.dart').existsSync(),
+      isTrue,
+    );
   });
 
   test('kortex module gera fatia vertical StatelessWidget-first', () {
@@ -27,15 +33,18 @@ void main() {
 
     expect(runKortexCli(['module', 'work_orders'], dir), 0);
     expect(
-      File('${dir.path}/lib/modules/work_orders/ui/work_orders_controller.dart').existsSync(),
+      File('${dir.path}/lib/modules/work_orders/ui/work_orders_controller.dart')
+          .existsSync(),
       isTrue,
     );
     expect(
-      File('${dir.path}/lib/modules/work_orders/ui/work_orders_page.dart').existsSync(),
+      File('${dir.path}/lib/modules/work_orders/ui/work_orders_page.dart')
+          .existsSync(),
       isTrue,
     );
     expect(
-      File('${dir.path}/lib/modules/work_orders/ui/work_orders_routes.dart').existsSync(),
+      File('${dir.path}/lib/modules/work_orders/ui/work_orders_routes.dart')
+          .existsSync(),
       isTrue,
     );
   });
@@ -46,11 +55,13 @@ void main() {
 
     expect(runKortexCli(['page', 'work_orders', 'detail'], dir), 0);
     expect(
-      File('${dir.path}/lib/modules/work_orders/ui/detail_page.dart').existsSync(),
+      File('${dir.path}/lib/modules/work_orders/ui/detail_page.dart')
+          .existsSync(),
       isTrue,
     );
     expect(
-      File('${dir.path}/lib/modules/work_orders/ui/detail_controller.dart').existsSync(),
+      File('${dir.path}/lib/modules/work_orders/ui/detail_controller.dart')
+          .existsSync(),
       isTrue,
     );
   });

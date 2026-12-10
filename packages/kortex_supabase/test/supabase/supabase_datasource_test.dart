@@ -44,12 +44,7 @@ final class _FakeTransformBuilder<T> extends Fake
 
 final class _FakeFilterBuilder<T> extends Fake
     implements PostgrestFilterBuilder<T> {
-  _FakeFilterBuilder(
-    this._result, {
-    this.error,
-    this.onEq,
-    this.onRange,
-  });
+  _FakeFilterBuilder(this._result, {this.error, this.onEq, this.onRange});
 
   final T _result;
   final Object? error;
@@ -229,33 +224,39 @@ void main() {
       final result = await ds.readById(const k.KeyValue(key: 'id', value: '9'));
 
       expect(result, isA<k.Success<Map<String, dynamic>?, k.IFailure>>());
-      expect((result as k.Success<Map<String, dynamic>?, k.IFailure>).value, isNull);
+      expect(
+        (result as k.Success<Map<String, dynamic>?, k.IFailure>).value,
+        isNull,
+      );
     });
 
-    test('update e delete delegam com eq(key, value) e retornam Success', () async {
-      final eqCalls = <(String, Object)>[];
-      final client = _FakeSupabaseClient(
-        _FakeQueryBuilder(
-          rows: [
-            {'id': '1', 'title': 'Updated'},
-          ],
-          onEq: (c, v) => eqCalls.add((c, v)),
-        ),
-      );
-      final ds = _TestCrudDataSource(client);
+    test(
+      'update e delete delegam com eq(key, value) e retornam Success',
+      () async {
+        final eqCalls = <(String, Object)>[];
+        final client = _FakeSupabaseClient(
+          _FakeQueryBuilder(
+            rows: [
+              {'id': '1', 'title': 'Updated'},
+            ],
+            onEq: (c, v) => eqCalls.add((c, v)),
+          ),
+        );
+        final ds = _TestCrudDataSource(client);
 
-      final updateResult = await ds.update(
-        const k.KeyValue(key: 'id', value: '1'),
-        {'title': 'Updated'},
-      );
-      final deleteResult = await ds.delete(
-        const k.KeyValue(key: 'id', value: '1'),
-      );
+        final updateResult = await ds.update(
+          const k.KeyValue(key: 'id', value: '1'),
+          {'title': 'Updated'},
+        );
+        final deleteResult = await ds.delete(
+          const k.KeyValue(key: 'id', value: '1'),
+        );
 
-      expect(updateResult, isA<k.Success<Object?, k.IFailure>>());
-      expect(deleteResult, isA<k.Success<Object?, k.IFailure>>());
-      expect(eqCalls, equals([('id', '1'), ('id', '1')]));
-    });
+        expect(updateResult, isA<k.Success<Object?, k.IFailure>>());
+        expect(deleteResult, isA<k.Success<Object?, k.IFailure>>());
+        expect(eqCalls, equals([('id', '1'), ('id', '1')]));
+      },
+    );
 
     test('guard converte exceção em InfrastructureFailure', () async {
       final client = _FakeSupabaseClient(

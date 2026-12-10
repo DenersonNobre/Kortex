@@ -121,26 +121,20 @@ void main() {
     );
   });
 
-  test(
-    'count, tableInfo e tableExists funcionam e tratam identificadores como dados',
-    () async {
-      final database = await provider.db;
-      await database.insert('items', {'label': 'one'});
-      await database.insert('items', {'label': 'two'});
+  test('count, tableInfo e tableExists funcionam e tratam identificadores como dados', () async {
+    final database = await provider.db;
+    await database.insert('items', {'label': 'one'});
+    await database.insert('items', {'label': 'two'});
 
-      expect(await provider.count('items'), 2);
-      expect(await provider.tableExists('missing'), isFalse);
-      expect(
-        (await provider.tableInfo('items')).map((column) => column['name']),
-        containsAll(['id', 'label']),
-      );
-      expect(
-        await provider.tableExists('items"; DROP TABLE items; --'),
-        isFalse,
-      );
-      expect(await provider.count('items'), 2);
-    },
-  );
+    expect(await provider.count('items'), 2);
+    expect(await provider.tableExists('missing'), isFalse);
+    expect(
+      (await provider.tableInfo('items')).map((column) => column['name']),
+      containsAll(['id', 'label']),
+    );
+    expect(await provider.tableExists('items"; DROP TABLE items; --'), isFalse);
+    expect(await provider.count('items'), 2);
+  });
 
   test('migrações rejeitam versões inválidas ou duplicadas', () {
     expect(() => Migration(version: 0, scripts: const []), throwsArgumentError);

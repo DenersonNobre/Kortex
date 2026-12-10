@@ -1,4 +1,5 @@
-String moduleRoutesTemplate(String pascal, String moduleName) => '''
+String moduleRoutesTemplate(String pascal, String moduleName) =>
+    '''
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 

@@ -5,9 +5,6 @@ abstract final class FirebaseBootstrap {
     FirebaseOptions? options,
     String? name,
   }) {
-    return Firebase.initializeApp(
-      name: name,
-      options: options,
-    );
+    return Firebase.initializeApp(name: name, options: options);
   }
 }

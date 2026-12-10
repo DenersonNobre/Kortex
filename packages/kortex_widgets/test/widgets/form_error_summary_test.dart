@@ -62,11 +62,7 @@ Widget _scrollHarness({
         children: [
           FormErrorSummary(form: form, targets: targets),
           const SizedBox(height: 1200),
-          SizedBox(
-            key: nameKey,
-            height: 80,
-            child: const Text('name anchor'),
-          ),
+          SizedBox(key: nameKey, height: 80, child: const Text('name anchor')),
           const SizedBox(height: 400),
           SizedBox(
             key: emailKey,
@@ -82,9 +78,7 @@ Widget _scrollHarness({
 
 /// House unmount + close epilogue (proves caller ownership per test).
 Future<void> _unmountAndClose(WidgetTester tester, KortexForm form) async {
-  await tester.pumpWidget(
-    const MaterialApp(home: Scaffold(body: SizedBox())),
-  );
+  await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
   _close(form);
 }
 
@@ -105,9 +99,10 @@ void main() {
     testWidgets('failed submit lists every field error', (tester) async {
       final name = kortexField<String>('', validators: [_requiredName]);
       final email = kortexField<String>('bad', validators: [_emailCheck]);
-      final phone = kortexField<String>('11999999999', validators: [
-        (v) => v.isEmpty ? 'Phone is required' : null,
-      ]);
+      final phone = kortexField<String>(
+        '11999999999',
+        validators: [(v) => v.isEmpty ? 'Phone is required' : null],
+      );
       final form = _track(kortexForm([name, email, phone]));
       final targets = _targets(name, GlobalKey(), email, GlobalKey());
       targets[phone] = FormErrorTarget(label: 'Phone', fieldKey: GlobalKey());

@@ -63,7 +63,9 @@ void main() {
   });
 
   group('UC-12.02 AsyncPage', () {
-    testWidgets('loading resolve em content sem flash de empty', (tester) async {
+    testWidgets('loading resolve em content sem flash de empty', (
+      tester,
+    ) async {
       final source = _FakeSource()..gate = Completer<String>();
       final resource = _track(
         KortexResource<String>(source.load, immediate: false),

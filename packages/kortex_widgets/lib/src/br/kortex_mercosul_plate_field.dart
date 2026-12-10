@@ -30,7 +30,8 @@ class KortexMercosulPlateField extends StatelessWidget {
     return KortexWatch(
       builder: (context, _) {
         final error = field.touched.value
-            ? (field.error.value ?? MercosulPlateValidator.validate(field.value))
+            ? (field.error.value ??
+                  MercosulPlateValidator.validate(field.value))
             : null;
         return TextFormField(
           initialValue: field.value,

@@ -7,7 +7,10 @@ void main() {
   group('LogCorrelation', () {
     test('propaga traceId dentro de runZoned e limpa fora', () {
       expect(LogCorrelation.current, isNull);
-      final inside = LogCorrelation.run('req-123', () => LogCorrelation.current);
+      final inside = LogCorrelation.run(
+        'req-123',
+        () => LogCorrelation.current,
+      );
       expect(inside, 'req-123');
       expect(LogCorrelation.current, isNull);
     });
@@ -20,8 +23,20 @@ void main() {
       final file = File('${dir.path}/app.log');
       final sink = FileLogSink(file, maxBytes: 40);
 
-      sink.write(LogEntry(level: LogLevel.info, scope: 'A', message: '12345678901234567890'));
-      sink.write(LogEntry(level: LogLevel.info, scope: 'B', message: '12345678901234567890'));
+      sink.write(
+        LogEntry(
+          level: LogLevel.info,
+          scope: 'A',
+          message: '12345678901234567890',
+        ),
+      );
+      sink.write(
+        LogEntry(
+          level: LogLevel.info,
+          scope: 'B',
+          message: '12345678901234567890',
+        ),
+      );
 
       expect(file.existsSync(), isTrue);
       expect(File('${file.path}.1').existsSync(), isTrue);

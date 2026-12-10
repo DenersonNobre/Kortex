@@ -8,10 +8,7 @@ abstract final class SupabaseBootstrap {
     if (url.isEmpty || publishableKey.isEmpty) {
       return false;
     }
-    await Supabase.initialize(
-      url: url,
-      publishableKey: publishableKey,
-    );
+    await Supabase.initialize(url: url, publishableKey: publishableKey);
     return true;
   }
 

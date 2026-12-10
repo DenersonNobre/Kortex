@@ -12,72 +12,85 @@ void main() {
       expect(Breakpoints.fromWidth(1024), Breakpoint.expanded);
     });
 
-    testWidgets('Responsive renders builder matching constraints with fallback', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1200, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+    testWidgets(
+      'Responsive renders builder matching constraints with fallback',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
 
-      Widget buildAtWidth(double width, {WidgetBuilder? medium, WidgetBuilder? expanded}) {
-        return MaterialApp(
-          home: Center(
-            child: SizedBox(
-              width: width,
-              height: 400,
-              child: Responsive(
-                compact: (_) => const Text('compact'),
-                medium: medium,
-                expanded: expanded,
+        Widget buildAtWidth(
+          double width, {
+          WidgetBuilder? medium,
+          WidgetBuilder? expanded,
+        }) {
+          return MaterialApp(
+            home: Center(
+              child: SizedBox(
+                width: width,
+                height: 400,
+                child: Responsive(
+                  compact: (_) => const Text('compact'),
+                  medium: medium,
+                  expanded: expanded,
+                ),
               ),
             ),
+          );
+        }
+
+        await tester.pumpWidget(
+          buildAtWidth(500, medium: (_) => const Text('medium')),
+        );
+        expect(find.text('compact'), findsOneWidget);
+
+        await tester.pumpWidget(
+          buildAtWidth(700, medium: (_) => const Text('medium')),
+        );
+        expect(find.text('medium'), findsOneWidget);
+
+        await tester.pumpWidget(
+          buildAtWidth(1100, medium: (_) => const Text('medium')),
+        );
+        expect(find.text('medium'), findsOneWidget);
+
+        await tester.pumpWidget(
+          buildAtWidth(
+            1100,
+            medium: (_) => const Text('medium'),
+            expanded: (_) => const Text('expanded'),
           ),
         );
-      }
-
-      await tester.pumpWidget(buildAtWidth(500, medium: (_) => const Text('medium')));
-      expect(find.text('compact'), findsOneWidget);
-
-      await tester.pumpWidget(buildAtWidth(700, medium: (_) => const Text('medium')));
-      expect(find.text('medium'), findsOneWidget);
-
-      await tester.pumpWidget(buildAtWidth(1100, medium: (_) => const Text('medium')));
-      expect(find.text('medium'), findsOneWidget);
-
-      await tester.pumpWidget(
-        buildAtWidth(
-          1100,
-          medium: (_) => const Text('medium'),
-          expanded: (_) => const Text('expanded'),
-        ),
-      );
-      expect(find.text('expanded'), findsOneWidget);
-    });
+        expect(find.text('expanded'), findsOneWidget);
+      },
+    );
   });
 
   group('dataRowHoverColor', () {
-    testWidgets('returns primary with 0.10 alpha when hovered or pressed, null otherwise', (
-      tester,
-    ) async {
-      late WidgetStateProperty<Color?> prop;
-      late Color expected;
+    testWidgets(
+      'returns primary with 0.10 alpha when hovered or pressed, null otherwise',
+      (tester) async {
+        late WidgetStateProperty<Color?> prop;
+        late Color expected;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) {
-              prop = dataRowHoverColor(context);
-              expected = Theme.of(context).colorScheme.primary.withValues(alpha: 0.10);
-              return const SizedBox.shrink();
-            },
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (context) {
+                prop = dataRowHoverColor(context);
+                expected = Theme.of(context).colorScheme.primary
+                    .withValues(alpha: 0.10);
+                return const SizedBox.shrink();
+              },
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(prop.resolve({}), isNull);
-      expect(prop.resolve({WidgetState.hovered}), expected);
-      expect(prop.resolve({WidgetState.pressed}), expected);
-    });
+        expect(prop.resolve({}), isNull);
+        expect(prop.resolve({WidgetState.hovered}), expected);
+        expect(prop.resolve({WidgetState.pressed}), expected);
+      },
+    );
   });
 
   group('ModulePageShell', () {
@@ -114,7 +127,9 @@ void main() {
   });
 
   group('EmailField', () {
-    testWidgets('renders label, errorText, and triggers onChanged', (tester) async {
+    testWidgets('renders label, errorText, and triggers onChanged', (
+      tester,
+    ) async {
       String? value;
       await tester.pumpWidget(
         MaterialApp(
@@ -135,30 +150,31 @@ void main() {
   });
 
   group('PasswordField', () {
-    testWidgets('renders label, toggles visibility callback, and triggers onChanged', (
-      tester,
-    ) async {
-      var toggled = false;
-      String? value;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: PasswordField(
-              obscureText: true,
-              onToggleVisibility: () => toggled = true,
-              onChanged: (v) => value = v,
+    testWidgets(
+      'renders label, toggles visibility callback, and triggers onChanged',
+      (tester) async {
+        var toggled = false;
+        String? value;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: PasswordField(
+                obscureText: true,
+                onToggleVisibility: () => toggled = true,
+                onChanged: (v) => value = v,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Senha'), findsOneWidget);
-      await tester.tap(find.byType(IconButton));
-      expect(toggled, isTrue);
+        expect(find.text('Senha'), findsOneWidget);
+        await tester.tap(find.byType(IconButton));
+        expect(toggled, isTrue);
 
-      await tester.enterText(find.byType(TextFormField), '123456');
-      expect(value, '123456');
-    });
+        await tester.enterText(find.byType(TextFormField), '123456');
+        expect(value, '123456');
+      },
+    );
   });
 
   group('ErrorBoundary', () {

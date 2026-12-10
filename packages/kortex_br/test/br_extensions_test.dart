@@ -13,16 +13,19 @@ void main() {
       expect(UfBr.to.ibgeCode, 17);
     });
 
-    test('tryParse resolves by abbreviation case-insensitively and by IBGE', () {
-      expect(UfBr.tryParse('sp'), UfBr.sp);
-      expect(UfBr.tryParse(' SP '), UfBr.sp);
-      expect(UfBr.tryParse('35'), UfBr.sp);
-      expect(UfBr.tryParse(' 53 '), UfBr.df);
-      expect(UfBr.tryParse('XX'), isNull);
-      expect(UfBr.tryParse('99'), isNull);
-      expect(UfBr.tryParse(''), isNull);
-      expect(UfBr.tryParse(null), isNull);
-    });
+    test(
+      'tryParse resolves by abbreviation case-insensitively and by IBGE',
+      () {
+        expect(UfBr.tryParse('sp'), UfBr.sp);
+        expect(UfBr.tryParse(' SP '), UfBr.sp);
+        expect(UfBr.tryParse('35'), UfBr.sp);
+        expect(UfBr.tryParse(' 53 '), UfBr.df);
+        expect(UfBr.tryParse('XX'), isNull);
+        expect(UfBr.tryParse('99'), isNull);
+        expect(UfBr.tryParse(''), isNull);
+        expect(UfBr.tryParse(null), isNull);
+      },
+    );
   });
 
   group('DateBr', () {
@@ -67,7 +70,9 @@ void main() {
 
     test('normalize strips non-digits', () {
       expect(
-        NfeAccessKey.normalize('3526 0412 3456 7800 0195 5500 1000 0001 2311 2345 6786'),
+        NfeAccessKey.normalize(
+          '3526 0412 3456 7800 0195 5500 1000 0001 2311 2345 6786',
+        ),
         validKey,
       );
       expect(NfeAccessKey.normalize(null), '');
@@ -76,7 +81,9 @@ void main() {
     test('isValid checks 44 digits and modulo-11 check digit', () {
       expect(NfeAccessKey.isValid(validKey), isTrue);
       expect(
-        NfeAccessKey.isValid('3526 0412 3456 7800 0195 5500 1000 0001 2311 2345 6786'),
+        NfeAccessKey.isValid(
+          '3526 0412 3456 7800 0195 5500 1000 0001 2311 2345 6786',
+        ),
         isTrue,
       );
       expect(

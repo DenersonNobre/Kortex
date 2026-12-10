@@ -20,7 +20,8 @@ final class _FakeUser implements User {
 }
 
 final class _FakeFirebaseAuth implements FirebaseAuth {
-  final StreamController<User?> _controller = StreamController<User?>.broadcast();
+  final StreamController<User?> _controller =
+      StreamController<User?>.broadcast();
 
   void emitUser(User? user) => _controller.add(user);
 
@@ -175,73 +176,79 @@ void main() {
       );
     });
 
-    test('create, readById, readAll, update and delete work end-to-end', () async {
-      final createResult = await dataSource.create({
-        'id': 'u1',
-        'name': 'Alice',
-        'role': 'admin',
-      });
-      expect(createResult.isSuccess, isTrue);
+    test(
+      'create, readById, readAll, update and delete work end-to-end',
+      () async {
+        final createResult = await dataSource.create({
+          'id': 'u1',
+          'name': 'Alice',
+          'role': 'admin',
+        });
+        expect(createResult.isSuccess, isTrue);
 
-      final readOne = await dataSource.readById(
-        const KeyValue(key: 'id', value: 'u1'),
-      );
-      expect(readOne.isSuccess, isTrue);
-      expect(readOne.getOrNull()?['name'], 'Alice');
+        final readOne = await dataSource.readById(
+          const KeyValue(key: 'id', value: 'u1'),
+        );
+        expect(readOne.isSuccess, isTrue);
+        expect(readOne.getOrNull()?['name'], 'Alice');
 
-      final createSecond = await dataSource.create({
-        'id': 'u2',
-        'name': 'Bob',
-        'role': 'user',
-      });
-      expect(createSecond.isSuccess, isTrue);
+        final createSecond = await dataSource.create({
+          'id': 'u2',
+          'name': 'Bob',
+          'role': 'user',
+        });
+        expect(createSecond.isSuccess, isTrue);
 
-      final all = await dataSource.readAll(null);
-      expect(all.isSuccess, isTrue);
-      expect(all.getOrNull()?.length, 2);
+        final all = await dataSource.readAll(null);
+        expect(all.isSuccess, isTrue);
+        expect(all.getOrNull()?.length, 2);
 
-      final filtered = await dataSource.readAll(
-        const Query(filter: Filter({'role': 'admin'})),
-      );
-      expect(filtered.isSuccess, isTrue);
-      expect(filtered.getOrNull()?.length, 1);
-      expect(filtered.getOrNull()?.first['id'], 'u1');
+        final filtered = await dataSource.readAll(
+          const Query(filter: Filter({'role': 'admin'})),
+        );
+        expect(filtered.isSuccess, isTrue);
+        expect(filtered.getOrNull()?.length, 1);
+        expect(filtered.getOrNull()?.first['id'], 'u1');
 
-      final paginated = await dataSource.readAll(
-        const Query(paginate: Paginate(skip: 1, take: 1)),
-      );
-      expect(paginated.isSuccess, isTrue);
-      expect(paginated.getOrNull()?.length, 1);
-      expect(paginated.getOrNull()?.first['id'], 'u2');
+        final paginated = await dataSource.readAll(
+          const Query(paginate: Paginate(skip: 1, take: 1)),
+        );
+        expect(paginated.isSuccess, isTrue);
+        expect(paginated.getOrNull()?.length, 1);
+        expect(paginated.getOrNull()?.first['id'], 'u2');
 
-      final updated = await dataSource.update(
-        const KeyValue(key: 'id', value: 'u1'),
-        {'name': 'Alice Updated'},
-      );
-      expect(updated.isSuccess, isTrue);
+        final updated = await dataSource.update(
+          const KeyValue(key: 'id', value: 'u1'),
+          {'name': 'Alice Updated'},
+        );
+        expect(updated.isSuccess, isTrue);
 
-      final readUpdated = await dataSource.readById(
-        const KeyValue(key: 'id', value: 'u1'),
-      );
-      expect(readUpdated.getOrNull()?['name'], 'Alice Updated');
-      expect(readUpdated.getOrNull()?['role'], 'admin');
+        final readUpdated = await dataSource.readById(
+          const KeyValue(key: 'id', value: 'u1'),
+        );
+        expect(readUpdated.getOrNull()?['name'], 'Alice Updated');
+        expect(readUpdated.getOrNull()?['role'], 'admin');
 
-      final deleted = await dataSource.delete(
-        const KeyValue(key: 'id', value: 'u1'),
-      );
-      expect(deleted.isSuccess, isTrue);
+        final deleted = await dataSource.delete(
+          const KeyValue(key: 'id', value: 'u1'),
+        );
+        expect(deleted.isSuccess, isTrue);
 
-      final afterDelete = await dataSource.readById(
-        const KeyValue(key: 'id', value: 'u1'),
-      );
-      expect(afterDelete.isSuccess, isTrue);
-      expect(afterDelete.getOrNull(), isNull);
-    });
+        final afterDelete = await dataSource.readById(
+          const KeyValue(key: 'id', value: 'u1'),
+        );
+        expect(afterDelete.isSuccess, isTrue);
+        expect(afterDelete.getOrNull(), isNull);
+      },
+    );
 
-    test('create fails with InfrastructureFailure when id is missing', () async {
-      final result = await dataSource.create({'name': 'NoId'});
-      expect(result.isFailure, isTrue);
-    });
+    test(
+      'create fails with InfrastructureFailure when id is missing',
+      () async {
+        final result = await dataSource.create({'name': 'NoId'});
+        expect(result.isFailure, isTrue);
+      },
+    );
   });
 
   group('FirebaseAuthAdapter.onAuthStateChanged', () {

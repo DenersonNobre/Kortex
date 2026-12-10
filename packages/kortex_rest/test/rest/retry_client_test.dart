@@ -57,48 +57,45 @@ void main() {
       client.close();
     });
 
-    test(
-      'does not retry an open circuit: the failure is definitive, not transient',
-      () async {
-        var calls = 0;
-        // maxAttempts: 1 isola o retry: a unica tentativa e a que pega o
-        // circuito ja aberto. Sem isso o proprio retry abriria o circuito
-        // dentro da mesma chamada e o teste mediria outra coisa.
-        final breaker = CircuitBreakerClient(
-          MockClient((request) async {
-            calls++;
-            return http.Response('unavailable', 500);
-          }),
-          failureThreshold: 1,
-        );
-        // Abre o circuito com uma chamada direta, fora do retry.
-        await breaker.get(Uri.parse('https://example.test'));
-        expect(breaker.isOpen, isTrue);
-        final callsBeforeOpen = calls;
+    test('does not retry an open circuit: the failure is definitive, not transient', () async {
+      var calls = 0;
+      // maxAttempts: 1 isola o retry: a unica tentativa e a que pega o
+      // circuito ja aberto. Sem isso o proprio retry abriria o circuito
+      // dentro da mesma chamada e o teste mediria outra coisa.
+      final breaker = CircuitBreakerClient(
+        MockClient((request) async {
+          calls++;
+          return http.Response('unavailable', 500);
+        }),
+        failureThreshold: 1,
+      );
+      // Abre o circuito com uma chamada direta, fora do retry.
+      await breaker.get(Uri.parse('https://example.test'));
+      expect(breaker.isOpen, isTrue);
+      final callsBeforeOpen = calls;
 
-        final client = RetryClient(
-          breaker,
-          maxAttempts: 3,
-          initialDelay: const Duration(milliseconds: 50),
-        );
-        final stopwatch = Stopwatch()..start();
-        await expectLater(
-          client.get(Uri.parse('https://example.test')),
-          throwsA(isA<CircuitOpenException>()),
-        );
-        stopwatch.stop();
+      final client = RetryClient(
+        breaker,
+        maxAttempts: 3,
+        initialDelay: const Duration(milliseconds: 50),
+      );
+      final stopwatch = Stopwatch()..start();
+      await expectLater(
+        client.get(Uri.parse('https://example.test')),
+        throwsA(isA<CircuitOpenException>()),
+      );
+      stopwatch.stop();
 
-        // Nenhuma ida ao servidor e nenhum backoff: com o fix o erro
-        // propaga na primeira tentativa; sem ele haveria 50 + 100 ms.
-        expect(calls, callsBeforeOpen);
-        expect(
-          stopwatch.elapsedMilliseconds,
-          lessThan(50),
-          reason: 'o fast-fail do circuito nao pode ser consumido pelo backoff',
-        );
-        client.close();
-      },
-    );
+      // Nenhuma ida ao servidor e nenhum backoff: com o fix o erro
+      // propaga na primeira tentativa; sem ele haveria 50 + 100 ms.
+      expect(calls, callsBeforeOpen);
+      expect(
+        stopwatch.elapsedMilliseconds,
+        lessThan(50),
+        reason: 'o fast-fail do circuito nao pode ser consumido pelo backoff',
+      );
+      client.close();
+    });
 
     test(
       'retries network errors and rethrows after the final attempt',

@@ -92,10 +92,7 @@ class _ModuleSearchBar extends StatelessWidget {
               onChanged: onChanged,
             ),
           ),
-          if (actions.isNotEmpty) ...[
-            const SizedBox(width: 12),
-            ...actions,
-          ],
+          if (actions.isNotEmpty) ...[const SizedBox(width: 12), ...actions],
         ],
       ),
     );

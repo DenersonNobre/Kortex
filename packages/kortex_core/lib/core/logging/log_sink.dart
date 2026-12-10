@@ -38,7 +38,6 @@ class MemoryLogSink implements ILogSink {
   void write(LogEntry entry) => entries.add(entry);
 }
 
-
 /// Sink em arquivo local com rotacao simples por tamanho maximo (`maxBytes`).
 class FileLogSink implements ILogSink {
   FileLogSink(this.file, {this.maxBytes = 1024 * 1024});
@@ -62,10 +61,7 @@ class FileLogSink implements ILogSink {
 
 /// Sink com buffer em lote para envio assincrono de telemetria.
 class BufferedLogSink implements ILogSink {
-  BufferedLogSink({
-    required this.onFlush,
-    this.batchSize = 20,
-  });
+  BufferedLogSink({required this.onFlush, this.batchSize = 20});
 
   final Future<void> Function(List<LogEntry> entries) onFlush;
   final int batchSize;

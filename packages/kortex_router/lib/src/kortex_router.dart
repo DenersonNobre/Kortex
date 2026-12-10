@@ -39,12 +39,10 @@ class _KortexTraceObserver extends NavigatorObserver {
   _KortexTraceObserver(this._sink);
 
   final KortexTraceSink _sink;
-  final List<({KortexRouteTransitionType type, String template})> _pending =
-      [];
+  final List<({KortexRouteTransitionType type, String template})> _pending = [];
   bool _flushScheduled = false;
 
-  String _template(Route<dynamic>? route) =>
-      route?.settings.name ?? 'unknown';
+  String _template(Route<dynamic>? route) => route?.settings.name ?? 'unknown';
 
   void _record(KortexRouteTransitionType type, Route<dynamic>? route) {
     _pending.add((type: type, template: _template(route)));
@@ -200,10 +198,7 @@ class KortexRouter implements IKortexDisposable {
       owned.add(_bag.add(signal.toListenable()));
     }
     _ownBridgeCount = owned.length;
-    final Listenable? effective = _mergeListenables(
-      owned,
-      refreshListenable,
-    );
+    final Listenable? effective = _mergeListenables(owned, refreshListenable);
     final List<NavigatorObserver> observers = <NavigatorObserver>[];
     final KortexTraceSink? sink = onTraceEvent;
     if (sink != null) {
@@ -352,10 +347,7 @@ class KortexRouter implements IKortexDisposable {
   String? _redirect(BuildContext context, GoRouterState state) {
     return _evaluateGuards(
       guards,
-      _contextFor(
-        state,
-        routeTemplate: state.name ?? state.matchedLocation,
-      ),
+      _contextFor(state, routeTemplate: state.name ?? state.matchedLocation),
     );
   }
 
@@ -380,10 +372,7 @@ class KortexRouter implements IKortexDisposable {
               route.builder(scopeContext, routeContext),
         );
         if (route.providers.isNotEmpty) {
-          child = KortexScope(
-            providers: route.providers,
-            child: child,
-          );
+          child = KortexScope(providers: route.providers, child: child);
         }
         return child;
       },
@@ -401,11 +390,7 @@ class KortexRouter implements IKortexDisposable {
   /// of once per route entry. Route entries keep their own isolated scopes
   /// for route-exclusive providers.
   RouteBase _mapBranch(KortexShellBranch branch) {
-    Widget builder(
-      BuildContext context,
-      GoRouterState state,
-      Widget child,
-    ) {
+    Widget builder(BuildContext context, GoRouterState state, Widget child) {
       if (branch.providers.isEmpty) {
         return child;
       }
@@ -415,8 +400,7 @@ class KortexRouter implements IKortexDisposable {
     return ShellRoute(
       builder: builder,
       routes: <RouteBase>[
-        for (final route in branch.routes)
-          _mapRoute(route, parentTemplate: ''),
+        for (final route in branch.routes) _mapRoute(route, parentTemplate: ''),
       ],
     );
   }
@@ -439,10 +423,7 @@ class KortexRouter implements IKortexDisposable {
               );
             }
             if (shell.providers.isNotEmpty) {
-              child = KortexScope(
-                providers: shell.providers,
-                child: child,
-              );
+              child = KortexScope(providers: shell.providers, child: child);
             }
             return child;
           },

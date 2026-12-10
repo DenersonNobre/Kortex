@@ -16,12 +16,10 @@ final class TestAuthGuard implements IKortexGuard {
   @override
   String? redirect(KortexRouteContext context) {
     return switch (status.peek()) {
-      AuthStatus.loading => context.matchedLocation == '/splash'
-          ? null
-          : '/splash',
-      AuthStatus.unauthenticated => context.matchedLocation == '/login'
-          ? null
-          : '/login',
+      AuthStatus.loading =>
+        context.matchedLocation == '/splash' ? null : '/splash',
+      AuthStatus.unauthenticated =>
+        context.matchedLocation == '/login' ? null : '/login',
       AuthStatus.authenticated =>
         (context.matchedLocation == '/login' ||
                 context.matchedLocation == '/splash')
@@ -72,9 +70,7 @@ final class _RouteProbe implements IProbeDisposable {
 }
 
 Future<void> _pumpRouter(WidgetTester tester, KortexRouter router) async {
-  await tester.pumpWidget(
-    MaterialApp.router(routerConfig: router.goRouter),
-  );
+  await tester.pumpWidget(MaterialApp.router(routerConfig: router.goRouter));
   await tester.pumpAndSettle();
 }
 
@@ -94,10 +90,7 @@ void main() {
     bag.add(ownBridge);
     bag.dispose();
     bag.dispose();
-    expect(
-      () => ownBridge.addListener(() {}),
-      throwsStateError,
-    );
+    expect(() => ownBridge.addListener(() {}), throwsStateError);
 
     final refreshSignal = track(KortexSignal<int>(0));
     final borrowed = _ManualListenable();
@@ -148,52 +141,28 @@ void main() {
     );
 
     final loadingSignal = track(KortexSignal<AuthStatus>(AuthStatus.loading));
-    expect(
-      TestAuthGuard(loadingSignal).redirect(homeCtx),
-      '/splash',
-    );
-    expect(
-      TestAuthGuard(loadingSignal).redirect(splashCtx),
-      isNull,
-    );
+    expect(TestAuthGuard(loadingSignal).redirect(homeCtx), '/splash');
+    expect(TestAuthGuard(loadingSignal).redirect(splashCtx), isNull);
     loadingSignal.dispose();
 
     final unauthSignal = track(
       KortexSignal<AuthStatus>(AuthStatus.unauthenticated),
     );
-    expect(
-      TestAuthGuard(unauthSignal).redirect(homeCtx),
-      '/login',
-    );
-    expect(
-      TestAuthGuard(unauthSignal).redirect(loginCtx),
-      isNull,
-    );
+    expect(TestAuthGuard(unauthSignal).redirect(homeCtx), '/login');
+    expect(TestAuthGuard(unauthSignal).redirect(loginCtx), isNull);
     unauthSignal.dispose();
 
     final authSignal = track(
       KortexSignal<AuthStatus>(AuthStatus.authenticated),
     );
-    expect(
-      TestAuthGuard(authSignal).redirect(loginCtx),
-      '/home',
-    );
-    expect(
-      TestAuthGuard(authSignal).redirect(splashCtx),
-      '/home',
-    );
-    expect(
-      TestAuthGuard(authSignal).redirect(homeCtx),
-      isNull,
-    );
+    expect(TestAuthGuard(authSignal).redirect(loginCtx), '/home');
+    expect(TestAuthGuard(authSignal).redirect(splashCtx), '/home');
+    expect(TestAuthGuard(authSignal).redirect(homeCtx), isNull);
     authSignal.dispose();
   });
 
   test('empty routes without shells throw ArgumentError', () {
-    expect(
-      () => KortexRouter(routes: const []),
-      throwsArgumentError,
-    );
+    expect(() => KortexRouter(routes: const []), throwsArgumentError);
   });
 
   test('shell-only config derives initial location from first branch', () {
@@ -205,10 +174,7 @@ void main() {
             branches: [
               KortexShellBranch(
                 routes: [
-                  KortexRoute(
-                    path: '/tab-a',
-                    builder: _placeholderBuilder,
-                  ),
+                  KortexRoute(path: '/tab-a', builder: _placeholderBuilder),
                 ],
               ),
             ],
@@ -378,8 +344,7 @@ void main() {
               ),
             ],
             builder: (context, route) => FilledButton(
-              onPressed: () =>
-                  GoRouter.of(context).pushReplacement<int>('/b'),
+              onPressed: () => GoRouter.of(context).pushReplacement<int>('/b'),
               child: const Text('replace-b'),
             ),
           ),
@@ -477,9 +442,7 @@ void main() {
     addTearDown(router.dispose);
 
     await _pumpRouter(tester, router);
-    await tester.pumpWidget(
-      MaterialApp.router(routerConfig: router.goRouter),
-    );
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router.goRouter));
     await tester.pump();
     expect(created, hasLength(1));
     expect(created.single.disposedCount, 0);
@@ -496,9 +459,7 @@ void main() {
         routes: <KortexRoute>[
           KortexRoute(
             path: '/protected',
-            guards: [
-              _FlagGuard(allow, fallback: '/login'),
-            ],
+            guards: [_FlagGuard(allow, fallback: '/login')],
             builder: (context, route) => const Text('protected'),
           ),
           KortexRoute(
@@ -612,18 +573,13 @@ void main() {
                 routes: <KortexRoute>[
                   KortexRoute(
                     path: '/tab-a',
-                    providers: <KortexProvider<dynamic>>[
-                      routeProbeProvider(),
-                    ],
+                    providers: <KortexProvider<dynamic>>[routeProbeProvider()],
                     builder: (context, route) => branchReader('tab-a'),
                   ),
                   KortexRoute(
                     path: '/tab-a/detail',
-                    providers: <KortexProvider<dynamic>>[
-                      routeProbeProvider(),
-                    ],
-                    builder: (context, route) =>
-                        branchReader('tab-a-detail'),
+                    providers: <KortexProvider<dynamic>>[routeProbeProvider()],
+                    builder: (context, route) => branchReader('tab-a-detail'),
                   ),
                 ],
               ),
@@ -640,9 +596,7 @@ void main() {
                 routes: <KortexRoute>[
                   KortexRoute(
                     path: '/tab-b',
-                    providers: <KortexProvider<dynamic>>[
-                      routeProbeProvider(),
-                    ],
+                    providers: <KortexProvider<dynamic>>[routeProbeProvider()],
                     builder: (context, route) => branchReader('tab-b'),
                   ),
                 ],
@@ -757,10 +711,9 @@ void main() {
     await tester.tap(find.text('go-users'));
     await tester.pumpAndSettle();
     expect(find.text('push-detail'), findsOneWidget);
-    expect(
-      events.map((event) => event.transitionType).toList(),
-      [KortexRouteTransitionType.go],
-    );
+    expect(events.map((event) => event.transitionType).toList(), [
+      KortexRouteTransitionType.go,
+    ]);
     expect(events.single.routeTemplate, '/users');
 
     await tester.tap(find.text('push-detail'));
@@ -797,9 +750,7 @@ void main() {
         routes: <KortexRoute>[
           KortexRoute(
             path: '/',
-            guards: [
-              _FlagGuard(allow, fallback: '/login'),
-            ],
+            guards: [_FlagGuard(allow, fallback: '/login')],
             builder: (context, route) => const Text('root'),
           ),
           KortexRoute(
@@ -812,18 +763,12 @@ void main() {
             branches: [
               KortexShellBranch(
                 routes: [
-                  KortexRoute(
-                    path: '/tab-a',
-                    builder: _branchPlaceholder,
-                  ),
+                  KortexRoute(path: '/tab-a', builder: _branchPlaceholder),
                 ],
               ),
               KortexShellBranch(
                 routes: [
-                  KortexRoute(
-                    path: '/tab-b',
-                    builder: _branchPlaceholder,
-                  ),
+                  KortexRoute(path: '/tab-b', builder: _branchPlaceholder),
                 ],
               ),
             ],
@@ -853,8 +798,7 @@ void main() {
     await tester.pumpAndSettle();
     final branchEvents = events
         .where(
-          (event) =>
-              event.transitionType == KortexRouteTransitionType.branch,
+          (event) => event.transitionType == KortexRouteTransitionType.branch,
         )
         .toList();
     expect(branchEvents, isNotEmpty);
