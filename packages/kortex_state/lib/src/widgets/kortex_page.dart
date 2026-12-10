@@ -71,11 +71,7 @@ abstract class KortexWidget<TController extends IKortexController>
       return buildPage(context);
     }
     return KortexWatch(
-      builder: (
-        BuildContext ctx,
-        Widget? _,
-      ) =>
-          buildPage(ctx),
+      builder: (BuildContext ctx, Widget? _) => buildPage(ctx),
     );
   }
 }

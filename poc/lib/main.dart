@@ -90,7 +90,11 @@ void _setupLogging() {
     prevFlutterError?.call(details);
   };
   PlatformDispatcher.instance.onError = (error, stack) {
-    logger.fatal('Erro nao tratado na plataforma', error: error, stackTrace: stack);
+    logger.fatal(
+      'Erro nao tratado na plataforma',
+      error: error,
+      stackTrace: stack,
+    );
     return false;
   };
 }

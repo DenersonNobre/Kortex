@@ -60,64 +60,70 @@ class _NoAutoWatchPage extends KortexPage<_TestController> {
 
 void main() {
   group('KortexWidget & KortexPage', () {
-    testWidgets('KortexWidget resolves controller and rebuilds with autoWatch: true',
-        (tester) async {
-      final ctrl = _TestController();
+    testWidgets(
+      'KortexWidget resolves controller and rebuilds with autoWatch: true',
+      (tester) async {
+        final ctrl = _TestController();
 
-      await tester.pumpWidget(
-        KortexScope(
-          providers: [KortexProvider<_TestController>(create: (_) => ctrl)],
-          child: const _AutoWatchWidget(),
-        ),
-      );
+        await tester.pumpWidget(
+          KortexScope(
+            providers: [KortexProvider<_TestController>(create: (_) => ctrl)],
+            child: const _AutoWatchWidget(),
+          ),
+        );
 
-      expect(find.text('widget:0'), findsOneWidget);
+        expect(find.text('widget:0'), findsOneWidget);
 
-      ctrl.increment();
-      await tester.pump();
+        ctrl.increment();
+        await tester.pump();
 
-      expect(find.text('widget:1'), findsOneWidget);
-    });
+        expect(find.text('widget:1'), findsOneWidget);
+      },
+    );
 
-    testWidgets('KortexPage resolves controller and rebuilds with autoWatch: true',
-        (tester) async {
-      final ctrl = _TestController();
+    testWidgets(
+      'KortexPage resolves controller and rebuilds with autoWatch: true',
+      (tester) async {
+        final ctrl = _TestController();
 
-      await tester.pumpWidget(
-        KortexScope(
-          providers: [KortexProvider<_TestController>(create: (_) => ctrl)],
-          child: const _AutoWatchPage(),
-        ),
-      );
+        await tester.pumpWidget(
+          KortexScope(
+            providers: [KortexProvider<_TestController>(create: (_) => ctrl)],
+            child: const _AutoWatchPage(),
+          ),
+        );
 
-      expect(find.text('page:0'), findsOneWidget);
+        expect(find.text('page:0'), findsOneWidget);
 
-      ctrl.increment();
-      await tester.pump();
+        ctrl.increment();
+        await tester.pump();
 
-      expect(find.text('page:1'), findsOneWidget);
-    });
+        expect(find.text('page:1'), findsOneWidget);
+      },
+    );
 
-    testWidgets('KortexPage with autoWatch: false does not rebuild on signal change',
-        (tester) async {
-      final ctrl = _TestController();
-      var builds = 0;
+    testWidgets(
+      'KortexPage with autoWatch: false does not rebuild on signal change',
+      (tester) async {
+        final ctrl = _TestController();
+        var builds = 0;
 
-      await tester.pumpWidget(
-        KortexScope(
-          providers: [KortexProvider<_TestController>(create: (_) => ctrl)],
-          child: _NoAutoWatchPage(onBuild: () => builds++),
-        ),
-      );
+        await tester.pumpWidget(
+          KortexScope(
+            providers: [KortexProvider<_TestController>(create: (_) => ctrl)],
+            child: _NoAutoWatchPage(onBuild: () => builds++),
+          ),
+        );
 
-      expect(find.text('no-auto:0'), findsOneWidget);
-      expect(builds, 1);
+        expect(find.text('no-auto:0'), findsOneWidget);
+        expect(builds, 1);
 
-      ctrl.increment();
-      await tester.pump();
+        ctrl.increment();
+        await tester.pump();
 
-      expect(find.text('no-auto:0'), findsOneWidget);
-      expect(builds, 1);
-    });
+        expect(find.text('no-auto:0'), findsOneWidget);
+        expect(builds, 1);
+      },
+    );
   });
 }

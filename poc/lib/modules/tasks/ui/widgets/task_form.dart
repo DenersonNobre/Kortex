@@ -25,45 +25,45 @@ class TaskForm extends StatelessWidget {
     return Form(
       child: Builder(
         builder: (formContext) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextFormField(
-            key: const Key('task-title'),
-            initialValue: '',
-            decoration: const InputDecoration(labelText: 'Título'),
-            onChanged: (value) => controller.draft.title = value,
-          ),
-          const SizedBox(height: 8),
-          KortexWatch(
-            builder: (context, child) {
-              final categories = controller.categories.value;
-              return DropdownButtonFormField<int?>(
-                key: const Key('task-category'),
-                initialValue: controller.draft.categoryId,
-                decoration: const InputDecoration(labelText: 'Categoria'),
-                items: [
-                  const DropdownMenuItem<int?>(
-                    value: null,
-                    child: Text('Sem categoria'),
-                  ),
-                  for (final category in categories)
-                    DropdownMenuItem<int?>(
-                      value: category.id,
-                      child: Text(category.name.value),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              key: const Key('task-title'),
+              initialValue: '',
+              decoration: const InputDecoration(labelText: 'Título'),
+              onChanged: (value) => controller.draft.title = value,
+            ),
+            const SizedBox(height: 8),
+            KortexWatch(
+              builder: (context, child) {
+                final categories = controller.categories.value;
+                return DropdownButtonFormField<int?>(
+                  key: const Key('task-category'),
+                  initialValue: controller.draft.categoryId,
+                  decoration: const InputDecoration(labelText: 'Categoria'),
+                  items: [
+                    const DropdownMenuItem<int?>(
+                      value: null,
+                      child: Text('Sem categoria'),
                     ),
-                ],
-                onChanged: (value) => controller.draft.categoryId = value,
-              );
-            },
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton(
-            key: const Key('task-save'),
-            onPressed: () => _save(formContext, controller),
-            child: const Text('Salvar'),
-          ),
-        ],
-      ),
+                    for (final category in categories)
+                      DropdownMenuItem<int?>(
+                        value: category.id,
+                        child: Text(category.name.value),
+                      ),
+                  ],
+                  onChanged: (value) => controller.draft.categoryId = value,
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              key: const Key('task-save'),
+              onPressed: () => _save(formContext, controller),
+              child: const Text('Salvar'),
+            ),
+          ],
+        ),
       ),
     );
   }

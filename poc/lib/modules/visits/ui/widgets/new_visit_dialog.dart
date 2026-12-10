@@ -32,7 +32,9 @@ class NewVisitDialog extends StatelessWidget {
     var title = '';
     return KortexScope(
       providers: [
-        KortexProvider<KortexSignal<int?>>(create: (_) => kortexSignal<int?>(null)),
+        KortexProvider<KortexSignal<int?>>(
+          create: (_) => kortexSignal<int?>(null),
+        ),
       ],
       child: Builder(
         builder: (context) {

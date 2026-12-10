@@ -4,7 +4,10 @@ import 'package:kortex_forms/kortex_forms.dart';
 void main() {
   group('KortexCreditCard.normalize', () {
     test('strips non-digit characters', () {
-      expect(KortexCreditCard.normalize('4111-1111 1111.1111'), '4111111111111111');
+      expect(
+        KortexCreditCard.normalize('4111-1111 1111.1111'),
+        '4111111111111111',
+      );
     });
 
     test('returns empty string for null or empty input', () {
@@ -38,22 +41,61 @@ void main() {
 
   group('KortexCreditCard.detectBrand', () {
     test('detects supported card brands', () {
-      expect(KortexCreditCard.detectBrand('4111111111111111'), KortexCardBrand.visa);
-      expect(KortexCreditCard.detectBrand('5500000000000004'), KortexCardBrand.mastercard);
-      expect(KortexCreditCard.detectBrand('2221000000000009'), KortexCardBrand.mastercard);
-      expect(KortexCreditCard.detectBrand('378282246310005'), KortexCardBrand.amex);
-      expect(KortexCreditCard.detectBrand('340000000000009'), KortexCardBrand.amex);
-      expect(KortexCreditCard.detectBrand('4011780000000000'), KortexCardBrand.elo);
-      expect(KortexCreditCard.detectBrand('6362970000000000'), KortexCardBrand.elo);
-      expect(KortexCreditCard.detectBrand('6062820000000000'), KortexCardBrand.hipercard);
-      expect(KortexCreditCard.detectBrand('30569309025904'), KortexCardBrand.diners);
-      expect(KortexCreditCard.detectBrand('36000000000000'), KortexCardBrand.diners);
-      expect(KortexCreditCard.detectBrand('6011111111111117'), KortexCardBrand.discover);
-      expect(KortexCreditCard.detectBrand('6500000000000000'), KortexCardBrand.discover);
+      expect(
+        KortexCreditCard.detectBrand('4111111111111111'),
+        KortexCardBrand.visa,
+      );
+      expect(
+        KortexCreditCard.detectBrand('5500000000000004'),
+        KortexCardBrand.mastercard,
+      );
+      expect(
+        KortexCreditCard.detectBrand('2221000000000009'),
+        KortexCardBrand.mastercard,
+      );
+      expect(
+        KortexCreditCard.detectBrand('378282246310005'),
+        KortexCardBrand.amex,
+      );
+      expect(
+        KortexCreditCard.detectBrand('340000000000009'),
+        KortexCardBrand.amex,
+      );
+      expect(
+        KortexCreditCard.detectBrand('4011780000000000'),
+        KortexCardBrand.elo,
+      );
+      expect(
+        KortexCreditCard.detectBrand('6362970000000000'),
+        KortexCardBrand.elo,
+      );
+      expect(
+        KortexCreditCard.detectBrand('6062820000000000'),
+        KortexCardBrand.hipercard,
+      );
+      expect(
+        KortexCreditCard.detectBrand('30569309025904'),
+        KortexCardBrand.diners,
+      );
+      expect(
+        KortexCreditCard.detectBrand('36000000000000'),
+        KortexCardBrand.diners,
+      );
+      expect(
+        KortexCreditCard.detectBrand('6011111111111117'),
+        KortexCardBrand.discover,
+      );
+      expect(
+        KortexCreditCard.detectBrand('6500000000000000'),
+        KortexCardBrand.discover,
+      );
     });
 
     test('returns unknown for unrecognized or empty input', () {
-      expect(KortexCreditCard.detectBrand('9999999999999999'), KortexCardBrand.unknown);
+      expect(
+        KortexCreditCard.detectBrand('9999999999999999'),
+        KortexCardBrand.unknown,
+      );
       expect(KortexCreditCard.detectBrand(''), KortexCardBrand.unknown);
       expect(KortexCreditCard.detectBrand(null), KortexCardBrand.unknown);
     });
@@ -72,10 +114,7 @@ void main() {
     });
 
     test('formats Amex cards in 4-6-5 blocks', () {
-      expect(
-        KortexCreditCard.format('378282246310005'),
-        '3782 822463 10005',
-      );
+      expect(KortexCreditCard.format('378282246310005'), '3782 822463 10005');
     });
 
     test('returns empty string for null or empty input', () {
