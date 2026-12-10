@@ -6,6 +6,30 @@
 > `topics/devops-docker.md` (`container.network` inexistente mata jobs em 2s).
 > Detalhe de implementação desta sessão: entradas datadas abaixo.
 
+## 2026-12-10 — Gate estreito é gate cego: format check local deve rodar no MESMO escopo do CI
+
+- **Sintoma:** CI passava (6 alvos) enquanto o push com o CI novo reprovou em `kortex_br` e 10 pacotes nunca gateados (59 arquivos fora do padrão).
+- **Causa:** o format check local cobria os 14 paths do CI **antigo**; o loop novo cobre os 15 pacotes + poc + example.
+- **Fix:** rodar o mesmo loop do CI localmente antes de push (`dart format --output=none` por pacote). Verificação ≠ do gate = verificação morta.
+
+## 2026-12-10 — Runner Gitea com glibc antigo mata `native_assets` (sqlite3)
+
+- **Sintoma:** `kortex_sqlite` reprovava só no Gitea: `GLIBC_2.33 not found` em `libsqlite3.so` (10/11 testes).
+- **Causa:** label do runner mapeava `ubuntu-latest` → `docker://node:20-bullseye` (glibc 2.31); o GitHub `ubuntu-latest` tem 2.35+ e passava.
+- **Fix:** `.env` da stack gitlan (`ACT_RUNNER_LABELS`) + `/data/.runner` → `node:22-bookworm` (glibc 2.36) + restart do runner. Apps com `native_assets` compilam/linkam contra o glibc do container — o runner determina o piso do CI.
+
+## 2026-12-10 — Gitea 1.22 não tem API REST de Actions: status/log vivem no SQLite
+
+- **Fato:** endpoints `/actions/runs|tasks` retornam 404 no 1.22.6 (adicionados em versões posteriores); MCP/CLI de Actions falham todos.
+- **Fonte autoritativa:** `docker exec <gitea> sqlite3 /data/gitea/gitea.db` — `action_run.status` (1=success, 2=failure, 6=running) e `action_task.log_filename` → log em `/data/gitea/actions_log/<owner>/<repo>/<xx>/<task>.log` (o `.log` só é materializado ao fim; durante execução, `action_task.log_size/updated` crescem — use-os como sinal de vida).
+- **Rerun:** sem API/UI sem login → commit vazio re-dispara o workflow.
+
+## 2026-12-10 — Herald: catálogo de rotas em formato antigo faz `send` falhar fechado
+
+- **Sintoma:** `herald_send` → `ROTAS_INDISPONIVEIS`; `herald_read_inbox` → `IDENTIDADE_INVALIDA`.
+- **Causas (duas):** `HERALD_MCP_ROUTES` apontava para `routes.json` (formato antigo `{"<canal>": {...}}`); o send espera `{routes: {"@alias": {channel: {platform, instance_id}, target}}}` — o formato novo vive em `send-routes.json`. E a identidade auto-gerada com `session_id` fake (`opc02@mainkort`) não é canônica.
+- **Fix:** apontar a config para `send-routes.json` e fazer checkin com a sessão real → identidade canônica `opc<ord>@<hash-da-sessão>` (`herald-mcp.exe id --runtime opc` revela o formato). Lease de slot expira sozinho (~1h) — checkout não é possível de outra sessão.
+
 ## 2026-12-10 — Runner Gitea self-hosted não cacheia Flutter por job de matrix
 
 - **Contexto:** UC-15.01 (CI matrix dos 15 pacotes) avaliou `strategy.matrix` vs passos sequenciais.
