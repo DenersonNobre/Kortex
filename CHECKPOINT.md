@@ -8,20 +8,22 @@
 
 ## Contexto
 
-Monorepo Dart Pub Workspace (`pubspec.yaml` raiz) com 6 pacotes publicados no `pub.dev`: `kortex` (`0.2.6`), `kortex_lint` (`0.1.2`), `kortex_persist` (`0.1.0`), `kortex_lib` (`0.1.0`), `kortex_forms` (`0.1.0`) e `kortex_router` (`0.1.0`), além de `kortex_state`, `kortex_core`, `kortex_widgets`, `kortex_br`, `kortex_rest`, `kortex_sqlite`, `kortex_l10n` e `poc/`.
+Monorepo Dart Pub Workspace (`pubspec.yaml` raiz) com 15 pacotes + `poc/`: `kortex` (`packages/kortex_state/`), `kortex_lib`, `kortex_lint`, `kortex_persist`, `kortex_forms`, `kortex_br`, `kortex_widgets`, `kortex_core`, `kortex_rest`, `kortex_sqlite`, `kortex_supabase`, `kortex_firebase`, `kortex_cli`, `kortex_l10n` e `kortex_router`. Versões vivem nos manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
-## Estado real (verificado em 2026-12-08)
+## Estado real (verificado em 2026-12-10)
 
-- `kortex` (`0.2.6`) com zero deps externas; `kortex_router` (`0.1.0`) sobre `go_router ^18.2.0` com 17/17 testes verdes, `analyze` limpo e `dry-run` 0 warnings.
-- `EPIC14` concluído (`UC-14.01`…`UC-14.06` verdes).
+- `kortex` (`0.2.6`) e `kortex_router` (`0.1.0`) publicados no `pub.dev`; demais versões, nos manifests.
+- `EPIC14` concluído (`UC-14.01`…`UC-14.06`).
+- Diff local pendente em `kortex_lib` (`0.1.3`): exports de `kortex_router`/`kortex_widgets` aguardando docs (débito D-04).
+- Plano de mitigação `EPIC15`..`EPIC21` pendente: `docs/plan/README.md`.
 
 ## Próximo passo acionável
 
-1. Publicar pacotes prontos no `pub.dev` quando desejado (`kortex_router` incluso).
+1. Iniciar `EPIC15` (`UC-15.01` CI matrix) — ver `docs/plan/epics/epic-15-gate-qualidade.md`.
 
 ## Travas vivas
 
-- Nenhuma trava bloqueante.
+- Nenhum bloqueio.
 
 ## Regras (não apagar ao instanciar)
 
