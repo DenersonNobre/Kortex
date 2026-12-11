@@ -9,8 +9,21 @@ import '../templates/app_router_template.dart';
 import '../templates/app_routes_template.dart';
 import '../templates/app_template.dart';
 import '../templates/app_test_template.dart';
+import '../templates/home_controller_template.dart';
+import '../templates/home_page_template.dart';
 import '../templates/main_template.dart';
 import '../templates/pubspec_template.dart';
+
+List<(String, String)> appScaffoldFiles(String appName) => <(String, String)>[
+  ('pubspec.yaml', pubspecTemplate(appName)),
+  ('lib/main.dart', mainTemplate()),
+  ('lib/app/app.dart', appTemplate(appName)),
+  ('lib/app/routes/app_routes.dart', appRoutesTemplate()),
+  ('lib/app/routes/app_router.dart', appRouterTemplate()),
+  ('lib/app/home/home_controller.dart', homeControllerTemplate()),
+  ('lib/app/home/home_page.dart', homePageTemplate()),
+  ('test/widget_test.dart', appTestTemplate(appName)),
+];
 
 class CreateAppCommand implements IKortexCliCommand {
   const CreateAppCommand(this._writer);
@@ -39,14 +52,7 @@ class CreateAppCommand implements IKortexCliCommand {
     final root = Directory(
       '${workingDirectory.path}${Platform.pathSeparator}$appName',
     );
-    final files = <(String, String)>[
-      ('pubspec.yaml', pubspecTemplate(appName)),
-      ('lib/main.dart', mainTemplate()),
-      ('lib/app/app.dart', appTemplate(appName)),
-      ('lib/app/routes/app_routes.dart', appRoutesTemplate()),
-      ('lib/app/routes/app_router.dart', appRouterTemplate()),
-      ('test/widget_test.dart', appTestTemplate()),
-    ];
+    final files = appScaffoldFiles(appName);
     _guard.requireWritable(
       root,
       files.map((file) => file.$1).toList(),

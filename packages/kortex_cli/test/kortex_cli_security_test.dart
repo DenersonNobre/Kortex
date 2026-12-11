@@ -81,26 +81,26 @@ void main() {
       final dir = newTempDir('mod_overwrite');
       expect(runKortexCli(['module', 'orders'], dir), 0);
 
-      final controllerFile = File(
-        '${dir.path}/lib/modules/orders/ui/orders_controller.dart',
+      final contextFile = File(
+        '${dir.path}/lib/modules/orders/orders_context.dart',
       );
-      controllerFile.writeAsStringSync('SENTINEL');
+      contextFile.writeAsStringSync('SENTINEL');
 
       expect(runKortexCli(['module', 'orders'], dir), 74);
-      expect(controllerFile.readAsStringSync(), 'SENTINEL');
+      expect(contextFile.readAsStringSync(), 'SENTINEL');
     });
 
-    test('page sobre page existente falha sem --force', () {
+    test('page sobre feature existente falha sem --force', () {
       final dir = newTempDir('page_overwrite');
       expect(runKortexCli(['page', 'orders', 'detail'], dir), 0);
 
-      final pageFile = File(
-        '${dir.path}/lib/modules/orders/ui/detail_page.dart',
+      final viewFile = File(
+        '${dir.path}/lib/modules/orders/features/detail/detail_view.dart',
       );
-      pageFile.writeAsStringSync('SENTINEL');
+      viewFile.writeAsStringSync('SENTINEL');
 
       expect(runKortexCli(['page', 'orders', 'detail'], dir), 74);
-      expect(pageFile.readAsStringSync(), 'SENTINEL');
+      expect(viewFile.readAsStringSync(), 'SENTINEL');
     });
   });
 

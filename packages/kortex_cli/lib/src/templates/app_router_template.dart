@@ -1,7 +1,7 @@
 String appRouterTemplate() => '''
-import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
+import '../home/home_page.dart';
 import 'app_routes.dart';
 
 /// Central Kortex router configuration.
@@ -10,9 +10,8 @@ abstract final class AppRouter {
     routes: [
       KortexRoute(
         path: AppRoutes.initial,
-        builder: (context, route) => const Scaffold(
-          body: Center(child: Text('Kortex App')),
-        ),
+        builder: (context, route) =>
+            const HomePage(title: 'Flutter Demo Home Page'),
       ),
     ],
   );

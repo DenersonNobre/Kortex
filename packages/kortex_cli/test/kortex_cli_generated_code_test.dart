@@ -29,7 +29,6 @@ String? resolveFlutterExecutable() {
   return null;
 }
 
-/// Runs `flutter` inside [workingDirectory].
 Future<ProcessResult> runFlutter(
   String flutter,
   List<String> args,
@@ -38,8 +37,6 @@ Future<ProcessResult> runFlutter(
   return Process.run(flutter, args, workingDirectory: workingDirectory.path);
 }
 
-/// Verifies that every relative import of a generated Dart file resolves to
-/// an existing file next to it (package:/dart: imports are ignored).
 void requireRelativeImportsResolve(File dartFile) {
   final pattern = RegExp(r'''^\s*import\s+'([^']+)';''', multiLine: true);
   for (final match in pattern.allMatches(dartFile.readAsStringSync())) {
@@ -99,60 +96,54 @@ void main() {
     );
   });
 
-  group(
-    'page: saida self-contained (roda isolada sem KortexScope externo)',
-    () {
-      test('page envolve o Scaffold em KortexScope com KortexProvider', () {
-        final dir = newTempDir('page_self');
-        expect(runKortexCli(['page', 'work_orders', 'detail'], dir), 0);
-
-        final pageFile = File(
-          '${dir.path}/lib/modules/work_orders/ui/detail_page.dart',
-        );
-        final content = pageFile.readAsStringSync();
-
-        expect(
-          content,
-          contains('KortexScope('),
-          reason:
-              'page gerada depende de KortexScope externo; '
-              'standalone quebra em runtime (context.readKortex sem provider)',
-        );
-        expect(
-          content,
-          contains('KortexProvider<DetailController>('),
-          reason: 'page gerada nao provisiona o proprio controller',
-        );
-        expect(content, contains('create: (scope) => DetailController()'));
-      });
-    },
-  );
-
-  group('module: consistencia entre arquivos gerados', () {
-    test('controller existe e a rota importa page + controller', () {
+  group('module: estrutura feature-first consistente', () {
+    test('module gera context/domain/data/features com imports resolvidos', () {
       final dir = newTempDir('mod_consistency');
-      expect(runKortexCli(['module', 'work_orders'], dir), 0);
+      expect(runKortexCli(['module', 'clientes'], dir), 0);
 
-      final base = '${dir.path}/lib/modules/work_orders/ui';
-      final controllerFile = File('$base/work_orders_controller.dart');
-      final pageFile = File('$base/work_orders_page.dart');
-      final routesFile = File('$base/work_orders_routes.dart');
+      final base = '${dir.path}/lib/modules/clientes';
+      final contextFile = File('$base/clientes_context.dart');
+      final entityFile = File('$base/domain/cliente.dart');
+      final repoFile = File('$base/data/cliente_repository.dart');
+      final controllerFile = File(
+        '$base/features/listar_clientes/listar_clientes_controller.dart',
+      );
+      final viewFile = File(
+        '$base/features/listar_clientes/listar_clientes_view.dart',
+      );
+      final usecasesFile = File(
+        '$base/features/listar_clientes/listar_clientes_usecases.dart',
+      );
+      final queryFile = File(
+        '$base/features/listar_clientes/usecases/listar_clientes.dart',
+      );
 
-      expect(controllerFile.existsSync(), isTrue);
-      expect(pageFile.existsSync(), isTrue);
-      expect(routesFile.existsSync(), isTrue);
+      for (final file in [
+        contextFile,
+        entityFile,
+        repoFile,
+        controllerFile,
+        viewFile,
+        usecasesFile,
+        queryFile,
+      ]) {
+        expect(
+          file.existsSync(),
+          isTrue,
+          reason: 'arquivo ausente: ${file.path}',
+        );
+        requireRelativeImportsResolve(file);
+      }
+
+      final context = contextFile.readAsStringSync();
+      expect(context, contains('KortexScope('));
+      expect(context, contains('KortexProvider<ListarClientesController>'));
+      expect(context, contains('ListarClientesView()'));
 
       final controller = controllerFile.readAsStringSync();
-      expect(controller, contains('class WorkOrdersController'));
-      expect(controller, contains('IKortexController'));
-
-      final routes = routesFile.readAsStringSync();
-      expect(routes, contains("import 'work_orders_controller.dart';"));
-      expect(routes, contains("import 'work_orders_page.dart';"));
-
-      requireRelativeImportsResolve(controllerFile);
-      requireRelativeImportsResolve(pageFile);
-      requireRelativeImportsResolve(routesFile);
+      expect(controller, contains('class ListarClientesController'));
+      expect(controller, contains('extends IKortexController'));
+      expect(controller, contains('KortexResource<List<Cliente>>'));
     });
 
     test('snapshot-lite: create tem pubspec/main/app/rotas', () {
@@ -177,17 +168,22 @@ void main() {
       );
     });
 
-    test('snapshot-lite: module tem ui/domain/data/features', () {
+    test('snapshot-lite: module tem domain/data/features', () {
       final dir = newTempDir('module_snapshot');
-      expect(runKortexCli(['module', 'work_orders'], dir), 0);
+      expect(runKortexCli(['module', 'clientes'], dir), 0);
 
-      for (final sub in ['ui', 'domain', 'data', 'features']) {
+      for (final sub in ['domain', 'data', 'features']) {
         expect(
-          Directory('${dir.path}/lib/modules/work_orders/$sub').existsSync(),
+          Directory('${dir.path}/lib/modules/clientes/$sub').existsSync(),
           isTrue,
           reason: 'fatia vertical incompleta: falta $sub/',
         );
       }
+      expect(
+        File('${dir.path}/lib/modules/clientes/clientes_context.dart')
+            .existsSync(),
+        isTrue,
+      );
     });
   });
 }

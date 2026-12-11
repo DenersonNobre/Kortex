@@ -8,6 +8,8 @@ import 'src/utils/cli_errors.dart';
 import 'src/utils/cli_exit_codes.dart';
 import 'src/utils/cli_file_writer.dart';
 import 'src/commands/create_app_command.dart';
+import 'src/commands/create_feature_command.dart';
+import 'src/commands/init_app_command.dart';
 import 'src/commands/create_module_command.dart';
 import 'src/commands/create_page_command.dart';
 
@@ -28,7 +30,9 @@ int runKortexCli(
   final commands = <String, IKortexCliCommand>{
     for (final cmd in [
       CreateAppCommand(writer),
+      InitAppCommand(writer),
       CreateModuleCommand(writer),
+      CreateFeatureCommand(writer),
       CreatePageCommand(writer),
     ])
       cmd.name: cmd,

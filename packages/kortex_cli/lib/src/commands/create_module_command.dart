@@ -1,15 +1,18 @@
 import 'dart:io';
 
+import '../templates/entity_template.dart';
+import '../templates/feature_controller_template.dart';
+import '../templates/feature_usecases_template.dart';
+import '../templates/feature_view_template.dart';
+import '../templates/module_context_template.dart';
+import '../templates/repository_template.dart';
+import '../templates/usecase_template.dart';
 import '../utils/cli_command.dart';
 import '../utils/cli_errors.dart';
 import '../utils/cli_exit_codes.dart';
 import '../utils/cli_file_writer.dart';
 import '../utils/cli_path_guard.dart';
-import '../templates/controller_template.dart';
-import '../templates/controller_test_template.dart';
-import '../templates/module_routes_template.dart';
 import '../utils/naming.dart';
-import '../templates/page_template.dart';
 
 class CreateModuleCommand implements IKortexCliCommand {
   const CreateModuleCommand(this._writer);
@@ -23,7 +26,7 @@ class CreateModuleCommand implements IKortexCliCommand {
 
   @override
   String get usage =>
-      'kortex module <module_name> [--force] Cria fatia vertical em lib/modules/<module_name>/';
+      'kortex module <module_name> [entity] [--force]  Cria módulo feature-first (base + feature inicial)';
 
   @override
   int execute(
@@ -32,26 +35,83 @@ class CreateModuleCommand implements IKortexCliCommand {
     bool force = false,
   }) {
     if (args.isEmpty) {
-      throw const KortexUsageError('Missing <module_name> for "module".');
+      throw const KortexUsageError(
+        'Usage: kortex module <module_name> [entity].',
+      );
     }
-    final moduleName = _guard.requireValidName(
-      args.first,
-      field: 'module name',
+    final moduleName = _guard.requireValidName(args[0], field: 'module name');
+    final entityName = _guard.requireValidName(
+      args.length > 1 ? args[1] : toEntityName(moduleName),
+      field: 'entity name',
     );
-    final pascal = toPascalCase(moduleName);
+    final modulePascal = toPascalCase(moduleName);
+    final entityPascal = toPascalCase(entityName);
+    final featureName = 'listar_$moduleName';
+    final featurePascal = toPascalCase(featureName);
+    final featureLabel = 'Listar $modulePascal';
     final base = 'lib/modules/$moduleName';
+    final featureBase = '$base/features/$featureName';
+
     final files = <(String, String)>[
-      ('$base/ui/${moduleName}_controller.dart', controllerTemplate(pascal)),
-      ('$base/ui/${moduleName}_page.dart', pageTemplate(pascal, moduleName)),
       (
-        '$base/ui/${moduleName}_routes.dart',
-        moduleRoutesTemplate(pascal, moduleName),
+        '$base/${moduleName}_context.dart',
+        moduleContextTemplate(
+          moduleName: moduleName,
+          modulePascal: modulePascal,
+          entityName: entityName,
+          entityPascal: entityPascal,
+          featureName: featureName,
+          featurePascal: featurePascal,
+        ),
+      ),
+      ('$base/domain/$entityName.dart', entityTemplate(entityPascal)),
+      (
+        '$base/data/${entityName}_repository.dart',
+        repositoryTemplate(moduleName, entityName, entityPascal),
       ),
       (
-        'test/modules/$moduleName/${moduleName}_controller_test.dart',
-        controllerTestTemplate(pascal, moduleName),
+        '$featureBase/${featureName}_controller.dart',
+        featureControllerTemplate(
+          moduleName,
+          entityName,
+          entityPascal,
+          featureName,
+          featurePascal,
+        ),
+      ),
+      (
+        '$featureBase/${featureName}_view.dart',
+        featureViewTemplate(
+          moduleName,
+          entityName,
+          entityPascal,
+          featureName,
+          featurePascal,
+          featureLabel,
+        ),
+      ),
+      (
+        '$featureBase/${featureName}_usecases.dart',
+        featureUsecasesTemplate(
+          moduleName,
+          entityName,
+          entityPascal,
+          featureName,
+          featurePascal,
+        ),
+      ),
+      (
+        '$featureBase/usecases/$featureName.dart',
+        usecaseTemplate(
+          moduleName,
+          entityName,
+          entityPascal,
+          featureName,
+          featurePascal,
+        ),
       ),
     ];
+
     _guard.requireWritable(
       workingDirectory,
       files.map((file) => file.$1).toList(),
@@ -60,10 +120,7 @@ class CreateModuleCommand implements IKortexCliCommand {
     for (final (relativePath, content) in files) {
       _writer.writeFile(workingDirectory, relativePath, content, force: force);
     }
-    for (final sub in ['domain', 'data', 'features']) {
-      _writer.ensureDir(workingDirectory, '$base/$sub');
-    }
-    stdout.writeln('Modulo "$moduleName" criado em $base');
+    stdout.writeln('Módulo "$moduleName" criado em $base');
     return KortexExitCodes.success;
   }
 }
