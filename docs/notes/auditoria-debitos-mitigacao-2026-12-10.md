@@ -376,3 +376,12 @@ Os 107 testes atuais de `kortex_state` passam e não cobrem nenhum destes cenár
 - Só `kortex_state` foi analisado. Os demais itens (D-06, D-08, D-10, D-11, D-12) não foram verificados.
 - O D-07 e o D-03 não foram reproduzidos nem confirmados nesta sessão.
 - As sondas foram feitas num único isolate; concorrência real entre isolates não foi avaliada.
+
+
+## Encerramento (2026-12-11)
+
+Todos os 17 débitos (`D-01` a `D-17`) foram mitigados e verificados nos épicos `EPIC15` a `EPIC21`:
+
+- `D-01`, `D-03`, `D-04`, `D-05`, `D-06`, `D-08`, `D-10`, `D-11`, `D-12`: encerrados entre `EPIC15` e `EPIC17`.
+- `D-07`, `D-13`–`D-17`: encerrados na `EPIC19` (`604e6c0`, `81e1032`, `7d8c4ff`, `05e2c3e`, `027621c`).
+- `D-02`, `D-09`: encerrados na `EPIC20` (`9309ee4`, `834ae7c`).
