@@ -79,7 +79,7 @@ class KortexSignal<T> implements IKortexReadonlySignal<T> {
   void update(KortexUpdater<T> updater) => value = updater(peek());
 
   /// Read-only view of this signal (same lifecycle).
-  IKortexReadonlySignal<T> get readonly => this;
+  IKortexReadonlySignal<T> get readonly => _KortexReadonlySignalView<T>(this);
 
   @override
   void addObserver(IKortexObserver observer) {
@@ -122,4 +122,29 @@ KortexSignal<T> kortexSignal<T>(T initialValue, {KortexEquals<T>? equals}) =>
 extension KortexSignalExtension<T extends Object> on T {
   /// Wraps this value in a new [KortexSignal].
   KortexSignal<T> get kortex => KortexSignal<T>(this);
+}
+
+class _KortexReadonlySignalView<T> implements IKortexReadonlySignal<T> {
+  const _KortexReadonlySignalView(this._source);
+
+  final IKortexReadonlySignal<T> _source;
+
+  @override
+  bool get isDisposed => _source.isDisposed;
+
+  @override
+  T get value => _source.value;
+
+  @override
+  T peek() => _source.peek();
+
+  @override
+  void addObserver(IKortexObserver observer) => _source.addObserver(observer);
+
+  @override
+  void removeObserver(IKortexObserver observer) =>
+      _source.removeObserver(observer);
+
+  @override
+  void dispose() => _source.dispose();
 }

@@ -132,9 +132,15 @@ void main() {
     test('readonly reflete valor sem expor escrita', () {
       final signal = KortexSignal(10);
       final IKortexReadonlySignal<int> view = signal.readonly;
+      final probe = _Probe();
+      KortexTracker.runWithObserver(probe, () => view.value);
+      probe.reads = 0;
 
+      expect(view, isNot(same(signal)));
+      expect(() => view as KortexSignal<int>, throwsA(isA<TypeError>()));
       signal.value = 42;
 
+      expect(probe.reads, 1);
       expect(view.value, 42);
       expect(view.peek(), 42);
       expect(view.isDisposed, isFalse);

@@ -92,6 +92,12 @@ class _NoAutoWatchPage extends KortexPage<_TestController> {
 
 void main() {
   group('KortexWidget & KortexPage', () {
+    test('controller antes da primeira build lança StateError', () {
+      const widget = _AutoWatchWidget();
+
+      expect(() => widget.controller, throwsStateError);
+    });
+
     testWidgets(
       'KortexWidget resolves controller and rebuilds with autoWatch: true',
       (tester) async {

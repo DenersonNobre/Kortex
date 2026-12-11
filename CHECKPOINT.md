@@ -15,13 +15,13 @@ manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
 - `EPIC18` (`UC-18.01`..`UC-18.05`, Contratos & Semântica de Domínio): **concluído localmente em 2026-12-11, sem push** (`kortex_core`, `kortex_supabase`, `kortex_firebase` verdes).
 - Ordem do PO para `EPIC19`: seis UCs concluídos localmente em commits separados; permanecem evidências parciais perante a matriz canônica.
-- Na matriz canônica, `UC-19.01`..`UC-19.06` estão concluídos localmente; gates de UC-19.06 passaram via Puro `v3-47-6`. RED/GREEN e o contrato `readKortex`/`watchKortex`/`Key` estão documentados em `docs/plan/epics/epic-19-nucleo-reativo-robusto.md`. Sem push.
-- Os UCs canônicos `UC-19.07`..`UC-19.08` e o DoD global continuam abertos. Evidências por UC e critério estão em `docs/plan/epics/epic-19-nucleo-reativo-robusto.md`.
+- Na matriz canônica, `UC-19.01`..`UC-19.07` estão concluídos localmente; gates de UC-19.07 passaram via Puro `v3-47-6` (analyze limpo, 140 testes, format 46 arquivos/0 alterações). RED/GREEN e a decisão tipada compatível estão em `docs/plan/epics/epic-19-nucleo-reativo-robusto.md`. Sem push.
+- Resta o UC canônico `UC-19.08` e o DoD global. Evidências por UC e critério estão em `docs/plan/epics/epic-19-nucleo-reativo-robusto.md`.
 - Trabalho concorrente da `EPIC18` permanece fora do escopo desta execução.
 
 ## Próximo passo acionável
 
-1. Implementar e provar `UC-19.07`..`UC-19.08` conforme o mapa de evidências.
+1. Implementar e provar `UC-19.08` conforme o mapa de evidências.
 2. Marcar DoD apenas após evidência integral e gate local; push somente sob pedido explícito do PO.
 
 ## Travas vivas

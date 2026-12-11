@@ -47,7 +47,7 @@ class KortexSet<E> extends SetBase<E> implements IKortexReadonlySet<E> {
   bool get isDisposed => _isDisposed;
 
   /// Read-only view of this set (same lifecycle).
-  IKortexReadonlySet<E> get readonly => this;
+  IKortexReadonlySet<E> get readonly => _KortexReadonlySetView<E>(this);
 
   @override
   Set<E> get value {
@@ -212,4 +212,41 @@ KortexSet<E> kortexSet<E>([Iterable<E> initial = const []]) =>
 extension KortexSetExtension<E> on Set<E> {
   /// Creates a reactive [KortexSet] copied from this set.
   KortexSet<E> get kortexSet => KortexSet<E>(this);
+}
+
+class _KortexReadonlySetView<E> implements IKortexReadonlySet<E> {
+  const _KortexReadonlySetView(this._source);
+
+  final KortexSet<E> _source;
+
+  @override
+  bool get isDisposed => _source.isDisposed;
+
+  @override
+  Set<E> get value => _source.value;
+
+  @override
+  Set<E> peek() => _source.peek();
+
+  @override
+  int get length => _source.length;
+
+  @override
+  bool get isEmpty => _source.isEmpty;
+
+  @override
+  bool get isNotEmpty => _source.isNotEmpty;
+
+  @override
+  bool contains(Object? element) => _source.contains(element);
+
+  @override
+  void addObserver(IKortexObserver observer) => _source.addObserver(observer);
+
+  @override
+  void removeObserver(IKortexObserver observer) =>
+      _source.removeObserver(observer);
+
+  @override
+  void dispose() => _source.dispose();
 }

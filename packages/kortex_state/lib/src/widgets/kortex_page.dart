@@ -53,11 +53,10 @@ abstract class KortexWidget<TController extends IKortexController>
   /// Resolved controller for the current build pass.
   TController get controller {
     final resolved = _controllers[this];
-    assert(
-      resolved != null,
-      'controller accessed before build() in $runtimeType.',
-    );
-    return resolved! as TController;
+    if (resolved == null) {
+      throw StateError('controller accessed before build() in $runtimeType.');
+    }
+    return resolved as TController;
   }
 
   /// When true (default), [build] wraps [buildPage] in a root [KortexWatch],

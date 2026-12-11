@@ -1,8 +1,8 @@
 /// Async command with a re-entrancy lock (`KortexCommand`).
 ///
-/// SRP: run an async action/mutation exposing `isExecuting` and the reactive
-/// state, ignoring concurrent triggers. It does NOT queue intents, debounce
-/// between calls nor retry.
+/// SRP: run an async action/mutation exposing `isExecuting`, the compatible
+/// nullable result, and typed reactive execution state, ignoring concurrent
+/// triggers. It does NOT queue intents, debounce between calls nor retry.
 ///
 /// Patterns: Guard Clause (lock) + fire-and-remember of the late result.
 /// Dependencies: `dart:async`, `dart:core` + the reactive layer (pure).
@@ -18,6 +18,9 @@ import 'kortex_signal.dart';
 typedef KortexCommandAction<TParam, TResult> = Future<TResult> Function(
   TParam param,
 );
+
+/// Typed state of one command execution.
+typedef KortexExecution<TResult> = IKortexAsyncState<TResult>;
 
 /// Async mutation wrapper with a double-trigger lock.
 ///
@@ -43,15 +46,27 @@ class KortexCommand<TParam, TResult> implements IKortexDisposable {
   /// Reactive signal of the run in progress.
   IKortexReadonlySignal<bool> get isExecuting => _isExecuting.readonly;
 
-  /// Last result (`Data`/`Error`) or `null` before the first run.
+  /// Last execution state (`Loading`/`Data`/`Error`), or `null` before the
+  /// first run.
   IKortexReadonlySignal<IKortexAsyncState<TResult>?> get state =>
       _state.readonly;
 
+  /// Typed execution state, including `Loading`, `Data` and `Error`.
+  IKortexReadonlySignal<KortexExecution<TResult>?> get execution =>
+      _state.readonly;
+
   /// Executes [param]; a concurrent call returns `null` without re-triggering.
+  ///
+  /// Returns the action result on success, or `null` when the action fails or
+  /// another execution is already in progress. Inspect [execution] to
+  /// distinguish completion states without changing this return contract.
   Future<TResult?> execute(TParam param) {
     _requireAlive();
     if (_isExecuting.peek()) return Future.value();
     _isExecuting.value = true;
+    _state.value = KortexAsyncLoading<TResult>(
+      previousValue: _state.peek()?.valueOrNull,
+    );
     return _run(param);
   }
 

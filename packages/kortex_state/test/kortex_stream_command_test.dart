@@ -3,6 +3,13 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kortex/src/reactive/reactive.dart';
 
+class _Probe implements IKortexObserver {
+  var notifications = 0;
+
+  @override
+  void onRead(IKortexReactiveNode node) => notifications++;
+}
+
 void main() {
   group('KortexStreamResource', () {
     test('emite valores do stream como Data', () async {
@@ -115,16 +122,27 @@ void main() {
   group('KortexCommand', () {
     test('executa, publica Data e alterna isExecuting', () async {
       final command = KortexCommand<String, int>((_) => Future.value(42));
+      final IKortexReadonlySignal<KortexExecution<int>?> execution =
+          command.execution;
+      final probe = _Probe();
+      KortexTracker.runWithObserver(probe, () => execution.value);
+      probe.notifications = 0;
 
       expect(command.isExecuting.value, isFalse);
       expect(command.state.value, isNull);
+      expect(execution.value, isNull);
 
-      final result = command.execute('p');
+      final Future<int?> result = command.execute('p');
       expect(command.isExecuting.value, isTrue);
+      expect(command.state.value, isA<KortexAsyncLoading<int>>());
+      expect(execution.value, isA<KortexAsyncLoading<int>>());
+      expect(probe.notifications, 1);
 
       expect(await result, 42);
       expect(command.isExecuting.value, isFalse);
       expect(command.state.value, isA<KortexAsyncData<int>>());
+      expect(execution.value, isA<KortexAsyncData<int>>());
+      expect(probe.notifications, 2);
       command.dispose();
     });
 
@@ -135,16 +153,26 @@ void main() {
         calls++;
         return gate.future;
       });
+      final IKortexReadonlySignal<KortexExecution<int>?> execution =
+          command.execution;
+      final probe = _Probe();
+      KortexTracker.runWithObserver(probe, () => execution.value);
+      probe.notifications = 0;
 
       final first = command.execute('a');
       expect(command.isExecuting.value, isTrue);
+      expect(command.state.value, isA<KortexAsyncLoading<int>>());
+      expect(execution.value, isA<KortexAsyncLoading<int>>());
+      expect(probe.notifications, 1);
 
       expect(await command.execute('b'), isNull);
       expect(calls, 1);
+      expect(probe.notifications, 1);
 
       gate.complete(7);
       expect(await first, 7);
       expect(command.isExecuting.value, isFalse);
+      expect(probe.notifications, 2);
       command.dispose();
     });
 
@@ -152,10 +180,17 @@ void main() {
       final command = KortexCommand<String, int>(
         (_) => Future<int>.error(StateError('boom')),
       );
+      final IKortexReadonlySignal<KortexExecution<int>?> execution =
+          command.execution;
+      final probe = _Probe();
+      KortexTracker.runWithObserver(probe, () => execution.value);
+      probe.notifications = 0;
 
       expect(await command.execute('a'), isNull);
       expect(command.isExecuting.value, isFalse);
       expect(command.state.value, isA<KortexAsyncError<int>>());
+      expect(execution.value, isA<KortexAsyncError<int>>());
+      expect(probe.notifications, 2);
       command.dispose();
     });
 

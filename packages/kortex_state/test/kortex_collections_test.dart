@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kortex/src/reactive/reactive.dart';
 
@@ -22,6 +24,11 @@ void main() {
         );
         probe.reads = 0;
 
+        expect(list.readonly, isNot(same(list)));
+        expect(
+          () => list.readonly as KortexList<int>,
+          throwsA(isA<TypeError>()),
+        );
         expect(snapshot, [1, 2]);
         expect(() => snapshot.add(3), throwsUnsupportedError);
 
@@ -70,6 +77,41 @@ void main() {
       expect(list.peek(), [10, 20]);
     });
 
+    test(
+      'operações de intervalo e ordem notificam uma vez só quando mudam',
+      () {
+        final list = KortexList<int>([6, 5, 4, 3, 2, 1]);
+        final probe = _Probe();
+        KortexTracker.runWithObserver(probe, () => list.value);
+        probe.reads = 0;
+        final dynamic mutable = list;
+
+        mutable.setRange(0, 2, [1, 2]);
+        expect(probe.reads, 1);
+        expect(list.peek(), [1, 2, 4, 3, 2, 1]);
+
+        mutable.setRange(0, 2, [1, 2]);
+        expect(probe.reads, 1);
+
+        mutable.fillRange(2, 4, 7);
+        expect(probe.reads, 2);
+        mutable.fillRange(2, 4, 7);
+        expect(probe.reads, 2);
+
+        mutable.sort();
+        expect(probe.reads, 3);
+        mutable.sort();
+        expect(probe.reads, 3);
+
+        final beforeShuffle = list.peek().toList();
+        mutable.shuffle(Random(1));
+        expect(list.peek(), isNot(beforeShuffle));
+        expect(probe.reads, 4);
+        mutable.shuffle(_IdentityRandom());
+        expect(probe.reads, 4);
+      },
+    );
+
     test('acesso após dispose lança StateError', () {
       final list = KortexList<int>([1, 2]);
       list.dispose();
@@ -93,6 +135,11 @@ void main() {
       );
       probe.reads = 0;
 
+      expect(map.readonly, isNot(same(map)));
+      expect(
+        () => map.readonly as KortexMap<String, int>,
+        throwsA(isA<TypeError>()),
+      );
       expect(snapshot, {'a': 1});
       expect(() => snapshot['b'] = 2, throwsUnsupportedError);
 
@@ -166,4 +213,15 @@ void main() {
       listSignal.dispose();
     });
   });
+}
+
+class _IdentityRandom implements Random {
+  @override
+  bool nextBool() => true;
+
+  @override
+  double nextDouble() => 1;
+
+  @override
+  int nextInt(int max) => max - 1;
 }

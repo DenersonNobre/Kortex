@@ -52,7 +52,7 @@ class KortexMap<K, V> extends MapBase<K, V>
   bool get isDisposed => _isDisposed;
 
   /// Read-only view of this map (same lifecycle).
-  IKortexReadonlyMap<K, V> get readonly => this;
+  IKortexReadonlyMap<K, V> get readonly => _KortexReadonlyMapView<K, V>(this);
 
   @override
   Map<K, V> get value {
@@ -224,4 +224,44 @@ KortexMap<K, V> kortexMap<K, V>([Map<K, V>? initial]) =>
 extension KortexMapExtension<K, V> on Map<K, V> {
   /// Creates a reactive [KortexMap] copied from this map.
   KortexMap<K, V> get kortexMap => KortexMap<K, V>(this);
+}
+
+class _KortexReadonlyMapView<K, V> implements IKortexReadonlyMap<K, V> {
+  const _KortexReadonlyMapView(this._source);
+
+  final KortexMap<K, V> _source;
+
+  @override
+  bool get isDisposed => _source.isDisposed;
+
+  @override
+  Map<K, V> get value => _source.value;
+
+  @override
+  Map<K, V> peek() => _source.peek();
+
+  @override
+  int get length => _source.length;
+
+  @override
+  bool get isEmpty => _source.isEmpty;
+
+  @override
+  bool get isNotEmpty => _source.isNotEmpty;
+
+  @override
+  bool containsKey(Object? key) => _source.containsKey(key);
+
+  @override
+  V? operator [](Object? key) => _source[key];
+
+  @override
+  void addObserver(IKortexObserver observer) => _source.addObserver(observer);
+
+  @override
+  void removeObserver(IKortexObserver observer) =>
+      _source.removeObserver(observer);
+
+  @override
+  void dispose() => _source.dispose();
 }

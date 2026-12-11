@@ -9,6 +9,7 @@
 library;
 
 import 'dart:collection';
+import 'dart:math';
 
 import 'kortex_observer.dart';
 import 'kortex_signal.dart';
@@ -47,7 +48,7 @@ class KortexList<E> extends ListBase<E> implements IKortexReadonlyList<E> {
   bool get isDisposed => _isDisposed;
 
   /// Read-only view of this list (same lifecycle).
-  IKortexReadonlyList<E> get readonly => this;
+  IKortexReadonlyList<E> get readonly => _KortexReadonlyListView<E>(this);
 
   @override
   List<E> get value {
@@ -188,8 +189,26 @@ class KortexList<E> extends ListBase<E> implements IKortexReadonlyList<E> {
   void sort([int Function(E a, E b)? compare]) {
     _requireAlive();
     if (_items.length <= 1) return;
-    _items.sort(compare);
-    _notify();
+    _mutate(() => _items.sort(compare));
+  }
+
+  @override
+  void setRange(int start, int end, Iterable<E> iterable, [int skipCount = 0]) {
+    _requireAlive();
+    _mutate(() => _items.setRange(start, end, iterable, skipCount));
+  }
+
+  @override
+  void fillRange(int start, int end, [E? fill]) {
+    _requireAlive();
+    _mutate(() => _items.fillRange(start, end, fill));
+  }
+
+  @override
+  void shuffle([Random? random]) {
+    _requireAlive();
+    if (_items.length <= 1) return;
+    _mutate(() => _items.shuffle(random));
   }
 
   /// Replaces all elements with [items], suppressing notification if unchanged.
@@ -221,6 +240,17 @@ class KortexList<E> extends ListBase<E> implements IKortexReadonlyList<E> {
 
   void _notify() => KortexTracker.notifyChange(this, _observers);
 
+  void _mutate(void Function() action) {
+    final before = List<E>.of(_items);
+    KortexTracker.batch(() {
+      try {
+        action();
+      } finally {
+        if (!_listEquals(before, _items)) _notify();
+      }
+    });
+  }
+
   void _requireAlive() {
     if (_isDisposed) throw StateError(_disposedMessage);
   }
@@ -242,4 +272,41 @@ KortexList<E> kortexList<E>([Iterable<E> initial = const []]) =>
 extension KortexListExtension<E> on List<E> {
   /// Creates a reactive [KortexList] copied from this list.
   KortexList<E> get kortexList => KortexList<E>(this);
+}
+
+class _KortexReadonlyListView<E> implements IKortexReadonlyList<E> {
+  const _KortexReadonlyListView(this._source);
+
+  final KortexList<E> _source;
+
+  @override
+  bool get isDisposed => _source.isDisposed;
+
+  @override
+  List<E> get value => _source.value;
+
+  @override
+  List<E> peek() => _source.peek();
+
+  @override
+  int get length => _source.length;
+
+  @override
+  bool get isEmpty => _source.isEmpty;
+
+  @override
+  bool get isNotEmpty => _source.isNotEmpty;
+
+  @override
+  E operator [](int index) => _source[index];
+
+  @override
+  void addObserver(IKortexObserver observer) => _source.addObserver(observer);
+
+  @override
+  void removeObserver(IKortexObserver observer) =>
+      _source.removeObserver(observer);
+
+  @override
+  void dispose() => _source.dispose();
 }

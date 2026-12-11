@@ -20,6 +20,8 @@ void main() {
       );
       probe.reads = 0;
 
+      expect(set.readonly, isNot(same(set)));
+      expect(() => set.readonly as KortexSet<int>, throwsA(isA<TypeError>()));
       expect(snapshot, {1, 2});
       expect(() => snapshot.add(3), throwsUnsupportedError);
 

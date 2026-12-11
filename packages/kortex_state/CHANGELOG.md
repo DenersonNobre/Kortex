@@ -5,6 +5,14 @@ Versioning: [SemVer](https://semver.org/lang/en/). Categories: `Added`, `Changed
 
 ## [Unreleased]
 
+### Added
+- Typed `KortexCommand.execution` state (`KortexExecution`) with reactive `Loading`, `Data` and `Error` transitions; `execute` keeps its nullable-result contract.
+- `KortexList.setRange`, `fillRange` and `shuffle`, with structural no-op suppression and batched notifications.
+
+### Changed
+- `readonly` accessors now return non-mutable view objects for signals and reactive collections.
+- `KortexList.sort` notifies only when its ordered contents change, and `KortexWidget.controller` explicitly throws `StateError` before the first build.
+
 ## [0.2.6] - 2026-12-08
 
 ### Added
