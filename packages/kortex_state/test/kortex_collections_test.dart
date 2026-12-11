@@ -220,7 +220,7 @@ class _IdentityRandom implements Random {
   bool nextBool() => true;
 
   @override
-  double nextDouble() => 1;
+  double nextDouble() => 0.0;
 
   @override
   int nextInt(int max) => max - 1;
