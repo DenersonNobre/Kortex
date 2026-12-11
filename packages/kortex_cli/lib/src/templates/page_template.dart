@@ -10,12 +10,19 @@ class ${pascal}Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.readKortex<${pascal}Controller>();
-    return Scaffold(
-      appBar: AppBar(title: const Text('$pascal')),
-      body: Center(
-        child: KortexWatch(
-          builder: (context, _) => Text('Count: \${controller.count.value}'),
+    return KortexScope(
+      providers: [
+        KortexProvider<${pascal}Controller>(create: (context) => ${pascal}Controller()),
+      ],
+      child: Scaffold(
+        appBar: AppBar(title: const Text('$pascal')),
+        body: Center(
+          child: KortexWatch(
+            builder: (context, _) {
+              final controller = context.readKortex<${pascal}Controller>();
+              return Text('Count: \${controller.count.value}');
+            },
+          ),
         ),
       ),
     );
