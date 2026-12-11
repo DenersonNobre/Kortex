@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../utils/cli_command.dart';
 import '../utils/cli_errors.dart';
+import '../utils/cli_exit_codes.dart';
 import '../utils/cli_file_writer.dart';
 import '../utils/cli_path_guard.dart';
 import '../templates/controller_template.dart';
@@ -63,6 +64,6 @@ class CreateModuleCommand implements IKortexCliCommand {
       _writer.ensureDir(workingDirectory, '$base/$sub');
     }
     stdout.writeln('Modulo "$moduleName" criado em $base');
-    return 0;
+    return KortexExitCodes.success;
   }
 }

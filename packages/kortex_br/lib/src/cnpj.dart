@@ -4,12 +4,16 @@ import 'digits.dart';
 abstract final class CnpjValidator {
   static const _weights1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
   static const _weights2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-  static const _asciiZero = 48;
   static final _maskCharacters = RegExp(r'[./-]');
   static final _cnpjPattern = RegExp(r'^[0-9A-Z]{12}[0-9]{2}$');
   static final _repeatedDigits = RegExp(r'^([0-9])\1{13}$');
 
   /// Returns `null` when [value] is a valid CNPJ, or an error message.
+  ///
+  /// Accepts the formatted shape (`00.000.000/0000-00`) and the raw 14-char
+  /// shape. The first 12 positions may be digits or uppercase ASCII letters
+  /// (`A-Z`, alphanumeric CNPJ per RFB/SERPRO); the 2 check digits must be
+  /// numeric. Letters are **not** uppercased automatically — pass uppercase.
   static String? validate(String? value) {
     if (value == null || value.trim().isEmpty) return 'CNPJ obrigatorio';
     final normalized = value.trim().replaceAll(_maskCharacters, '');
@@ -31,7 +35,7 @@ abstract final class CnpjValidator {
     var sum = 0;
     for (var i = 0; i < weights.length; i++) {
       // RFB manual: digits keep their values; A-Z use ASCII minus 48.
-      sum += (slice.codeUnitAt(i) - _asciiZero) * weights[i];
+      sum += (slice.codeUnitAt(i) - asciiZero) * weights[i];
     }
     final rem = sum % 11;
     return rem < 2 ? 0 : 11 - rem;
@@ -69,6 +73,6 @@ abstract final class CnpjFormatter {
 
   static bool _isDigit(String character) {
     final code = character.codeUnitAt(0);
-    return code >= 48 && code <= 57;
+    return code >= asciiZero && code <= asciiZero + 9;
   }
 }

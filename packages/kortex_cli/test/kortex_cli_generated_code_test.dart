@@ -123,7 +123,7 @@ void main() {
           contains('KortexProvider<DetailController>('),
           reason: 'page gerada nao provisiona o proprio controller',
         );
-        expect(content, contains('create: (context) => DetailController()'));
+        expect(content, contains('create: (scope) => DetailController()'));
       });
     },
   );

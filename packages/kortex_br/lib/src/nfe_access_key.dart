@@ -42,7 +42,7 @@ abstract final class NfeAccessKey {
     if (digits.length != 44) return false;
 
     final expectedCheckDigit = _computeCheckDigit(digits.substring(0, 43));
-    final actualCheckDigit = digits.codeUnitAt(43) - 48;
+    final actualCheckDigit = digits.codeUnitAt(43) - asciiZero;
     return actualCheckDigit == expectedCheckDigit;
   }
 
@@ -65,7 +65,7 @@ abstract final class NfeAccessKey {
     var sum = 0;
     var weight = 2;
     for (var i = first43Digits.length - 1; i >= 0; i--) {
-      final digit = first43Digits.codeUnitAt(i) - 48;
+      final digit = first43Digits.codeUnitAt(i) - asciiZero;
       sum += digit * weight;
       weight = weight == 9 ? 2 : weight + 1;
     }

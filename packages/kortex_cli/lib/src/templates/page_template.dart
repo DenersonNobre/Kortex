@@ -12,7 +12,7 @@ class ${pascal}Page extends StatelessWidget {
   Widget build(BuildContext context) {
     return KortexScope(
       providers: [
-        KortexProvider<${pascal}Controller>(create: (context) => ${pascal}Controller()),
+        KortexProvider<${pascal}Controller>(create: (scope) => ${pascal}Controller()),
       ],
       child: Scaffold(
         appBar: AppBar(title: const Text('$pascal')),

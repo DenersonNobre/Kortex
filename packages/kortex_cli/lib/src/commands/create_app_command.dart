@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../utils/cli_command.dart';
 import '../utils/cli_errors.dart';
+import '../utils/cli_exit_codes.dart';
 import '../utils/cli_file_writer.dart';
 import '../utils/cli_path_guard.dart';
 import '../templates/app_pages_template.dart';
@@ -57,6 +58,6 @@ class CreateAppCommand implements IKortexCliCommand {
     _writer.ensureDir(root, 'lib/core');
     _writer.ensureDir(root, 'lib/modules');
     stdout.writeln('App "$appName" criado em ${root.path}');
-    return 0;
+    return KortexExitCodes.success;
   }
 }

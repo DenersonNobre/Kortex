@@ -1,3 +1,6 @@
+/// ASCII code for '0'. Used to convert digit characters to numeric values.
+const int asciiZero = 48;
+
 /// Extracts only ASCII digits from [input].
 String digitsOnly(String input) => input.replaceAll(RegExp(r'\D'), '');
 
