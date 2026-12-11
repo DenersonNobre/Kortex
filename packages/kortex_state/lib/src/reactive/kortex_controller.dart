@@ -5,8 +5,10 @@
 /// constructor). It does NOT do service location, routing or global state.
 ///
 /// Patterns: Template Method (`dispose` orchestrates `onDispose` + bag).
-/// Dependencies: `dart:core` + `kortex_disposable.dart` (pure).
+/// Dependencies: Flutter SDK lifecycle annotation + pure disposable contract.
 library;
+
+import 'package:flutter/foundation.dart' show mustCallSuper;
 
 import 'kortex_disposable.dart';
 
@@ -35,6 +37,34 @@ abstract final class KortexDebugLog {
   }
 }
 
+/// Holds failures from both a controller hook and its disposal bag.
+class KortexControllerDisposeError implements Exception {
+  /// Creates an error for failures from `onDispose` and the dispose bag.
+  const KortexControllerDisposeError({
+    required this.onDisposeError,
+    required this.onDisposeStackTrace,
+    required this.disposeBagError,
+    required this.disposeBagStackTrace,
+  });
+
+  /// Error thrown by the controller's `onDispose` hook.
+  final Object onDisposeError;
+
+  /// Stack trace for [onDisposeError].
+  final StackTrace onDisposeStackTrace;
+
+  /// Error thrown while disposing the controller's bag.
+  final Object disposeBagError;
+
+  /// Stack trace for [disposeBagError].
+  final StackTrace disposeBagStackTrace;
+
+  @override
+  String toString() =>
+      'KortexControllerDisposeError: onDispose failed: $onDisposeError; '
+      'disposeBag failed: $disposeBagError';
+}
+
 abstract class IKortexController implements IKortexDisposable {
   /// Creates the controller and logs its instantiation in debug mode.
   IKortexController() {
@@ -60,10 +90,40 @@ abstract class IKortexController implements IKortexDisposable {
   ///
   /// Idempotent and protected against re-execution.
   @override
+  @mustCallSuper
   void dispose() {
     if (isDisposed) return;
-    onDispose();
-    disposeBag.dispose();
+    Object? hookError;
+    StackTrace? hookStackTrace;
+    Object? bagError;
+    StackTrace? bagStackTrace;
+    try {
+      onDispose();
+    } catch (error, stackTrace) {
+      hookError = error;
+      hookStackTrace = stackTrace;
+    } finally {
+      try {
+        disposeBag.dispose();
+      } catch (error, stackTrace) {
+        bagError = error;
+        bagStackTrace = stackTrace;
+      }
+    }
+    if (hookError != null && bagError != null) {
+      throw KortexControllerDisposeError(
+        onDisposeError: hookError,
+        onDisposeStackTrace: hookStackTrace!,
+        disposeBagError: bagError,
+        disposeBagStackTrace: bagStackTrace!,
+      );
+    }
+    if (hookError != null) {
+      Error.throwWithStackTrace(hookError, hookStackTrace!);
+    }
+    if (bagError != null) {
+      Error.throwWithStackTrace(bagError, bagStackTrace!);
+    }
     assert(() {
       KortexDebugLog.emit('[Kortex] $runtimeType disposed');
       return true;

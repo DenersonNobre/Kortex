@@ -25,7 +25,7 @@ Tornar o núcleo reativo determinístico sob falha, sob mudança de closure e so
 
 | ID | Título | Dependências | Fonte | Status |
 | :--- | :--- | :--- | :--- | :---: |
-| **UC-19.01** | Falha explícita: ciclo em `KortexComputed` → `StateError` (`_isComputing`); `dispose()` do controller em `try/finally`; `@mustCallSuper` na SPEC+código | `EPIC15` | D-14, P1-4, P2-11 | `Pendente` |
+| **UC-19.01** | Falha explícita: ciclo em `KortexComputed` → `StateError` (`_isComputing`); `dispose()` do controller em `try/finally`; `@mustCallSuper` na SPEC+código | `EPIC15` | D-14, P1-4, P2-11 | `Concluído` |
 | **UC-19.02** | Isolamento de observers: erro num observer não impede os demais (flush e `_dispatchNow`); contrato do efeito auto-escritor com limite de iteração | `UC-19.01` | D-15, D-16 | `Pendente` |
 | **UC-19.03** | `KortexEffect` resiliente: `_unsubscribeAll()` em `finally` no `dispose`; corpo que lança remove subscriptions parciais | `UC-19.01` | D-07 | `Pendente` |
 | **UC-19.04** | Redesenho push-pull: notificação marca dependências sujas (sem recomputo imediato), efeitos deduplicados em fila única (com ou sem batch), computed sem observadores se desinscreve da fonte (lazy) | `UC-19.02`, `UC-19.03` | D-13, D-17, P1-1 | `Pendente` |
@@ -49,7 +49,7 @@ Tornar o núcleo reativo determinístico sob falha, sob mudança de closure e so
 
 | UC canônico | Evidência nos commits da ordem | O que ainda não está provado |
 | :--- | :--- | :--- |
-| **UC-19.01** | `3644636` cobre falha de avaliação em `KortexComputed`; `8fa0402` cobre `finally` no dispose do Effect. | Nenhum desses commits detecta ciclo de `Computed` (`_isComputing`), nem prova `IKortexController.dispose()` com `@mustCallSuper` em `try/finally`. |
+| **UC-19.01** | Esta fatia adiciona detecção de ciclo direto/indireto, retry, descarte do bag em `finally`, agregação de falhas duplas e `@mustCallSuper`; RN-09/RN-10 e testes correspondentes na SPEC. | Nenhuma lacuna dentro deste UC após os testes focados e o gate do pacote; o critério combinado do DoD ainda depende do isolamento de observers em UC-19.02. |
 | **UC-19.02** | `9d80b55` cobre mutação segura da lista de observers durante dispatch; `3102150` cobre fan-out sem inscrição duplicada. | Não provam isolamento de exceções entre observers em `_dispatchNow`/flush nem limite de iteração para efeito auto-escritor. |
 | **UC-19.03** | `8fa0402` implementa `_unsubscribeAll()` em `finally` no `KortexEffect.dispose()`. | Não prova remoção de subscriptions parciais quando o corpo do Effect lança. |
 | **UC-19.04** | Nenhum commit da ordem demonstra o redesenho push-pull. | Continuam sem evidência o lazy unsubscribe de Computed sem observers, a fila única de efeitos deduplicados, o teste diamante e a semântica fora de batch. |
@@ -64,7 +64,7 @@ Tornar o núcleo reativo determinístico sob falha, sob mudança de closure e so
 | :--- | :--- | :---: |
 | Teste diamante executa efeito 1× com valores finais `4/6`, fora de batch | Não localizado entre os seis commits nem na validação registrada. | Pendente |
 | Computed abandonado desinscreve da fonte após 1000 recomputes / GC reativo | Não localizado entre os seis commits nem na validação registrada. | Pendente |
-| Ciclo de Computed lança `StateError` e erro de observer não silencia os demais | Snapshot de `9d80b55` protege contra mutação durante dispatch, mas não prova nenhum dos dois critérios completos. | Pendente |
+| Ciclo de Computed lança `StateError` e erro de observer não silencia os demais | Ciclos direto/indireto agora têm teste; snapshot de `9d80b55` protege contra mutação durante dispatch, mas não prova isolamento de erros. | Pendente |
 | Mudança de closure re-coleta dependências | `923808f` testa reentrância, não troca de closure; listener não reavalia em `didUpdateWidget`. | Pendente |
 | Troca de providers não derruba árvore montada | `4ba3e67` cobre leitura após dispose, não a troca de providers com widgets montados. | Pendente |
 | RN-08 na SPEC e mudança observável registrada no CHANGELOG | `3644636` registra RN-08 na SPEC; CHANGELOG/minor bump não foi incluído. | Parcial |

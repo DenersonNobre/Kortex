@@ -30,6 +30,16 @@ class _RecordingController extends IKortexController {
   void track(IKortexDisposable item) => autoDispose(item);
 }
 
+class _ThrowingDisposeController extends IKortexController {
+  var disposeCalls = 0;
+
+  @override
+  void onDispose() {
+    disposeCalls++;
+    throw StateError('onDispose failed');
+  }
+}
+
 void main() {
   group('KortexDisposeBag', () {
     test('descarta em ordem reversa (LIFO) e marca isDisposed', () {
@@ -125,6 +135,61 @@ void main() {
       controller.dispose();
 
       expect(log, ['onDispose']);
+    });
+
+    test('dispose descarta o bag em finally e propaga falha de onDispose', () {
+      final log = <String>[];
+      final controller = track(_ThrowingDisposeController());
+      final probe = _Probe('resource', log);
+      controller.autoDispose(probe);
+
+      expect(
+        controller.dispose,
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            'onDispose failed',
+          ),
+        ),
+      );
+      expect(controller.disposeBag.isDisposed, isTrue);
+      expect(probe.disposeCount, 1);
+      expect(controller.disposeCalls, 1);
+
+      controller.dispose();
+      expect(controller.disposeCalls, 1);
+    });
+
+    test('dispose preserva ambas as falhas do hook e do bag', () {
+      final controller = track(_ThrowingDisposeController());
+      controller.disposeBag.addCallback(() => throw StateError('bag failed'));
+
+      expect(
+        controller.dispose,
+        throwsA(
+          isA<KortexControllerDisposeError>()
+              .having(
+                (error) => error.onDisposeError,
+                'onDisposeError',
+                isA<StateError>().having(
+                  (error) => error.message,
+                  'message',
+                  'onDispose failed',
+                ),
+              )
+              .having(
+                (error) => error.disposeBagError,
+                'disposeBagError',
+                isA<StateError>().having(
+                  (error) => error.message,
+                  'message',
+                  'bag failed',
+                ),
+              ),
+        ),
+      );
+      expect(controller.disposeBag.isDisposed, isTrue);
     });
   });
 }

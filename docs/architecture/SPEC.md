@@ -16,6 +16,8 @@
 | `RN-06` | `IKortexPage`, `KortexWatch`, `KortexSelector` e `KortexListener` respeitam ciclo de vida | Mudança de sinal lido/selecionado vs widget desmontado | `IKortexPage` resolve `TController` via `BuildContext`; `Watch` reconstrói (mantendo `child`); `Selector` só reconstrói se seleção mudar; `Listener` avalia `watch` em `initState` e dispara `listener` fora do `build` apenas quando `watch` muda e `mounted == true` | Nenhuma chamada a `setState` ou `listener` após `!mounted` | `INV-04, RF-07` |
 | `RN-07` | Coleções reativas (`KortexList`, `KortexMap`, `KortexSet`) respeitam no-op, batch e encapsulamento | Mutação no-op (`remove` ausente, `clear()` vazio, `map[k] = mesmoValor`, `set.add` já presente) vs mutação efetiva | No-op não notifica; mutações compostas (`addAll`, `removeWhere`) notificam 1x via `kortexBatch`; `readonly` expõe visão imutável | `StateError` em leitura/escrita após `dispose()` | `INV-01, INV-04, INV-05` |
 | `RN-08` | Falha em `KortexComputed` propaga sem preservar cache obsoleto | Exceção durante avaliação do `compute` ou de uma dependência intermediária | Propaga a exceção; não armazena resultado, remove dependências parciais, invalida dependentes e tenta novamente na leitura seguinte | Cada tentativa falha com a exceção lançada pela avaliação correspondente | `RF-02, INV-04` |
+| `RN-09` | `KortexComputed` detecta ciclos de avaliação sem recursão infinita | Dependência circular direta ou indireta entre computados | Lança `StateError` descritivo e reseta a guarda após falha, permitindo retry quando o ciclo deixa de existir | O ciclo falha imediatamente sem `StackOverflowError` | `RF-02, INV-04` |
+| `RN-10` | `IKortexController` sempre descarta o bag após o hook de descarte | `onDispose()` e/ou um cleanup do bag lançam durante `dispose()` | O bag é sempre descartado em `finally`; uma falha é repropagada com seu stack trace, duas falhas são expostas por `KortexControllerDisposeError`; overrides devem chamar `super.dispose()` | Chamada repetida após o descarte continua idempotente | `INV-04` |
 
 ---
 
@@ -133,7 +135,8 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
   - Helper protegido `T autoDispose<T extends IKortexDisposable>(T item) => disposeBag.add(item);`.
   - Gancho opcional `void onDispose() {}` (invocado em `dispose()` antes de `disposeBag.dispose()`).
   - Inicialização ocorre exclusivamente no construtor (sem `onInit()` mágico, mantendo testabilidade direta fora do `KortexScope`).
-  - `@mustCallSuper void dispose()`: protege contra reexecução idempotente, chama `onDispose()` e `disposeBag.dispose()`.
+  - `@mustCallSuper void dispose()`: protege contra reexecução idempotente, chama `onDispose()` e descarta `disposeBag` em `finally`, propagando falhas do hook.
+  - Se `onDispose()` e o bag falharem, `KortexControllerDisposeError` preserva ambos os erros e stack traces.
 
 #### `IKortexObserver`, `IKortexReactiveNode` e `KortexTracker` (`kortex_observer.dart`)
 
@@ -165,6 +168,7 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 - Helper: `KortexComputed<T> kortexComputed<T>(T Function() compute, {KortexEquals<T>? equals})`.
 - Avaliação `lazy` com cache, `peek()`, `value`, `onRead` e `dispose()`.
 - Exceções de `compute` propagam sem cache; dependências parciais são removidas e dependentes ficam sujos. A leitura seguinte tenta recomputar.
+- Ciclos diretos ou indiretos entre computados lançam `StateError` descritivo; a guarda é resetada após falha para permitir nova tentativa após a remoção do ciclo.
 
 #### `KortexEffect` (`kortex_effect.dart`)
 
@@ -353,7 +357,7 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 
 - **NFR-01 (Dependências)**: 0 dependências externas em `pubspec.yaml` (apenas `flutter: sdk: flutter`).
 - **NFR-02 (Conformidade Estática)**: 0 erros e 0 warnings em `flutter analyze` sob `flutter_lints`.
-- **NFR-03 (Pureza de Camada)**: 0 imports de `package:flutter/` ou referências a `BuildContext` em `lib/src/reactive/`.
+- **NFR-03 (Pureza de Camada)**: 0 imports de `package:flutter/widgets.dart` ou referências a `BuildContext` em `lib/src/reactive/`; `package:flutter/foundation.dart` pode ser usado exclusivamente para metadados de compilação como `@mustCallSuper`, sem tipos ou comportamento Flutter em runtime.
 - **NFR-04 (Segurança de Ciclo de Vida)**: 0 chamadas a `setState` ou `listener` com `mounted == false` e 0 atualizações após `dispose()`.
 - **NFR-05 (Convenção `I-`)**: 100% das interfaces, classes abstratas e `sealed` com prefixo `I`.
 

@@ -168,6 +168,91 @@ void main() {
       },
     );
 
+    test('detecta ciclo direto com StateError descritivo e permite retry', () {
+      var hasCycle = true;
+      var attempts = 0;
+      late KortexComputed<int> computed;
+      computed = KortexComputed(() {
+        attempts++;
+        if (attempts > 2) throw StateError('recursive evaluation limit');
+        return hasCycle ? computed.value : 42;
+      });
+
+      expect(
+        () => computed.value,
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('Circular dependency'),
+          ),
+        ),
+      );
+      expect(attempts, 1);
+
+      hasCycle = false;
+      expect(computed.value, 42);
+      expect(attempts, 2);
+    });
+
+    test(
+      'detecta ciclo indireto com StateError descritivo e permite retry',
+      () {
+        var hasCycle = true;
+        var attempts = 0;
+        late KortexComputed<int> first;
+        late KortexComputed<int> second;
+        first = KortexComputed(() {
+          attempts++;
+          if (attempts > 2) throw StateError('recursive evaluation limit');
+          return hasCycle ? second.value : 42;
+        });
+        second = KortexComputed(() => first.value + 1);
+
+        expect(
+          () => first.value,
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              contains('Circular dependency'),
+            ),
+          ),
+        );
+        expect(attempts, 1);
+
+        hasCycle = false;
+        expect(first.value, 42);
+        expect(attempts, 2);
+      },
+    );
+
+    test('preserva a falha original ao invalidar dependente observado', () {
+      final source = KortexSignal(1);
+      final inner = KortexComputed(() {
+        final value = source.value;
+        if (value == 2) throw StateError('mid-chain failure');
+        return value;
+      });
+      final outer = KortexComputed(() => inner.value * 2);
+      final probe = _Probe();
+
+      KortexTracker.runWithObserver(probe, () => outer.value);
+      probe.reads = 0;
+
+      expect(
+        () => source.value = 2,
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            'mid-chain failure',
+          ),
+        ),
+      );
+      expect(probe.reads, 1);
+    });
+
     test('invalidação em cascata recalcula uma vez por leitura', () {
       final source = KortexSignal(1);
       var runs1 = 0;

@@ -24,6 +24,8 @@ class KortexComputed<T> implements IKortexReadonlySignal<T>, IKortexObserver {
       _equals = equals ?? _plainEquals;
 
   static const _disposedMessage = 'KortexComputed used after dispose()';
+  static const _cycleMessage =
+      'Circular dependency detected while evaluating KortexComputed';
 
   final T Function() _compute;
   final KortexEquals<T> _equals;
@@ -33,6 +35,7 @@ class KortexComputed<T> implements IKortexReadonlySignal<T>, IKortexObserver {
   var _hasValue = false;
   var _isDirty = true;
   var _isCollecting = false;
+  var _isComputing = false;
   var _isDisposed = false;
 
   @override
@@ -87,15 +90,21 @@ class KortexComputed<T> implements IKortexReadonlySignal<T>, IKortexObserver {
   }
 
   void _recompute() {
-    _unsubscribeAll();
+    if (_isComputing) throw StateError(_cycleMessage);
+    _isComputing = true;
     late final T next;
     try {
+      _unsubscribeAll();
       next = _collect();
     } catch (_) {
       _isDirty = true;
       _unsubscribeAll();
+      // Let dependent retries run after this computation leaves its guard.
+      _isComputing = false;
       KortexTracker.notifyChange(this, _observers);
       rethrow;
+    } finally {
+      _isComputing = false;
     }
     _isDirty = false;
     if (!_hasValue) {
