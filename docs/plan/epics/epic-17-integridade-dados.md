@@ -26,7 +26,8 @@ Corrigir bugs concretos de corretude nos adapters **antes** do redesenho de cont
 | **UC-17.01** | Pull Supabase: paginação até o fim, ordenação `(updated_at, id)`, cursor só após todos os lotes persistidos | `EPIC15` | D-10 | `Pendente` |
 | **UC-17.02** | `AsyncCache`: geração monotônica — `invalidate()` anula carga em andamento; política single-flight documentada | `EPIC15` | D-06 | `Pendente` |
 | **UC-17.03** | Firestore: repassar `IResult` sem `Failure→throw→rewrap`; `ArgumentError`→`ValidationFailure`; `readAll` com `where`/`limit`/`startAfter` nativos | `EPIC15` | P0-4, P1-6, E4 | `Pendente` |
-| **UC-17.04** | REST: `Uri.encodeComponent(resource)` (ou allowlist), `FailureCode.timeout`/circuito aberto, body malformado ≠ `Success(null)`, docstring do `ClientStack` = `build()` | `EPIC15` | P1-7, P2-4, P2-5, P2-3 | `Pendente` |
+| **UC-17.04** | REST: `Uri.encodeComponent(resource)` (ou allowlist), `FailureCode.timeout`/circuito aberto, body malformado ≠ `Success(null)`, docstring do `ClientStack` = `build()` | `EPIC15` | P1-7, P2-4, P2-5, P2-3 | `Concluído` |
+| **UC-17.05** | Keyset pagination no sync do Supabase: eliminar o *offset drift* (linha alterada/excluída durante o pull desloca o offset e uma linha pode ser pulada, ficando antes do cursor salvo) | `UC-17.01` | Risco descoberto na validação do UC-17.01 | `Pendente` |
 
 ## 3. DoD do Épico
 
@@ -34,3 +35,4 @@ Corrigir bugs concretos de corretude nos adapters **antes** do redesenho de cont
 - [ ] Teste de corrida: carga antiga concluída após `invalidate()` não repõe o valor; próximo acesso recarrega.
 - [ ] Nenhum caminho do Firestore degrada `Failure` para exceção e de volta; stack original preservado.
 - [ ] Resource com `/` ou `..` é rejeitado/encodado; timeout e circuito aberto distinguíveis no `FailureCode`.
+- [ ] A limitação de *offset drift* está declarada com precisão no CHANGELOG do pacote (sem superestimar a garantia) e a keyset pagination está fatiada em `UC-17.05`.
