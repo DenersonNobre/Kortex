@@ -18,7 +18,8 @@ String? resolveFlutterExecutable() {
     if (dir.isEmpty) {
       continue;
     }
-    for (final name in ['flutter.bat', 'flutter']) {
+    final names = Platform.isWindows ? ['flutter.bat', 'flutter'] : ['flutter'];
+    for (final name in names) {
       final candidate = File('$dir${Platform.pathSeparator}$name');
       if (candidate.existsSync()) {
         return candidate.path;
