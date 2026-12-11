@@ -9,6 +9,18 @@ class _Probe implements IKortexObserver {
   void onRead(IKortexReactiveNode node) => reads++;
 }
 
+class _DisposeOnSecondReadProbe extends _Probe {
+  _DisposeOnSecondReadProbe(this._onSecondRead);
+
+  final void Function() _onSecondRead;
+
+  @override
+  void onRead(IKortexReactiveNode node) {
+    super.onRead(node);
+    if (reads == 2) _onSecondRead();
+  }
+}
+
 void main() {
   group('KortexComputed', () {
     test('é lazy: sem leitor, marca dirty sem recomputar até ler', () {
@@ -54,6 +66,24 @@ void main() {
       source.value = 15;
       expect(probe.reads, 1);
       expect(tens.value, 1);
+    });
+
+    test('preserva o snapshot de observers se o computed for descartado ao notificar', () {
+      final source = KortexSignal(1);
+      final doubled = KortexComputed(() => source.value * 2);
+      late final _DisposeOnSecondReadProbe first;
+      first = _DisposeOnSecondReadProbe(doubled.dispose);
+      final second = _Probe();
+
+      KortexTracker.runWithObserver(first, () => doubled.value);
+      KortexTracker.runWithObserver(second, () => doubled.value);
+      second.reads = 0;
+
+      source.value = 2;
+
+      expect(doubled.isDisposed, isTrue);
+      expect(first.reads, 2);
+      expect(second.reads, 1);
     });
 
     test('invalidação em cascata recalcula uma vez por leitura', () {
