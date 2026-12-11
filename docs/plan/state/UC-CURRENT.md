@@ -10,6 +10,6 @@
   - `UC-19.05` `3644636` — propagação de erro em Computed + RN-08.
   - `UC-19.06` `923808f` — reconciliação reentrante do Selector.
 - **Gate `kortex_state`**: `flutter analyze` sem issues; `flutter test` 113/113; `dart format --output=none lib test` — 46 arquivos, 0 alterados.
-- **Bloqueio de fechamento**: a ordem recebida reutiliza IDs com semântica diferente da matriz canônica de oito UCs em `epic-19-nucleo-reativo-robusto.md`. Não marcar DoD nem declarar EPIC fechada até reconciliação do PO.
-- **Ao retomar**: ler `CHECKPOINT.md` → este arquivo → epic/código; resolver a divergência e executar o escopo restante, se confirmado.
+- **Bloqueio de fechamento**: os seis commits são evidência parcial; a matriz canônica e o DoD continuam pendentes. O mapa por UC e critério está em `epic-19-nucleo-reativo-robusto.md`.
+- **Ao retomar**: ler `CHECKPOINT.md` → este arquivo → mapa da epic; executar os critérios canônicos sem evidência suficiente.
 - **Push**: proibido sem pedido explícito do PO; a ordem atual exige push único só após fechamento com gate verde.

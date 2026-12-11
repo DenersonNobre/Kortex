@@ -8,7 +8,7 @@
 | **Dependências Diretas** | `EPIC15` |
 | **Prioridade** | Alta (corretude do núcleo consumido por todos os pacotes) |
 | **Fonte** | D-13..D-17, D-07 · auditoria de gaps (P1-1..P1-5, P2 reactive set) |
-| **Status Atual** | `Em aberto — ordem do PO concluída localmente; matriz canônica e DoD não reconciliados` |
+| **Status Atual** | `Em aberto — commits da ordem do PO mapeados; critérios canônicos e DoD ainda pendentes` |
 
 ---
 
@@ -21,7 +21,7 @@ Tornar o núcleo reativo determinístico sob falha, sob mudança de closure e so
 
 ## 2. Matriz de Casos de Uso
 
-> **Divergência de escopo:** a ordem de execução fornecida pelo PO em 2026-12-11 reutiliza os IDs UC-19.01–UC-19.06, mas descreve seis trabalhos diferentes da matriz canônica abaixo. Os resultados da ordem do PO são registrados separadamente e não alteram o status dos itens canônicos. A EPIC permanece aberta até o PO reconciliar os escopos; o DoD canônico não está marcado como concluído.
+> **Regra de status:** esta matriz canônica permanece a fonte de status da EPIC. A ordem de execução fornecida pelo PO em 2026-12-11 reutiliza IDs UC-19.01–UC-19.06 para trabalhos diferentes; seus resultados são registrados separadamente e mapeados abaixo como evidência parcial, sem concluir automaticamente qualquer UC canônico. A EPIC e seu DoD permanecem abertos até que cada critério canônico tenha evidência suficiente.
 
 | ID | Título | Dependências | Fonte | Status |
 | :--- | :--- | :--- | :--- | :---: |
@@ -44,6 +44,30 @@ Tornar o núcleo reativo determinístico sob falha, sob mudança de closure e so
 | **UC-19.04** | Concluído: `Effect.dispose()` sempre remove dependências, mesmo se cleanup lançar. `Computed` e `Resource` já limpavam seus observadores; `KortexStore` não existe em `kortex_state` e não foi criado. | `8fa0402` |
 | **UC-19.05** | Concluído: exceção em `Computed` propaga, remove dependências parciais, invalida dependentes e permite retry; semântica registrada como RN-08. | `3644636` |
 | **UC-19.06** | Concluído: `KortexSelector` reconcilia no frame seguinte mudança reentrante ocorrida no builder. | `923808f` |
+
+### Mapeamento de evidência para a matriz canônica
+
+| UC canônico | Evidência nos commits da ordem | O que ainda não está provado |
+| :--- | :--- | :--- |
+| **UC-19.01** | `3644636` cobre falha de avaliação em `KortexComputed`; `8fa0402` cobre `finally` no dispose do Effect. | Nenhum desses commits detecta ciclo de `Computed` (`_isComputing`), nem prova `IKortexController.dispose()` com `@mustCallSuper` em `try/finally`. |
+| **UC-19.02** | `9d80b55` cobre mutação segura da lista de observers durante dispatch; `3102150` cobre fan-out sem inscrição duplicada. | Não provam isolamento de exceções entre observers em `_dispatchNow`/flush nem limite de iteração para efeito auto-escritor. |
+| **UC-19.03** | `8fa0402` implementa `_unsubscribeAll()` em `finally` no `KortexEffect.dispose()`. | Não prova remoção de subscriptions parciais quando o corpo do Effect lança. |
+| **UC-19.04** | Nenhum commit da ordem demonstra o redesenho push-pull. | Continuam sem evidência o lazy unsubscribe de Computed sem observers, a fila única de efeitos deduplicados, o teste diamante e a semântica fora de batch. |
+| **UC-19.05** | `923808f` trata mudança reentrante durante o builder do Selector. | Não prova re-coleta ao trocar closures em `KortexListener.watch` e `KortexSelector.selector/equals`; `KortexListener` não tem `didUpdateWidget`. |
+| **UC-19.06** | `4ba3e67` prova falha explícita ao ler um scope já descartado. | Não prova a ponte resource→widget durante troca de providers numa árvore montada nem documenta o contrato `readKortex`/`Key`. |
+| **UC-19.07** | Nenhum dos seis commits cobre os itens de API surface deste UC. | `readonly`, mutações de `KortexList`, `KortexCommand` e `KortexWidget.controller` permanecem sem evidência nesta execução. |
+| **UC-19.08** | Nenhum dos seis commits cobre granularidade de scope ou fechamento de stream deste UC. | Versionamento por tipo, comparação de configuração de providers e erro de `toStream` após dispose permanecem sem evidência nesta execução. |
+
+### Mapeamento do DoD
+
+| Critério | Evidência observada | Status |
+| :--- | :--- | :---: |
+| Teste diamante executa efeito 1× com valores finais `4/6`, fora de batch | Não localizado entre os seis commits nem na validação registrada. | Pendente |
+| Computed abandonado desinscreve da fonte após 1000 recomputes / GC reativo | Não localizado entre os seis commits nem na validação registrada. | Pendente |
+| Ciclo de Computed lança `StateError` e erro de observer não silencia os demais | Snapshot de `9d80b55` protege contra mutação durante dispatch, mas não prova nenhum dos dois critérios completos. | Pendente |
+| Mudança de closure re-coleta dependências | `923808f` testa reentrância, não troca de closure; listener não reavalia em `didUpdateWidget`. | Pendente |
+| Troca de providers não derruba árvore montada | `4ba3e67` cobre leitura após dispose, não a troca de providers com widgets montados. | Pendente |
+| RN-08 na SPEC e mudança observável registrada no CHANGELOG | `3644636` registra RN-08 na SPEC; CHANGELOG/minor bump não foi incluído. | Parcial |
 
 ## 3. DoD do Épico
 

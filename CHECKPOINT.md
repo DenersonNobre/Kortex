@@ -15,17 +15,17 @@ manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
 - `EPIC18` (`UC-18.01`..`UC-18.05`, Contratos & Semântica de Domínio): **concluído localmente em 2026-12-11, sem push** (`kortex_core`, `kortex_supabase`, `kortex_firebase` verdes).
 - Ordem do PO para `EPIC19`: seis UCs concluídos localmente em commits separados; pacote `kortex_state` com analyze limpo, 113/113 testes e format com 46 arquivos / 0 alterações. Sem push.
-- A ordem do PO usa os mesmos IDs de uma matriz canônica diferente, com oito UCs. A EPIC e seu DoD permanecem abertos até reconciliação explícita; detalhes em `docs/plan/epics/epic-19-nucleo-reativo-robusto.md` e `docs/plan/state/UC-CURRENT.md`.
+- Os seis commits da ordem do PO foram mapeados contra a matriz canônica de oito UCs; são evidências parciais e não fecham a EPIC nem seu DoD. Lacunas por UC e por critério estão em `docs/plan/epics/epic-19-nucleo-reativo-robusto.md`.
 - Trabalho concorrente da `EPIC18` permanece fora do escopo desta execução.
 
 ## Próximo passo acionável
 
-1. Reconciliar com o PO a ordem de seis UCs e a matriz canônica de oito antes de marcar o DoD da EPIC19.
-2. Executar qualquer escopo canônico remanescente e o gate local; push somente sob pedido explícito do PO.
+1. Implementar e provar os critérios canônicos pendentes da EPIC19 conforme o mapa de evidências.
+2. Marcar DoD apenas após evidência integral e gate local; push somente sob pedido explícito do PO.
 
 ## Travas vivas
 
-- Divergência entre a ordem de execução da EPIC19 e a matriz canônica; não declarar fechamento até resolvê-la.
+- Lacunas de evidência na matriz canônica da EPIC19; não declarar fechamento até cobri-las.
 
 ## Regras (não apagar ao instanciar)
 
