@@ -21,6 +21,15 @@ class _DisposeOnSecondReadProbe extends _Probe {
   }
 }
 
+class _ThrowingProbe implements IKortexObserver {
+  _ThrowingProbe(this.error);
+
+  final Object error;
+
+  @override
+  void onRead(IKortexReactiveNode node) => throw error;
+}
+
 class _CountingSignal<T> extends KortexSignal<T> {
   _CountingSignal(super.initialValue);
 
@@ -103,6 +112,71 @@ void main() {
       expect(doubled.isDisposed, isTrue);
       expect(first.reads, 2);
       expect(second.reads, 1);
+    });
+
+    test('dispatch imediato notifica os demais observers após uma falha', () {
+      final source = KortexSignal(1);
+      final failure = StateError('observer failure');
+      final second = _Probe();
+      source.addObserver(_ThrowingProbe(failure));
+      source.addObserver(second);
+
+      expect(() => source.value = 2, throwsA(same(failure)));
+      expect(second.reads, 1);
+    });
+
+    test('flush de batch notifica os demais observers após uma falha', () {
+      final source = KortexSignal(1);
+      final failure = StateError('observer failure');
+      final second = _Probe();
+      source.addObserver(_ThrowingProbe(failure));
+      source.addObserver(second);
+
+      expect(() => kortexBatch(() => source.value = 2), throwsA(same(failure)));
+      expect(second.reads, 1);
+    });
+
+    test('batch entrega o fan-out completo com mais de 100 observers', () {
+      final source = KortexSignal(1);
+      final observers = List.generate(101, (_) => _Probe());
+      for (final observer in observers) {
+        source.addObserver(observer);
+      }
+
+      expect(() => kortexBatch(() => source.value = 2), returnsNormally);
+      expect(observers.every((observer) => observer.reads == 1), isTrue);
+    });
+
+    test('agrega explicitamente falhas de múltiplos observers', () {
+      final source = KortexSignal(1);
+      final firstFailure = StateError('first observer failure');
+      final secondFailure = StateError('second observer failure');
+      final third = _Probe();
+      source
+        ..addObserver(_ThrowingProbe(firstFailure))
+        ..addObserver(_ThrowingProbe(secondFailure))
+        ..addObserver(third);
+
+      Object? thrown;
+      try {
+        source.value = 2;
+      } catch (error) {
+        thrown = error;
+      }
+
+      expect(thrown, isNot(same(firstFailure)));
+      expect(thrown, isNot(same(secondFailure)));
+      final failures = (thrown as KortexObserverDispatchError).failures;
+      expect(failures, hasLength(2));
+      expect(
+        failures.map((failure) => failure.error),
+        containsAll([firstFailure, secondFailure]),
+      );
+      expect(
+        failures.every((failure) => failure.stackTrace.toString().isNotEmpty),
+        isTrue,
+      );
+      expect(third.reads, 1);
     });
 
     test('registra uma unica dependencia quando a computacao le o sinal repetidamente', () {
@@ -253,6 +327,67 @@ void main() {
       expect(probe.reads, 1);
     });
 
+    test('preserva falha do compute e falha do observer com seus stacks', () {
+      final source = KortexSignal(1);
+      final computeFailure = StateError('compute failure');
+      final observerFailure = StateError('observer failure');
+      var shouldFail = false;
+      final computed = KortexComputed(() {
+        final value = source.value;
+        if (shouldFail) throw computeFailure;
+        return value;
+      });
+      final observer = _ThrowingProbe(observerFailure);
+      computed.addObserver(observer);
+      expect(computed.value, 1);
+      shouldFail = true;
+
+      Object? thrown;
+      try {
+        computed.onRead(source);
+      } catch (error) {
+        thrown = error;
+      }
+
+      expect(thrown, isA<KortexComputedNotificationError>());
+      final notificationError = thrown as KortexComputedNotificationError;
+      expect(notificationError.computeError, same(computeFailure));
+      expect(notificationError.computeStackTrace, isA<StackTrace>());
+      expect(notificationError.notificationError, same(observerFailure));
+      expect(notificationError.notificationStackTrace, isA<StackTrace>());
+    });
+
+    test('preserva compute e observer no dispatch da invalidação', () {
+      final source = KortexSignal(1);
+      final computeFailure = StateError('compute failure');
+      final observerFailure = StateError('observer failure');
+      final computed = KortexComputed(() {
+        final value = source.value;
+        if (value == 2) throw computeFailure;
+        return value;
+      });
+      computed.addObserver(_ThrowingProbe(observerFailure));
+      expect(computed.value, 1);
+
+      Object? thrown;
+      try {
+        source.value = 2;
+      } catch (error) {
+        thrown = error;
+      }
+
+      expect(thrown, isA<KortexObserverDispatchError>());
+      final failures = (thrown as KortexObserverDispatchError).failures;
+      expect(
+        failures.map((failure) => failure.error),
+        containsAll([computeFailure, observerFailure]),
+      );
+      expect(
+        failures.every((failure) => failure.stackTrace.toString().isNotEmpty),
+        isTrue,
+      );
+    });
+
     test('invalidação em cascata recalcula uma vez por leitura', () {
       final source = KortexSignal(1);
       var runs1 = 0;
@@ -335,6 +470,43 @@ void main() {
 
       expect(runs, 1);
       expect(counter.value, 1);
+    });
+
+    test('limita ciclo síncrono e permite cleanup dos efeitos após falha', () {
+      final left = KortexSignal(0);
+      final right = KortexSignal(0);
+      var armed = false;
+      var cleanupCount = 0;
+      final first = KortexEffect((onCleanup) {
+        left.value;
+        if (armed) right.value = right.value + 1;
+        onCleanup(() => cleanupCount++);
+      });
+      final second = KortexEffect((onCleanup) {
+        right.value;
+        if (armed) left.value = left.value + 1;
+        onCleanup(() => cleanupCount++);
+      });
+
+      try {
+        armed = true;
+        expect(
+          () => left.value = 1,
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              contains('reentrant notification limit'),
+            ),
+          ),
+        );
+      } finally {
+        armed = false;
+        first.dispose();
+        second.dispose();
+      }
+
+      expect(cleanupCount, greaterThanOrEqualTo(2));
     });
 
     test('dispose executa cleanup e para de reagir', () {

@@ -15,9 +15,10 @@
 | `RN-05` | Resolução hierárquica e entre irmãos em `KortexScope` | `readKortex<T>()` / `watchKortex<T>()` ou leitura entre providers irmãos | Instância `T` (com `override` aplicado se houver; inicializa se `lazy`) | `StateError` se `T` ausente ou dependência circular detectada | `INV-03, INV-06, INV-07, RF-06` |
 | `RN-06` | `IKortexPage`, `KortexWatch`, `KortexSelector` e `KortexListener` respeitam ciclo de vida | Mudança de sinal lido/selecionado vs widget desmontado | `IKortexPage` resolve `TController` via `BuildContext`; `Watch` reconstrói (mantendo `child`); `Selector` só reconstrói se seleção mudar; `Listener` avalia `watch` em `initState` e dispara `listener` fora do `build` apenas quando `watch` muda e `mounted == true` | Nenhuma chamada a `setState` ou `listener` após `!mounted` | `INV-04, RF-07` |
 | `RN-07` | Coleções reativas (`KortexList`, `KortexMap`, `KortexSet`) respeitam no-op, batch e encapsulamento | Mutação no-op (`remove` ausente, `clear()` vazio, `map[k] = mesmoValor`, `set.add` já presente) vs mutação efetiva | No-op não notifica; mutações compostas (`addAll`, `removeWhere`) notificam 1x via `kortexBatch`; `readonly` expõe visão imutável | `StateError` em leitura/escrita após `dispose()` | `INV-01, INV-04, INV-05` |
-| `RN-08` | Falha em `KortexComputed` propaga sem preservar cache obsoleto | Exceção durante avaliação do `compute` ou de uma dependência intermediária | Propaga a exceção; não armazena resultado, remove dependências parciais, invalida dependentes e tenta novamente na leitura seguinte | Cada tentativa falha com a exceção lançada pela avaliação correspondente | `RF-02, INV-04` |
+| `RN-08` | Falha em `KortexComputed` propaga sem preservar cache obsoleto | Exceção durante avaliação do `compute` ou de uma dependência intermediária | Propaga a exceção; não armazena resultado, remove dependências parciais, invalida dependentes e tenta novamente na leitura seguinte | Se a notificação dos dependentes também falhar, `KortexComputedNotificationError` preserva os dois erros e stacks; falhas observadas durante uma cascata ficam explícitas no agregado do dispatch | `RF-02, INV-04` |
 | `RN-09` | `KortexComputed` detecta ciclos de avaliação sem recursão infinita | Dependência circular direta ou indireta entre computados | Lança `StateError` descritivo e reseta a guarda após falha, permitindo retry quando o ciclo deixa de existir | O ciclo falha imediatamente sem `StackOverflowError` | `RF-02, INV-04` |
 | `RN-10` | `IKortexController` sempre descarta o bag após o hook de descarte | `onDispose()` e/ou um cleanup do bag lançam durante `dispose()` | O bag é sempre descartado em `finally`; uma falha é repropagada com seu stack trace, duas falhas são expostas por `KortexControllerDisposeError`; overrides devem chamar `super.dispose()` | Chamada repetida após o descarte continua idempotente | `INV-04` |
+| `RN-11` | Falha de observer não interrompe fan-out e ciclos de notificações síncronas são limitados | Observer lança durante dispatch imediato/flush ou callbacks reentrantes notificam indefinidamente | Cada snapshot de notificação entrega a todos os observers; erros e stacks são preservados e falhas múltiplas são agregadas; notificações reentrantes são processadas em fila FIFO | `KortexTracker` limita a 100 notificações reentrantes adicionadas à fila durante o dispatch raiz; entradas que já estavam enfileiradas na entrada da raiz (incluindo o fan-out inicial de um batch) não contam, e o limite não é um número de observers; se houver trabalho reentrante além do limite, conclui o fan-out do evento corrente, limpa a cauda pendente e propaga `StateError` | `D-15, D-16, INV-04` |
 
 ---
 
@@ -148,6 +149,8 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 - `KortexTracker` (interno):
   - Pilha de rastreamento (`current`, `runWithObserver`, `recordRead`).
   - `untracked<T>(T Function() action)` e `batch(void Function() action)` com fila deduplicada.
+  - Dispatch imediato e flush entregam cada snapshot completo mesmo quando um observer lança; um erro isolado é repropagado com stack original, e múltiplas falhas são reunidas em `KortexObserverDispatchError` (`KortexObserverFailure` preserva observer, nó, erro e stack).
+  - Dispatches reentrantes entram em fila FIFO. `maxSynchronousNotificationIterations = 100` conta somente notificações adicionadas por dispatches reentrantes durante o dispatch raiz; todas as entradas já enfileiradas na entrada da raiz (inclusive as geradas pelo fan-out inicial de um batch) ficam fora da contagem. O limite não é um número de observers: o fan-out do evento corrente sempre termina; se houver mais de 100 notificações reentrantes, a cauda pendente é descartada e um `StateError` explícito encerra a cascata.
 - Helpers públicos expostos: `void kortexBatch(void Function() action)` e `T kortexUntracked<T>(T Function() action)`.
 
 #### `IKortexReadonlySignal<T>` e `KortexSignal<T>` (`kortex_signal.dart`)
@@ -168,6 +171,7 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 - Helper: `KortexComputed<T> kortexComputed<T>(T Function() compute, {KortexEquals<T>? equals})`.
 - Avaliação `lazy` com cache, `peek()`, `value`, `onRead` e `dispose()`.
 - Exceções de `compute` propagam sem cache; dependências parciais são removidas e dependentes ficam sujos. A leitura seguinte tenta recomputar.
+- Se a invalidação propagar a falha do `compute` e algum observer notificado também lançar, `KortexComputedNotificationError` mantém ambos os erros e seus stacks acessíveis; em dispatch reentrante, os erros permanecem no agregado `KortexObserverDispatchError`.
 - Ciclos diretos ou indiretos entre computados lançam `StateError` descritivo; a guarda é resetada após falha para permitir nova tentativa após a remoção do ciclo.
 
 #### `KortexEffect` (`kortex_effect.dart`)
@@ -176,6 +180,7 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 - Construtor: `KortexEffect(KortexEffectCallback effect, {Duration? debounce})`.
 - Helper: `KortexEffect kortexEffect(KortexEffectCallback effect, {Duration? debounce})`.
 - Executa na criação sob `KortexTracker.runWithObserver`, suporta `onCleanup`, `debounce` via `Timer` (`dart:async`) e `dispose()` explícito; mantém guarda `_isRunning` para ignorar auto-notificações disparadas durante sua própria execução síncrona.
+- Autoescritas síncronas entre efeitos são processadas como notificações reentrantes; cascatas sem convergência são encerradas pelo limite determinístico do `KortexTracker`, sem limitar o fan-out de observers no evento atual.
 
 #### `IKortexReadonlyList<E>` e `KortexList<E>` (`kortex_list.dart`)
 
@@ -372,6 +377,9 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
   - *Pré-condição*: `!isDisposed`.
   - *Pós-condição*: recomputa sob `KortexTracker` apenas se `_isDirty || !_hasValue`.
   - *Falha*: exceção de `compute` propaga, o resultado não é armazenado, dependências parciais são removidas e dependentes são invalidados; uma leitura posterior tenta novamente.
+- **Dispatch do `KortexTracker`**:
+  - *Pós-condição*: cada observer do snapshot corrente recebe a notificação mesmo quando outro observer falha; erros isolados mantêm seu stack e falhas múltiplas são agregadas.
+  - *Limite*: contam apenas notificações reentrantes adicionadas à fila após a entrada do dispatch raiz; o conjunto inicialmente enfileirado e o número de observers não contam. Se forem adicionadas mais de 100 notificações reentrantes, o fan-out do evento corrente já terá terminado; a cauda é descartada e um `StateError` é propagado.
 - **`KortexEffect` (execução)**:
   - *Pré-condição*: `!isDisposed`.
   - *Pós-condição*: executa `onCleanup` anterior e cancela eventual timer de `debounce` antes de reexecutar; limpa todas as assinaturas e timers no `dispose()`.

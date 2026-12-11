@@ -56,18 +56,74 @@ class _PendingFlush {
     if (_entries.isEmpty) return;
     final snapshot = Map.of(_entries);
     _entries.clear();
-    _notifyEach(snapshot);
+    KortexTracker._dispatchEntries(
+      snapshot.entries.map((entry) => _Notification(entry.value, [entry.key])),
+    );
   }
+}
 
-  void _notifyEach(Map<IKortexObserver, IKortexReactiveNode> snapshot) {
-    for (final entry in snapshot.entries) {
-      _notifyOne(entry.key, entry.value);
-    }
-  }
+class _Notification {
+  const _Notification(this.node, this.observers);
 
-  void _notifyOne(IKortexObserver observer, IKortexReactiveNode node) {
-    observer.onRead(node);
-  }
+  final IKortexReactiveNode node;
+  final List<IKortexObserver> observers;
+}
+
+/// One observer failure captured while delivering a reactive notification.
+class KortexObserverFailure {
+  /// Captures the observer, source node, error and original stack trace.
+  const KortexObserverFailure({
+    required this.observer,
+    required this.node,
+    required this.error,
+    required this.stackTrace,
+  });
+
+  /// Observer that threw.
+  final IKortexObserver observer;
+
+  /// Node whose notification was being delivered.
+  final IKortexReactiveNode node;
+
+  /// Original thrown object.
+  final Object error;
+
+  /// Stack trace at the point where the observer threw.
+  final StackTrace stackTrace;
+}
+
+/// Multiple observer failures, or observer failures combined with a cycle cap.
+class KortexObserverDispatchError extends StateError {
+  /// Creates an aggregate while preserving each error and stack trace.
+  KortexObserverDispatchError({
+    required this.failures,
+    this.cycleError,
+    this.cycleStackTrace,
+  }) : super(_dispatchErrorMessage(failures, cycleError));
+
+  /// All observer failures from the complete dispatch cascade.
+  final List<KortexObserverFailure> failures;
+
+  /// Cycle-limit failure, when the cascade exceeded its synchronous limit.
+  final Object? cycleError;
+
+  /// Stack trace for [cycleError].
+  final StackTrace? cycleStackTrace;
+
+  @override
+  String toString() =>
+      'KortexObserverDispatchError: ${failures.length} observer failure(s): '
+      '$message'
+      '${cycleError == null ? '' : '; reentrant notification limit exceeded'}';
+}
+
+String _dispatchErrorMessage(
+  List<KortexObserverFailure> failures,
+  Object? cycleError,
+) {
+  if (cycleError != null) return cycleError.toString();
+  final firstError = failures.first.error;
+  return firstError is StateError ? firstError.message : firstError.toString();
 }
 
 /// Internal coordinator of reactive tracking (not exported by the barrel).
@@ -77,9 +133,16 @@ class _PendingFlush {
 class KortexTracker {
   KortexTracker._();
 
+  /// Maximum reentrant notifications enqueued in one synchronous cascade.
+  static const maxSynchronousNotificationIterations = 100;
+
   static final List<_TrackingFrame> _frames = [];
   static final _PendingFlush _pending = _PendingFlush();
+  static final List<_Notification> _dispatchQueue = [];
   static var _batchDepth = 0;
+  static var _isDispatching = false;
+  static var _reentrantNotificationCount = 0;
+  static var _initialNotificationsRemaining = 0;
 
   /// Runs [action] collecting reads into [observer].
   static T runWithObserver<T>(
@@ -161,10 +224,84 @@ class KortexTracker {
     IKortexReactiveNode node,
     Set<IKortexObserver> observers,
   ) {
-    final snapshot = List.of(observers);
-    for (final observer in snapshot) {
-      observer.onRead(node);
+    _dispatchEntries([_Notification(node, List.of(observers))]);
+  }
+
+  static void _dispatchEntries(Iterable<_Notification> notifications) {
+    final entries = notifications.toList();
+    _dispatchQueue.addAll(entries);
+    if (_isDispatching) {
+      _reentrantNotificationCount += entries.length;
+      return;
     }
+
+    _isDispatching = true;
+    _reentrantNotificationCount = 0;
+    _initialNotificationsRemaining = entries.length;
+    final failures = <KortexObserverFailure>[];
+    Object? cycleError;
+    StackTrace? cycleStackTrace;
+    try {
+      while (_dispatchQueue.isNotEmpty) {
+        if (_initialNotificationsRemaining == 0 &&
+            _reentrantNotificationCount >
+                maxSynchronousNotificationIterations) {
+          cycleError = StateError(
+            'KortexTracker reentrant notification limit exceeded '
+            '($maxSynchronousNotificationIterations)',
+          );
+          cycleStackTrace = StackTrace.current;
+          _dispatchQueue.clear();
+          break;
+        }
+
+        final notification = _dispatchQueue.removeAt(0);
+        if (_initialNotificationsRemaining > 0) {
+          _initialNotificationsRemaining--;
+        }
+        for (final observer in notification.observers) {
+          try {
+            observer.onRead(notification.node);
+          } catch (error, stackTrace) {
+            failures.add(
+              KortexObserverFailure(
+                observer: observer,
+                node: notification.node,
+                error: error,
+                stackTrace: stackTrace,
+              ),
+            );
+          }
+        }
+      }
+    } finally {
+      _isDispatching = false;
+      _dispatchQueue.clear();
+      _reentrantNotificationCount = 0;
+      _initialNotificationsRemaining = 0;
+    }
+
+    _throwDispatchFailures(failures, cycleError, cycleStackTrace);
+  }
+
+  static void _throwDispatchFailures(
+    List<KortexObserverFailure> failures,
+    Object? cycleError,
+    StackTrace? cycleStackTrace,
+  ) {
+    if (failures.isEmpty && cycleError == null) return;
+    if (failures.length == 1 && cycleError == null) {
+      final failure = failures.single;
+      Error.throwWithStackTrace(failure.error, failure.stackTrace);
+    }
+    if (cycleError != null && failures.isEmpty) {
+      Error.throwWithStackTrace(cycleError, cycleStackTrace!);
+    }
+    throw KortexObserverDispatchError(
+      failures: List.unmodifiable(failures),
+      cycleError: cycleError,
+      cycleStackTrace: cycleStackTrace,
+    );
   }
 
   static void _flushIfOutermost() {

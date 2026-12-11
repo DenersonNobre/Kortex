@@ -26,7 +26,7 @@ Tornar o núcleo reativo determinístico sob falha, sob mudança de closure e so
 | ID | Título | Dependências | Fonte | Status |
 | :--- | :--- | :--- | :--- | :---: |
 | **UC-19.01** | Falha explícita: ciclo em `KortexComputed` → `StateError` (`_isComputing`); `dispose()` do controller em `try/finally`; `@mustCallSuper` na SPEC+código | `EPIC15` | D-14, P1-4, P2-11 | `Concluído` |
-| **UC-19.02** | Isolamento de observers: erro num observer não impede os demais (flush e `_dispatchNow`); contrato do efeito auto-escritor com limite de iteração | `UC-19.01` | D-15, D-16 | `Pendente` |
+| **UC-19.02** | Isolamento de observers: erro num observer não impede os demais (flush e `_dispatchNow`); contrato do efeito auto-escritor com limite de iteração | `UC-19.01` | D-15, D-16 | `Concluído` |
 | **UC-19.03** | `KortexEffect` resiliente: `_unsubscribeAll()` em `finally` no `dispose`; corpo que lança remove subscriptions parciais | `UC-19.01` | D-07 | `Pendente` |
 | **UC-19.04** | Redesenho push-pull: notificação marca dependências sujas (sem recomputo imediato), efeitos deduplicados em fila única (com ou sem batch), computed sem observadores se desinscreve da fonte (lazy) | `UC-19.02`, `UC-19.03` | D-13, D-17, P1-1 | `Pendente` |
 | **UC-19.05** | `didUpdateWidget`: `KortexListener.watch` e `KortexSelector.selector/equals` re-coletam deps quando a closure muda | `EPIC15` | P1-2, P2-8 | `Pendente` |
@@ -49,8 +49,8 @@ Tornar o núcleo reativo determinístico sob falha, sob mudança de closure e so
 
 | UC canônico | Evidência nos commits da ordem | O que ainda não está provado |
 | :--- | :--- | :--- |
-| **UC-19.01** | Esta fatia adiciona detecção de ciclo direto/indireto, retry, descarte do bag em `finally`, agregação de falhas duplas e `@mustCallSuper`; RN-09/RN-10 e testes correspondentes na SPEC. | Nenhuma lacuna dentro deste UC após os testes focados e o gate do pacote; o critério combinado do DoD ainda depende do isolamento de observers em UC-19.02. |
-| **UC-19.02** | `9d80b55` cobre mutação segura da lista de observers durante dispatch; `3102150` cobre fan-out sem inscrição duplicada. | Não provam isolamento de exceções entre observers em `_dispatchNow`/flush nem limite de iteração para efeito auto-escritor. |
+| **UC-19.01** | Esta fatia adiciona detecção de ciclo direto/indireto, retry, descarte do bag em `finally`, agregação de falhas duplas e `@mustCallSuper`; RN-09/RN-10 e testes correspondentes na SPEC. | Nenhuma lacuna dentro deste UC; o critério combinado do DoD também tem evidência em UC-19.02, enquanto os demais critérios globais seguem abertos. |
+| **UC-19.02** | `kortex_computed_effect_test.dart` prova fan-out após falha em dispatch imediato e flush; batch com 101 probes entrega todas as notificações sem erro; erros múltiplos preservam observer, nó, erro e stack; dois `KortexEffect` reais armados após a construção formam ciclo síncrono que é limitado a 100 notificações reentrantes, sem contar a fila inicial, e o teste descarta ambos mesmo após falha. | Nenhuma lacuna deste UC após os testes focados e o gate do pacote. |
 | **UC-19.03** | `8fa0402` implementa `_unsubscribeAll()` em `finally` no `KortexEffect.dispose()`. | Não prova remoção de subscriptions parciais quando o corpo do Effect lança. |
 | **UC-19.04** | Nenhum commit da ordem demonstra o redesenho push-pull. | Continuam sem evidência o lazy unsubscribe de Computed sem observers, a fila única de efeitos deduplicados, o teste diamante e a semântica fora de batch. |
 | **UC-19.05** | `923808f` trata mudança reentrante durante o builder do Selector. | Não prova re-coleta ao trocar closures em `KortexListener.watch` e `KortexSelector.selector/equals`; `KortexListener` não tem `didUpdateWidget`. |
@@ -64,7 +64,7 @@ Tornar o núcleo reativo determinístico sob falha, sob mudança de closure e so
 | :--- | :--- | :---: |
 | Teste diamante executa efeito 1× com valores finais `4/6`, fora de batch | Não localizado entre os seis commits nem na validação registrada. | Pendente |
 | Computed abandonado desinscreve da fonte após 1000 recomputes / GC reativo | Não localizado entre os seis commits nem na validação registrada. | Pendente |
-| Ciclo de Computed lança `StateError` e erro de observer não silencia os demais | Ciclos direto/indireto agora têm teste; snapshot de `9d80b55` protege contra mutação durante dispatch, mas não prova isolamento de erros. | Pendente |
+| Ciclo de Computed lança `StateError` e erro de observer não silencia os demais | Ciclos direto/indireto têm teste; UC-19.02 comprova fan-out isolado no dispatch imediato e flush, preservação de erros/stacks e limite de cascata síncrona. | Concluído |
 | Mudança de closure re-coleta dependências | `923808f` testa reentrância, não troca de closure; listener não reavalia em `didUpdateWidget`. | Pendente |
 | Troca de providers não derruba árvore montada | `4ba3e67` cobre leitura após dispose, não a troca de providers com widgets montados. | Pendente |
 | RN-08 na SPEC e mudança observável registrada no CHANGELOG | `3644636` registra RN-08 na SPEC; CHANGELOG/minor bump não foi incluído. | Parcial |
@@ -73,7 +73,7 @@ Tornar o núcleo reativo determinístico sob falha, sob mudança de closure e so
 
 - [ ] Teste diamante: efeito executa **1×** com valores finais consistentes (`4/6`), fora de batch.
 - [ ] `Computed` abandonado não fica inscrito na fonte (teste de 1000 recomputes = 0 após GC reativo).
-- [ ] Ciclo lança `StateError` descritivo; erro em um observer não silencia os outros.
+- [x] Ciclo lança `StateError` descritivo; erro em um observer não silencia os outros.
 - [ ] Mudança de closure re-coleta dependências (widget não fica "morto").
 - [ ] Troca de providers no escopo não crasha árvore montada.
 - [ ] Semântica formalizada na SPEC (RN-08); mudança observável registrada no CHANGELOG (minor).

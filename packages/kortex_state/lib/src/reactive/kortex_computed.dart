@@ -12,6 +12,34 @@ library;
 import 'kortex_observer.dart';
 import 'kortex_signal.dart';
 
+/// Preserves a compute failure when notifying its dependents also fails.
+class KortexComputedNotificationError implements Exception {
+  /// Captures the original compute error and the subsequent notification error.
+  const KortexComputedNotificationError({
+    required this.computeError,
+    required this.computeStackTrace,
+    required this.notificationError,
+    required this.notificationStackTrace,
+  });
+
+  /// Error thrown by the computation.
+  final Object computeError;
+
+  /// Original stack trace from the computation.
+  final StackTrace computeStackTrace;
+
+  /// Error raised while notifying dependents about the failed computation.
+  final Object notificationError;
+
+  /// Original stack trace from notification.
+  final StackTrace notificationStackTrace;
+
+  @override
+  String toString() =>
+      'KortexComputedNotificationError: compute failed: $computeError; '
+      'dependent notification failed: $notificationError';
+}
+
 /// Value computed from [compute], with cache and lazy invalidation.
 ///
 /// If [compute] throws, its error propagates, partial dependencies are removed
@@ -96,13 +124,22 @@ class KortexComputed<T> implements IKortexReadonlySignal<T>, IKortexObserver {
     try {
       _unsubscribeAll();
       next = _collect();
-    } catch (_) {
+    } catch (error, stackTrace) {
       _isDirty = true;
       _unsubscribeAll();
       // Let dependent retries run after this computation leaves its guard.
       _isComputing = false;
-      KortexTracker.notifyChange(this, _observers);
-      rethrow;
+      try {
+        KortexTracker.notifyChange(this, _observers);
+      } catch (notificationError, notificationStackTrace) {
+        throw KortexComputedNotificationError(
+          computeError: error,
+          computeStackTrace: stackTrace,
+          notificationError: notificationError,
+          notificationStackTrace: notificationStackTrace,
+        );
+      }
+      Error.throwWithStackTrace(error, stackTrace);
     } finally {
       _isComputing = false;
     }
