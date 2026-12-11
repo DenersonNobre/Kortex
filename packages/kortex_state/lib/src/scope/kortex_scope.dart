@@ -132,12 +132,15 @@ class _CapturedProvider extends KortexProvider<dynamic> {
 }
 
 class _KortexScopeState extends State<KortexScope> {
+  static const _disposedMessage = 'KortexScope used after dispose()';
+
   final Map<Type, Object?> _instances = {};
   final List<Type> _creationOrder = [];
   final List<Type> _resolving = [];
   late Map<Type, KortexProvider<dynamic>> _effective;
   late final _ScopeReader _reader;
   var _version = 0;
+  var _isDisposed = false;
 
   @override
   void initState() {
@@ -160,6 +163,7 @@ class _KortexScopeState extends State<KortexScope> {
 
   @override
   void dispose() {
+    _isDisposed = true;
     assert(() {
       KortexDebugLog.emit('[KortexScope] disposed');
       return true;
@@ -175,6 +179,7 @@ class _KortexScopeState extends State<KortexScope> {
   }
 
   T _resolve<T>() {
+    if (_isDisposed) throw StateError(_disposedMessage);
     final provider = _effective[T];
     if (provider != null) {
       return _materialize<T>(provider);

@@ -121,7 +121,33 @@ void main() {
 
       final error = tester.takeException();
       expect(error, isStateError);
-      expect(error.toString(), contains('circular'));
+      expect(error.toString(), contains('ServiceA -> ServiceB -> ServiceA'));
+    });
+
+    testWidgets('reader retido não recria dependência depois do dispose', (
+      tester,
+    ) async {
+      var creations = 0;
+      late IKortexScopeReader reader;
+
+      await tester.pumpWidget(
+        KortexScope(
+          providers: [
+            KortexProvider<ServiceA>(
+              create: (scope) {
+                reader = scope;
+                creations++;
+                return ServiceA();
+              },
+            ),
+          ],
+          child: const SizedBox(),
+        ),
+      );
+      await tester.pumpWidget(const SizedBox());
+
+      expect(() => reader.read<ServiceA>(), throwsStateError);
+      expect(creations, 1);
     });
 
     testWidgets('tipo ausente lança StateError com o tipo', (tester) async {
