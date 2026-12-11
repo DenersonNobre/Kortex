@@ -13,12 +13,22 @@ import 'kortex_disposable.dart';
 
 /// Receives the notification that a node was read or changed.
 ///
-/// Called at two moments: during dependency collection (inside
-/// `KortexTracker.runWithObserver`) and when changes are dispatched. Each
-/// observer distinguishes collection from invalidation by its own state.
+/// Called during dependency collection (inside `KortexTracker.runWithObserver`)
+/// and for dispatched changes when the observer does not implement
+/// [IKortexInvalidationObserver].
 abstract interface class IKortexObserver {
   /// Reacts to the read or change of [node].
   void onRead(IKortexReactiveNode node);
+}
+
+/// Observer with a distinct callback for dependency invalidation.
+///
+/// Tracking reads still call [IKortexObserver.onRead]; dispatched changes call
+/// [onInvalidate] so an observer can distinguish collection from notification.
+abstract interface class IKortexInvalidationObserver
+    implements IKortexObserver {
+  /// Reacts to the invalidation of [node].
+  void onInvalidate(IKortexReactiveNode node);
 }
 
 /// Observable source that manages subscribers and disposal.
@@ -44,7 +54,8 @@ class _TrackingFrame {
 
 /// Deduplicated queue of pending notifications (one notice per observer).
 class _PendingFlush {
-  final Map<IKortexObserver, IKortexReactiveNode> _entries = {};
+  final Map<IKortexObserver, IKortexReactiveNode> _entries =
+      Map<IKortexObserver, IKortexReactiveNode>.identity();
 
   /// Enqueues [observer] notified by [node] (the first node wins).
   void add(IKortexReactiveNode node, IKortexObserver observer) {
@@ -54,12 +65,20 @@ class _PendingFlush {
   /// Dispatches everything and empties the queue.
   void flush() {
     if (_entries.isEmpty) return;
-    final snapshot = Map.of(_entries);
+    final snapshot = Map<IKortexObserver, IKortexReactiveNode>.identity()
+      ..addAll(_entries);
     _entries.clear();
     KortexTracker._dispatchEntries(
       snapshot.entries.map((entry) => _Notification(entry.value, [entry.key])),
     );
   }
+}
+
+class _ScheduledEffect {
+  const _ScheduledEffect(this.node, this.run);
+
+  final IKortexReactiveNode node;
+  final void Function() run;
 }
 
 class _Notification {
@@ -92,14 +111,16 @@ class KortexObserverFailure {
   final StackTrace stackTrace;
 }
 
-/// Multiple observer failures, or observer failures combined with a cycle cap.
+/// Observer failures, a cycle cap, or a root effect failure from one dispatch.
 class KortexObserverDispatchError extends StateError {
   /// Creates an aggregate while preserving each error and stack trace.
   KortexObserverDispatchError({
     required this.failures,
     this.cycleError,
     this.cycleStackTrace,
-  }) : super(_dispatchErrorMessage(failures, cycleError));
+    this.rootError,
+    this.rootStackTrace,
+  }) : super(_dispatchErrorMessage(failures, cycleError, rootError));
 
   /// All observer failures from the complete dispatch cascade.
   final List<KortexObserverFailure> failures;
@@ -110,18 +131,29 @@ class KortexObserverDispatchError extends StateError {
   /// Stack trace for [cycleError].
   final StackTrace? cycleStackTrace;
 
+  /// Failure raised by an effect that started a dispatch cycle.
+  final Object? rootError;
+
+  /// Stack trace for [rootError].
+  final StackTrace? rootStackTrace;
+
   @override
   String toString() =>
       'KortexObserverDispatchError: ${failures.length} observer failure(s): '
       '$message'
-      '${cycleError == null ? '' : '; reentrant notification limit exceeded'}';
+      '${cycleError == null ? '' : '; reentrant notification limit exceeded'}'
+      '${rootError == null ? '' : '; root effect failed: $rootError'}';
 }
 
 String _dispatchErrorMessage(
   List<KortexObserverFailure> failures,
   Object? cycleError,
+  Object? rootError,
 ) {
   if (cycleError != null) return cycleError.toString();
+  if (rootError != null) {
+    return rootError is StateError ? rootError.message : rootError.toString();
+  }
   final firstError = failures.first.error;
   return firstError is StateError ? firstError.message : firstError.toString();
 }
@@ -139,6 +171,8 @@ class KortexTracker {
   static final List<_TrackingFrame> _frames = [];
   static final _PendingFlush _pending = _PendingFlush();
   static final List<_Notification> _dispatchQueue = [];
+  static final Map<IKortexObserver, _ScheduledEffect> _scheduledEffects =
+      Map<IKortexObserver, _ScheduledEffect>.identity();
   static var _batchDepth = 0;
   static var _isDispatching = false;
   static var _reentrantNotificationCount = 0;
@@ -176,6 +210,25 @@ class KortexTracker {
       return;
     }
     _dispatchNow(node, observers);
+  }
+
+  /// Queues an effect once per identity until all pending invalidations drain.
+  static void scheduleEffect(
+    IKortexObserver observer,
+    IKortexReactiveNode node,
+    void Function() run,
+  ) {
+    _scheduledEffects.putIfAbsent(observer, () => _ScheduledEffect(node, run));
+    if (!_isDispatching) _dispatchEntries(const []);
+  }
+
+  /// Runs an effect inside the same notification cycle as any writes it makes.
+  static void runEffect(void Function() run) {
+    if (_isDispatching) {
+      run();
+      return;
+    }
+    _processQueues(rootAction: run);
   }
 
   /// Groups mutations: observers are notified once when the outermost batch ends.
@@ -234,25 +287,61 @@ class KortexTracker {
       _reentrantNotificationCount += entries.length;
       return;
     }
+    if (_dispatchQueue.isEmpty && _scheduledEffects.isEmpty) return;
 
+    _processQueues();
+  }
+
+  static void _processQueues({void Function()? rootAction}) {
     _isDispatching = true;
     _reentrantNotificationCount = 0;
-    _initialNotificationsRemaining = entries.length;
+    _initialNotificationsRemaining = _dispatchQueue.length;
     final failures = <KortexObserverFailure>[];
     Object? cycleError;
     StackTrace? cycleStackTrace;
+    Object? rootError;
+    StackTrace? rootStackTrace;
     try {
-      while (_dispatchQueue.isNotEmpty) {
+      if (rootAction != null) {
+        try {
+          rootAction();
+        } catch (error, stackTrace) {
+          rootError = error;
+          rootStackTrace = stackTrace;
+        }
+      }
+      cycleError = _drainQueues(failures);
+      if (cycleError != null) cycleStackTrace = StackTrace.current;
+    } finally {
+      _isDispatching = false;
+      _dispatchQueue.clear();
+      _scheduledEffects.clear();
+      _reentrantNotificationCount = 0;
+      _initialNotificationsRemaining = 0;
+    }
+
+    _throwDispatchFailures(
+      failures,
+      cycleError,
+      cycleStackTrace,
+      rootError,
+      rootStackTrace,
+    );
+  }
+
+  static Object? _drainQueues(List<KortexObserverFailure> failures) {
+    while (_dispatchQueue.isNotEmpty || _scheduledEffects.isNotEmpty) {
+      if (_dispatchQueue.isNotEmpty) {
         if (_initialNotificationsRemaining == 0 &&
             _reentrantNotificationCount >
                 maxSynchronousNotificationIterations) {
-          cycleError = StateError(
+          final cycleError = StateError(
             'KortexTracker reentrant notification limit exceeded '
             '($maxSynchronousNotificationIterations)',
           );
-          cycleStackTrace = StackTrace.current;
           _dispatchQueue.clear();
-          break;
+          _scheduledEffects.clear();
+          return cycleError;
         }
 
         final notification = _dispatchQueue.removeAt(0);
@@ -261,7 +350,11 @@ class KortexTracker {
         }
         for (final observer in notification.observers) {
           try {
-            observer.onRead(notification.node);
+            if (observer case final IKortexInvalidationObserver invalidation) {
+              invalidation.onInvalidate(notification.node);
+            } else {
+              observer.onRead(notification.node);
+            }
           } catch (error, stackTrace) {
             failures.add(
               KortexObserverFailure(
@@ -273,34 +366,51 @@ class KortexTracker {
             );
           }
         }
+        continue;
       }
-    } finally {
-      _isDispatching = false;
-      _dispatchQueue.clear();
-      _reentrantNotificationCount = 0;
-      _initialNotificationsRemaining = 0;
-    }
 
-    _throwDispatchFailures(failures, cycleError, cycleStackTrace);
+      final observer = _scheduledEffects.keys.first;
+      final scheduled = _scheduledEffects.remove(observer)!;
+      try {
+        scheduled.run();
+      } catch (error, stackTrace) {
+        failures.add(
+          KortexObserverFailure(
+            observer: observer,
+            node: scheduled.node,
+            error: error,
+            stackTrace: stackTrace,
+          ),
+        );
+      }
+    }
+    return null;
   }
 
   static void _throwDispatchFailures(
     List<KortexObserverFailure> failures,
     Object? cycleError,
     StackTrace? cycleStackTrace,
+    Object? rootError,
+    StackTrace? rootStackTrace,
   ) {
-    if (failures.isEmpty && cycleError == null) return;
-    if (failures.length == 1 && cycleError == null) {
+    if (failures.isEmpty && cycleError == null && rootError == null) return;
+    if (failures.length == 1 && cycleError == null && rootError == null) {
       final failure = failures.single;
       Error.throwWithStackTrace(failure.error, failure.stackTrace);
     }
-    if (cycleError != null && failures.isEmpty) {
+    if (cycleError != null && failures.isEmpty && rootError == null) {
       Error.throwWithStackTrace(cycleError, cycleStackTrace!);
+    }
+    if (rootError != null && failures.isEmpty && cycleError == null) {
+      Error.throwWithStackTrace(rootError, rootStackTrace!);
     }
     throw KortexObserverDispatchError(
       failures: List.unmodifiable(failures),
       cycleError: cycleError,
       cycleStackTrace: cycleStackTrace,
+      rootError: rootError,
+      rootStackTrace: rootStackTrace,
     );
   }
 

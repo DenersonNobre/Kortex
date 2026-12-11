@@ -1,11 +1,11 @@
 /// Lazy derived value with cache (`KortexComputed`).
 ///
 /// SRP: derive a value from other nodes, recomputing only when read after a
-/// change (lazy + cache) and notifying downstream only when the derived value
-/// changes. It does NOT run side effects (that is `KortexEffect`) nor batch
+/// change (lazy + cache) and pushing invalidation downstream without eagerly
+/// recomputing. It does NOT run side effects (that is `KortexEffect`) nor batch
 /// notifications.
 ///
-/// Patterns: Lazy Evaluation + Cache with cascading invalidation.
+/// Patterns: Lazy Evaluation + Cache with push-pull invalidation.
 /// Dependencies: `dart:core` + the reactive layer (pure).
 library;
 
@@ -44,7 +44,8 @@ class KortexComputedNotificationError implements Exception {
 ///
 /// If [compute] throws, its error propagates, partial dependencies are removed
 /// and dependents become dirty. The next read retries the computation.
-class KortexComputed<T> implements IKortexReadonlySignal<T>, IKortexObserver {
+class KortexComputed<T>
+    implements IKortexReadonlySignal<T>, IKortexInvalidationObserver {
   /// Creates the derived value with [compute] and an optional [equals]
   /// (defaults to `==`).
   KortexComputed(T Function() compute, {KortexEquals<T>? equals})
@@ -95,6 +96,12 @@ class KortexComputed<T> implements IKortexReadonlySignal<T>, IKortexObserver {
   }
 
   @override
+  void onInvalidate(IKortexReactiveNode node) {
+    if (_isDisposed) return;
+    _invalidate();
+  }
+
+  @override
   void addObserver(IKortexObserver observer) {
     _observers.add(observer);
   }
@@ -102,6 +109,10 @@ class KortexComputed<T> implements IKortexReadonlySignal<T>, IKortexObserver {
   @override
   void removeObserver(IKortexObserver observer) {
     _observers.remove(observer);
+    if (_observers.isEmpty && !_isDisposed) {
+      _isDirty = true;
+      _unsubscribeAll();
+    }
   }
 
   @override
@@ -169,17 +180,16 @@ class KortexComputed<T> implements IKortexReadonlySignal<T>, IKortexObserver {
     final previous = _cached as T;
     if (_equals(previous, next)) return;
     _cached = next;
-    KortexTracker.notifyChange(this, _observers);
   }
 
-  /// Without observers: only marks dirty (recomputes lazily on read).
-  /// With observers: recomputes now and notifies downstream only if changed.
+  /// Pushes dirtiness without recomputing; downstream pulls the value on read.
   void _invalidate() {
+    _isDirty = true;
     if (_observers.isEmpty) {
-      _isDirty = true;
+      _unsubscribeAll();
       return;
     }
-    _recompute();
+    KortexTracker.notifyChange(this, _observers);
   }
 
   void _unsubscribeAll() {

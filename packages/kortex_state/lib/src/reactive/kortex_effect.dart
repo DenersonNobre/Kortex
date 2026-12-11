@@ -64,12 +64,12 @@ class KortexEffectExecutionError implements Exception {
 /// Reactive side effect with `onCleanup`, `debounce` and `dispose`.
 ///
 /// Runs on creation and is rescheduled on every dependency change
-/// (immediately or after [debounce]). Self-triggered notifications raised by
-/// the synchronous execution are ignored (`_isRunning` guard).
-class KortexEffect implements IKortexObserver, IKortexDisposable {
+/// (immediately or after [debounce]). Synchronous invalidations are queued,
+/// allowing self-writing effects to converge without recursive execution.
+class KortexEffect implements IKortexInvalidationObserver, IKortexDisposable {
   /// Creates and immediately runs the [effect].
   KortexEffect(this._effect, {this._debounce}) {
-    _run();
+    KortexTracker.runEffect(_run);
   }
 
   final KortexEffectCallback _effect;
@@ -78,7 +78,6 @@ class KortexEffect implements IKortexObserver, IKortexDisposable {
   Timer? _timer;
   KortexCleanup? _cleanup;
   var _isCollecting = false;
-  var _isRunning = false;
   var _isDisposed = false;
 
   @override
@@ -88,8 +87,13 @@ class KortexEffect implements IKortexObserver, IKortexDisposable {
       _deps.add(node);
       return;
     }
-    if (_isRunning) return;
-    _schedule();
+    KortexTracker.scheduleEffect(this, node, _schedule);
+  }
+
+  @override
+  void onInvalidate(IKortexReactiveNode node) {
+    if (_isDisposed) return;
+    KortexTracker.scheduleEffect(this, node, _schedule);
   }
 
   @override
@@ -105,13 +109,17 @@ class KortexEffect implements IKortexObserver, IKortexDisposable {
   }
 
   void _schedule() {
+    if (_isDisposed) return;
     final debounce = _debounce;
     if (debounce == null) {
       _rerun();
       return;
     }
     _cancelTimer();
-    _timer = Timer(debounce, _rerun);
+    _timer = Timer(debounce, () {
+      _timer = null;
+      KortexTracker.runEffect(_rerun);
+    });
   }
 
   void _rerun() {
@@ -122,7 +130,6 @@ class KortexEffect implements IKortexObserver, IKortexDisposable {
 
   void _run() {
     if (_isDisposed) return;
-    _isRunning = true;
     _isCollecting = true;
     try {
       _unsubscribeAll();
@@ -139,7 +146,6 @@ class KortexEffect implements IKortexObserver, IKortexDisposable {
       Error.throwWithStackTrace(error, stackTrace);
     } finally {
       _isCollecting = false;
-      _isRunning = false;
     }
   }
 

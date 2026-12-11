@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kortex/src/reactive/reactive.dart';
 
@@ -28,6 +30,15 @@ class _ThrowingProbe implements IKortexObserver {
 
   @override
   void onRead(IKortexReactiveNode node) => throw error;
+}
+
+class _CallbackObserver implements IKortexObserver {
+  _CallbackObserver(this._callback);
+
+  final void Function(IKortexReactiveNode node) _callback;
+
+  @override
+  void onRead(IKortexReactiveNode node) => _callback(node);
 }
 
 class _CountingSignal<T> extends KortexSignal<T> {
@@ -93,19 +104,85 @@ void main() {
       expect(runs, 1);
     });
 
-    test('só notifica quando o derivado muda (equals)', () {
+    test('invalida sem recomputar e mantém o cache quando equals aprova', () {
       final source = KortexSignal(5);
-      final tens = KortexComputed(() => source.value ~/ 10);
+      var runs = 0;
+      final tens = KortexComputed(() {
+        runs++;
+        return source.value ~/ 10;
+      });
       final probe = _Probe();
       KortexTracker.runWithObserver(probe, () => tens.value);
       probe.reads = 0;
 
       source.value = 9;
-      expect(probe.reads, 0);
+      expect(probe.reads, 1);
+      expect(runs, 1);
+      expect(tens.value, 0);
+      expect(runs, 2);
 
       source.value = 15;
-      expect(probe.reads, 1);
+      expect(probe.reads, 2);
+      expect(runs, 2);
       expect(tens.value, 1);
+      expect(runs, 3);
+    });
+
+    test(
+      'desinscreve da fonte quando perde o último observer e atualiza ao reler',
+      () {
+        final source = _CountingSignal(1);
+        var runs = 0;
+        final computed = KortexComputed(() {
+          runs++;
+          return source.value * 2;
+        });
+        final effect = KortexEffect((_) {
+          computed.value;
+        });
+
+        expect(runs, 1);
+        expect(source.observerAdds, 1);
+
+        effect.dispose();
+        expect(source.observerRemovals, 1);
+
+        source.value = 2;
+        expect(runs, 1);
+
+        expect(computed.value, 4);
+        expect(runs, 2);
+      },
+    );
+
+    test('1000 computeds não recomputam após descarte dos observers', () {
+      final source = _CountingSignal(1);
+      final counts = List<int>.filled(1000, 0);
+      final computeds = List.generate(
+        counts.length,
+        (index) => KortexComputed(() {
+          counts[index]++;
+          return source.value * 2;
+        }),
+      );
+      final effects = computeds
+          .map((computed) => KortexEffect((_) => computed.value))
+          .toList();
+
+      for (final effect in effects) {
+        effect.dispose();
+      }
+
+      expect(counts, everyElement(1));
+      expect(source.observerAdds, 1000);
+      expect(source.observerRemovals, 1000);
+
+      source.value = 2;
+      expect(counts, everyElement(1));
+
+      expect(computeds.first.value, 4);
+      expect(counts.first, 2);
+      expect(counts.skip(1), everyElement(1));
     });
 
     test('preserva o snapshot de observers se o computed for descartado ao notificar', () {
@@ -205,9 +282,10 @@ void main() {
 
       source.value = 2;
 
-      expect(runs, 2);
       expect(probe.reads, 1);
+      expect(runs, 1);
       expect(sum.value, 4);
+      expect(runs, 2);
     });
 
     test(
@@ -225,16 +303,7 @@ void main() {
 
         expect(outer.value, 2);
 
-        expect(
-          () => source.value = 2,
-          throwsA(
-            isA<StateError>().having(
-              (error) => error.message,
-              'message',
-              'mid-chain failure',
-            ),
-          ),
-        );
+        expect(() => source.value = 2, returnsNormally);
         expect(
           () => outer.value,
           throwsA(
@@ -245,12 +314,12 @@ void main() {
             ),
           ),
         );
-        expect(source.observerRemovals, 3);
+        expect(source.observerRemovals, 2);
 
         source.value = 3;
-        expect(attempts, 3);
+        expect(attempts, 2);
         expect(outer.value, 6);
-        expect(attempts, 4);
+        expect(attempts, 3);
       },
     );
 
@@ -326,8 +395,10 @@ void main() {
       KortexTracker.runWithObserver(probe, () => outer.value);
       probe.reads = 0;
 
+      expect(() => source.value = 2, returnsNormally);
+      expect(probe.reads, 1);
       expect(
-        () => source.value = 2,
+        () => outer.value,
         throwsA(
           isA<StateError>().having(
             (error) => error.message,
@@ -336,7 +407,6 @@ void main() {
           ),
         ),
       );
-      expect(probe.reads, 1);
     });
 
     test('preserva falha do compute e falha do observer com seus stacks', () {
@@ -354,19 +424,23 @@ void main() {
       expect(computed.value, 1);
       shouldFail = true;
 
-      Object? thrown;
-      try {
-        computed.onRead(source);
-      } catch (error) {
-        thrown = error;
-      }
-
-      expect(thrown, isA<KortexComputedNotificationError>());
-      final notificationError = thrown as KortexComputedNotificationError;
-      expect(notificationError.computeError, same(computeFailure));
-      expect(notificationError.computeStackTrace, isA<StackTrace>());
-      expect(notificationError.notificationError, same(observerFailure));
-      expect(notificationError.notificationStackTrace, isA<StackTrace>());
+      expect(() => source.value = 2, throwsA(same(observerFailure)));
+      expect(
+        () => computed.value,
+        throwsA(
+          isA<KortexComputedNotificationError>()
+              .having(
+                (error) => error.computeError,
+                'computeError',
+                same(computeFailure),
+              )
+              .having(
+                (error) => error.notificationError,
+                'notificationError',
+                same(observerFailure),
+              ),
+        ),
+      );
     });
 
     test('preserva compute e observer no dispatch da invalidação', () {
@@ -381,22 +455,22 @@ void main() {
       computed.addObserver(_ThrowingProbe(observerFailure));
       expect(computed.value, 1);
 
-      Object? thrown;
-      try {
-        source.value = 2;
-      } catch (error) {
-        thrown = error;
-      }
-
-      expect(thrown, isA<KortexObserverDispatchError>());
-      final failures = (thrown as KortexObserverDispatchError).failures;
+      expect(() => source.value = 2, throwsA(same(observerFailure)));
       expect(
-        failures.map((failure) => failure.error),
-        containsAll([computeFailure, observerFailure]),
-      );
-      expect(
-        failures.every((failure) => failure.stackTrace.toString().isNotEmpty),
-        isTrue,
+        () => computed.value,
+        throwsA(
+          isA<KortexComputedNotificationError>()
+              .having(
+                (error) => error.computeError,
+                'computeError',
+                same(computeFailure),
+              )
+              .having(
+                (error) => error.notificationError,
+                'notificationError',
+                same(observerFailure),
+              ),
+        ),
       );
     });
 
@@ -456,6 +530,48 @@ void main() {
 
       source.value = 2;
       expect(runs, 2);
+    });
+
+    for (final batched in [false, true]) {
+      test(
+        'diamante ${batched ? 'em' : 'fora de'} batch executa uma vez com valores finais',
+        () {
+          final source = KortexSignal(1);
+          final left = KortexComputed(() => source.value * 2);
+          final right = KortexComputed(() => source.value * 3);
+          final observed = <(int, int)>[];
+          final effect = KortexEffect((_) {
+            observed.add((left.value, right.value));
+          });
+          addTearDown(effect.dispose);
+
+          if (batched) {
+            kortexBatch(() => source.value = 2);
+          } else {
+            source.value = 2;
+          }
+
+          expect(observed, [(2, 3), (4, 6)]);
+        },
+      );
+    }
+
+    test('effect deduplica invalidações recebidas pelos dois ramos', () {
+      final source = KortexSignal(1);
+      final left = KortexComputed(() => source.value * 2);
+      final right = KortexComputed(() => source.value * 3);
+      var runs = 0;
+      var finalValues = (0, 0);
+      final effect = KortexEffect((_) {
+        runs++;
+        finalValues = (left.value, right.value);
+      });
+      addTearDown(effect.dispose);
+
+      source.value = 2;
+
+      expect(runs, 2);
+      expect(finalValues, (4, 6));
     });
 
     test('falha remove todas as dependencias coletadas na reexecucao', () {
@@ -555,17 +671,18 @@ void main() {
       expect(log, ['run', 'cleanup', 'run']);
     });
 
-    test('ignora autoescrita síncrona do próprio sinal', () {
-      final counter = KortexSignal(0);
-      var runs = 0;
-      KortexEffect((_) {
-        runs++;
-        counter.value = counter.value + 1;
-      });
+    test(
+      'autoescrita síncrona do próprio sinal converge até o valor final',
+      () {
+        final counter = KortexSignal(0);
+        final effect = KortexEffect((_) {
+          if (counter.value < 3) counter.value = counter.value + 1;
+        });
+        addTearDown(effect.dispose);
 
-      expect(runs, 1);
-      expect(counter.value, 1);
-    });
+        expect(counter.value, 3);
+      },
+    );
 
     test('limita ciclo síncrono e permite cleanup dos efeitos após falha', () {
       final left = KortexSignal(0);
@@ -661,5 +778,38 @@ void main() {
 
       expect(runs, 1);
     });
+
+    test(
+      'não cria timer de debounce se o effect foi descartado na fila',
+      () async {
+        final source = KortexSignal(1);
+        var runs = 0;
+        late final KortexEffect effect;
+        effect = KortexEffect((_) {
+          source.value;
+          runs++;
+        }, debounce: const Duration(milliseconds: 1));
+        source.addObserver(_CallbackObserver((_) => effect.dispose()));
+
+        var createdTimers = 0;
+        try {
+          runZoned(
+            () => source.value = 2,
+            zoneSpecification: ZoneSpecification(
+              createTimer: (self, parent, zone, duration, callback) {
+                createdTimers++;
+                return parent.createTimer(zone, duration, callback);
+              },
+            ),
+          );
+
+          expect(createdTimers, 0);
+        } finally {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+
+        expect(runs, 1);
+      },
+    );
   });
 }
