@@ -13,26 +13,18 @@ manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
 ## Estado real (verificado em 2026-12-11)
 
-- `EPIC15` e `EPIC16` concluídos com CI verde ×2 (`940bbd5`).
-- `EPIC17` (Integridade de Dados, escopo 17.01–17.04) **concluído localmente, sem push**:
-  - 17.02 `32d1f5b` AsyncCache (geração monotônica) — core 112/112.
-  - 17.04 `ff83c40`+`15877f6` REST (resource validado, body malformado, TimeoutFailure, doc ClientStack) — 35/35.
-  - 17.01 `d4edb23` Supabase (paginação determinística `(updated_at,id)`, cursor composto, falha segura) — 50/50.
-  - 17.03 `34966af` Firestore (sem rewrap, ValidationFailure, where/limit nativo) — 32/32.
-  Analyze/format limpos nos 4 pacotes afetados.
-- Follow-ups fatiados (descobertos na validação): `UC-17.05` keyset pagination (offset drift, Supabase) e
-  `UC-17.06` cursor/startAfter Firestore + extensão `Paginate`.
-- Débitos mortos: D-01, D-03, D-04, D-05, D-06, D-08, D-10, D-11, D-12 (D-06/D-08/D-10 no EPIC17).
-  Pendentes: D-02, D-07, D-09, D-13..D-17 (EPIC18..EPIC21).
+- Ordem do PO para `EPIC19`: seis UCs concluídos localmente em commits separados; pacote `kortex_state` com analyze limpo, 113/113 testes e format com 46 arquivos / 0 alterações. Sem push.
+- A ordem do PO usa os mesmos IDs de uma matriz canônica diferente, com oito UCs. A EPIC e seu DoD permanecem abertos até reconciliação explícita; detalhes em `docs/plan/epics/epic-19-nucleo-reativo-robusto.md` e `docs/plan/state/UC-CURRENT.md`.
+- Trabalho concorrente da `EPIC18` permanece fora do escopo desta execução.
 
 ## Próximo passo acionável
 
-1. Gate local EPIC17 (mesmo loop do CI) nos pacotes afetados + **push único** do fechamento;
-   conferir CI verde ×2. Depois `EPIC18` (Contratos & Semântica).
+1. Reconciliar com o PO a ordem de seis UCs e a matriz canônica de oito antes de marcar o DoD da EPIC19.
+2. Executar qualquer escopo canônico remanescente e o gate local; push somente sob pedido explícito do PO.
 
 ## Travas vivas
 
-- Nenhuma bloqueante.
+- Divergência entre a ordem de execução da EPIC19 e a matriz canônica; não declarar fechamento até resolvê-la.
 
 ## Regras (não apagar ao instanciar)
 

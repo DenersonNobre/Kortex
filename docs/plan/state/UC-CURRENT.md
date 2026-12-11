@@ -1,20 +1,14 @@
 # UC-CURRENT — Estado da Fatia Corrente
 
-- **Estado**: `EPIC17` (escopo 17.01–17.04) concluído localmente em 2026-12-11; **sem push**.
-  Nenhum claim ativo (UC-17.01/17.03/17.04 liberados). Branch `main` à frente do remoto.
-- **Última conclusão**:
-  - `UC-17.02` `32d1f5b` (AsyncCache geração monotônica) — core 112/112.
-  - `UC-17.04` core `ff83c40` + rest `15877f6` — REST 35/35.
-  - `UC-17.01` `d4edb23` — Supabase 50/50 (paginação + cursor composto + falha segura).
-  - `UC-17.03` `34966af` — Firebase 32/32 (sem rewrap, validação, where/limit nativo).
-- **Pendências descobertas (fatiadas, não bloqueiam fechamento 17.01–17.04)**:
-  - `UC-17.05` keyset pagination Supabase (offset drift) — `docs/plan/epics/epic-17-integridade-dados.md`.
-  - `UC-17.06` cursor/startAfter Firestore + extensão `Paginate` no core.
-- **Ao retomar**: `CHECKPOINT.md` → este arquivo → código. Próximo passo: gate local do EPIC17
-  (analyze/test/format nos pacotes afetados: core, rest, supabase, firebase) e **push único** do
-  fechamento do épico; depois conferir CI verde ×2 nos remotos.
-- **Regra de push em vigor (PO)**: commits locais por UC sob claim; push único por fechamento
-  de épico com gate local prévio (mesmo loop do CI).
-- **P2 backlog (não bloqueante)**: dedup `_asciiZero` em `digits.dart`; doc alfabeto maiúsculo em
-  `CnpjValidator.validate`; follow-up `KortexMaskedBrField` (cursor no meio); param `context`→`scope`
-  no `create` do `page_template`; `KortexExitCodes.success` em vez de literal `0`.
+- **Estado**: os seis UCs da ordem do PO para `EPIC19` foram concluídos localmente em 2026-12-11; **sem push**.
+- **Commits**:
+  - `UC-19.01` `9d80b55` — regressão de observers durante dispose.
+  - `UC-19.02` `3102150` — fan-out com dependência idempotente.
+  - `UC-19.03` `4ba3e67` — erro explícito ao ler scope descartado.
+  - `UC-19.04` `8fa0402` — unsubscribe do Effect garantido por `finally`.
+  - `UC-19.05` `3644636` — propagação de erro em Computed + RN-08.
+  - `UC-19.06` `923808f` — reconciliação reentrante do Selector.
+- **Gate `kortex_state`**: `flutter analyze` sem issues; `flutter test` 113/113; `dart format --output=none lib test` — 46 arquivos, 0 alterados.
+- **Bloqueio de fechamento**: a ordem recebida reutiliza IDs com semântica diferente da matriz canônica de oito UCs em `epic-19-nucleo-reativo-robusto.md`. Não marcar DoD nem declarar EPIC fechada até reconciliação do PO.
+- **Ao retomar**: ler `CHECKPOINT.md` → este arquivo → epic/código; resolver a divergência e executar o escopo restante, se confirmado.
+- **Push**: proibido sem pedido explícito do PO; a ordem atual exige push único só após fechamento com gate verde.

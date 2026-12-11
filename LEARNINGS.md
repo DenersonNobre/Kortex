@@ -348,6 +348,15 @@
 - **Higiene mantida**: 	rack() em todo probe/router/signal + dispose no corpo do teste e ddTearDown de backup; xample/ usa kortex hosted.
 - **Ponteiro transversal**: núcleos agnósticos desta sessão (semântica de observer declarativo do go_router, ordem do pipeline de redirect, xample/ fora do workspace) promovidos a ~/.agents/rules/topics/flutter.md; aqui fica só o registro das decisões do Kortex.
 
+## 2026-12-11 — EPIC19: observers, falhas em Computed e reentrância no Selector
+
+- Snapshot da coleção de observers antes da emissão impede modificação concorrente quando um observer é removido durante o dispatch; o teste de regressão também preserva o fan-out.
+- `Set` torna a inscrição por dependência idempotente; teste de leituras repetidas verifica que o fan-out não duplica.
+- Reader retido não deve materializar dependências depois do descarte do `KortexScope`; ciclos entre providers irmãos devem continuar falhando com `StateError` descritivo.
+- Cleanup do `KortexEffect` deve remover subscriptions em `finally`, mesmo se o callback de cleanup lançar.
+- Falha em `KortexComputed` não pode deixar cache ou dependências parciais válidas: propagar a exceção, invalidar dependentes e permitir retry.
+- Se o builder do `KortexSelector` altera uma dependência lida no próprio build, reconciliar a seleção depois do frame evita manter UI obsoleta. `KortexStore` não existe em `kortex_state`; não inventar um tipo para satisfazer uma referência ausente.
+
 ## 2026-12-11 — EPIC17 (Integridade de Dados, 17.01-17.04)
 
 - **Offset pagination corrige truncamento, mas não drift**: etchUpdatedSince paginado por ange() + avanço pelo tamanho real da página elimina perda por cap do servidor (D-10). Mas paginação por offset NÃO é snapshot: mutação/remoção durante o pull desloca linhas e pode pular registro (fica antes do cursor salvo). Mitigação imediata = upsert idempotente + resync completo; garantia real = keyset pagination por (updated_at,id) (UC-17.05).
