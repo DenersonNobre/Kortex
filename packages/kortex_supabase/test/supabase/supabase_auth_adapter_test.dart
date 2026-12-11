@@ -96,9 +96,11 @@ void main() {
 
       final result = await adapter.signIn(email: 'a@b.com', password: 'secret');
 
+      final k.IAuthPort port = adapter;
+      expect(port, isA<k.IAuthPort>());
       expect(
         result,
-        isA<k.Success<String, String>>().having(
+        isA<k.Success<String, k.IFailure>>().having(
           (r) => r.value,
           'value',
           'uid-1',
@@ -111,7 +113,14 @@ void main() {
 
       final result = await adapter.signIn(email: 'a@b.com', password: 'secret');
 
-      expect(result, const k.Failure<String, String>('User not returned.'));
+      expect(
+        result.getOrNullFailure(),
+        isA<k.UnauthorizedFailure>().having(
+          (f) => f.message,
+          'message',
+          'User not returned.',
+        ),
+      );
     });
 
     test('retorna Failure(e.message) quando AuthException é lançada', () async {
@@ -121,10 +130,10 @@ void main() {
 
       expect(
         result,
-        isA<k.Failure<String, String>>().having(
-          (r) => r.value,
-          'value',
-          'Credenciais inválidas',
+        isA<k.Failure<String, k.IFailure>>().having(
+          (r) => r.value.message,
+          'message',
+          contains('Credenciais inválidas'),
         ),
       );
     });
@@ -134,9 +143,9 @@ void main() {
 
       final result = await adapter.signIn(email: 'a@b.com', password: 'secret');
 
-      expect(result, isA<k.Failure<String, String>>());
+      expect(result, isA<k.Failure<String, k.IFailure>>());
       expect(
-        (result as k.Failure<String, String>).value,
+        (result as k.Failure<String, k.IFailure>).value.message,
         contains('falha de rede'),
       );
     });
@@ -150,7 +159,7 @@ void main() {
 
       expect(
         result,
-        isA<k.Success<String, String>>().having(
+        isA<k.Success<String, k.IFailure>>().having(
           (r) => r.value,
           'value',
           'uid-2',
@@ -163,7 +172,14 @@ void main() {
 
       final result = await adapter.signUp(email: 'a@b.com', password: 'secret');
 
-      expect(result, const k.Failure<String, String>('User not returned.'));
+      expect(
+        result.getOrNullFailure(),
+        isA<k.UnauthorizedFailure>().having(
+          (f) => f.message,
+          'message',
+          'User not returned.',
+        ),
+      );
     });
 
     test('retorna Failure(e.message) quando AuthException é lançada', () async {
@@ -173,10 +189,10 @@ void main() {
 
       expect(
         result,
-        isA<k.Failure<String, String>>().having(
-          (r) => r.value,
-          'value',
-          'Email já cadastrado',
+        isA<k.Failure<String, k.IFailure>>().having(
+          (r) => r.value.message,
+          'message',
+          contains('Email já cadastrado'),
         ),
       );
     });
@@ -186,8 +202,11 @@ void main() {
 
       final result = await adapter.signUp(email: 'a@b.com', password: 'secret');
 
-      expect(result, isA<k.Failure<String, String>>());
-      expect((result as k.Failure<String, String>).value, contains('timeout'));
+      expect(result, isA<k.Failure<String, k.IFailure>>());
+      expect(
+        (result as k.Failure<String, k.IFailure>).value.message,
+        contains('timeout'),
+      );
     });
   });
 

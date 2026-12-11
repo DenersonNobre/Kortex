@@ -78,8 +78,10 @@ void main() {
       expect(adapter.currentUserId, isNull);
       final result = await adapter.signIn(email: 'a@b.com', password: '123');
 
-      expect(result, isA<Success<String, String>>());
-      expect((result as Success<String, String>).value, 'uid-123');
+      final IAuthPort port = adapter;
+      expect(port, isA<IAuthPort>());
+      expect(result, isA<Success<String, IFailure>>());
+      expect((result as Success<String, IFailure>).value, 'uid-123');
       expect(adapter.currentUserId, 'uid-123');
     });
 
@@ -89,10 +91,10 @@ void main() {
 
       final result = await adapter.signIn(email: 'a@b.com', password: 'wrong');
 
-      expect(result, isA<Failure<String, String>>());
+      expect(result, isA<Failure<String, IFailure>>());
       expect(
-        (result as Failure<String, String>).value,
-        'Credenciais inválidas',
+        (result as Failure<String, IFailure>).value.message,
+        contains('Credenciais inválidas'),
       );
     });
 
@@ -102,7 +104,7 @@ void main() {
 
       final result = await adapter.signIn(email: 'a@b.com', password: '123');
 
-      expect(result, isA<Failure<String, String>>());
+      expect(result, isA<Failure<String, IFailure>>());
     });
 
     test('signUp retorna Success e signOut limpa sessão', () async {
@@ -110,7 +112,7 @@ void main() {
       final adapter = FirebaseAuthAdapter(auth);
 
       final result = await adapter.signUp(email: 'new@b.com', password: '123');
-      expect((result as Success<String, String>).value, 'uid-456');
+      expect((result as Success<String, IFailure>).value, 'uid-456');
 
       await adapter.signOut();
       expect(auth.signedOut, isTrue);

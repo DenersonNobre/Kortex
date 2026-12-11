@@ -24,7 +24,7 @@ Estender para **Auth, Sync e falhas** o DIP que a porta `ICrudDataSource` já en
 | ID | Título | Dependências | Fonte | Status |
 | :--- | :--- | :--- | :--- | :---: |
 | **UC-18.01** | `ResultGuard` no core: captura `(error, stackTrace)`, `UnexpectedFailure` como fallback, mappers por backend (`23505`→Conflict, `permission-denied`→Unauthorized, `SQLITE_CONSTRAINT`→Conflict) | `EPIC17` | P0-3 | `Concluído` |
-| **UC-18.02** | `IAuthPort` no core; adapters Supabase/Firebase migram para `IResult<_, IFailure>` (Unauthorized/Validation/Network) | `UC-18.01` | P0-2a, G1 | `Pendente` |
+| **UC-18.02** | `IAuthPort` no core; adapters Supabase/Firebase migram para `IResult<_, IFailure>` (Unauthorized/Validation/Network) | `UC-18.01` | P0-2a, G1 | `Concluído` |
 | **UC-18.03** | `ISyncCursorStore` + algoritmo genérico de sync parametrizado por `fetchUpdatedSince`/`upsert`; elimina cópia Supabase/Firebase; soft-delete unificado | `UC-18.01`, `UC-17.01` | P0-2b, P1-8, G2 | `Pendente` |
 | **UC-18.04** | Contrato de escrita unificado (`WriteResult`); bootstrap `IResult<bool, IFailure>` em ambos; exceções cruas do `onRows`/`saveCursor` viram `Result` | `UC-18.01` | P1-9, P2-2, E6, E8 | `Pendente` |
 | **UC-18.05** | Deprecar adapters legacy (`SupabasePostgrestAdapter`, `FirestoreAdapter`) apontando para a porta CRUD | `UC-18.02`, `UC-18.03` | G4, P2-5b | `Pendente` |

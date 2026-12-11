@@ -1,57 +1,59 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:kortex_core/kortex_core.dart' as k;
 
-final class FirebaseAuthAdapter {
+import 'firebase_failure_mapper.dart';
+
+final class FirebaseAuthAdapter implements k.IAuthPort {
   const FirebaseAuthAdapter(this._auth);
 
   final FirebaseAuth _auth;
 
+  @override
   String? get currentUserId => _auth.currentUser?.uid;
 
+  @override
   Stream<String?> get onAuthStateChanged =>
       _auth.authStateChanges().map((u) => u?.uid);
 
-  Future<k.IResult<String, String>> signIn({
+  @override
+  Future<k.IResult<String, k.IFailure>> signIn({
     required String email,
     required String password,
-  }) async {
-    try {
-      final credential = await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      final uid = credential.user?.uid;
-      if (uid == null) {
-        return const k.Failure('User not returned.');
-      }
-      return k.Success(uid);
-    } on FirebaseAuthException catch (e) {
-      return k.Failure(e.message ?? e.code);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
-  }
+  }) => _guard(() async {
+    final credential = await _auth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    return _requireUid(credential.user?.uid);
+  });
 
-  Future<k.IResult<String, String>> signUp({
+  @override
+  Future<k.IResult<String, k.IFailure>> signUp({
     required String email,
     required String password,
-  }) async {
-    try {
-      final credential = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      final uid = credential.user?.uid;
-      if (uid == null) {
-        return const k.Failure('User not returned.');
-      }
-      return k.Success(uid);
-    } on FirebaseAuthException catch (e) {
-      return k.Failure(e.message ?? e.code);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
-  }
+  }) => _guard(() async {
+    final credential = await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    return _requireUid(credential.user?.uid);
+  });
 
+  @override
   Future<void> signOut() => _auth.signOut();
+
+  Future<k.IResult<String, k.IFailure>> _guard(
+    Future<String> Function() action,
+  ) => k.ResultGuard.run(
+    action,
+    mappers: const [FirebaseFailureMapper.map],
+    context: 'Firebase auth',
+  );
+
+  String _requireUid(String? uid) {
+    if (uid == null) {
+      throw const k.UnauthorizedFailure('User not returned.');
+    }
+    return uid;
+  }
 }
