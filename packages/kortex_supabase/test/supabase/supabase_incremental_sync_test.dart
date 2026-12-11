@@ -51,6 +51,55 @@ final class _FakePostgrestTransformBuilder<T> extends Fake
   }
 }
 
+/// Minimal paged builder: records no ordering but slices by the inclusive range
+/// so the adapter's pagination loop terminates on an empty page.
+// ignore: must_be_immutable
+final class _FakePostgrestPagedListBuilder extends Fake
+    implements PostgrestTransformBuilder<PostgrestList> {
+  _FakePostgrestPagedListBuilder(this._rows, this._error);
+
+  final List<Map<String, dynamic>> _rows;
+  final Object? _error;
+  int _from = 0;
+  int _to = -1;
+
+  @override
+  PostgrestTransformBuilder<PostgrestList> order(
+    String column, {
+    bool ascending = false,
+    bool nullsFirst = false,
+    String? referencedTable,
+  }) {
+    return this;
+  }
+
+  @override
+  PostgrestTransformBuilder<PostgrestList> range(
+    int from,
+    int to, {
+    String? referencedTable,
+  }) {
+    _from = from;
+    _to = to;
+    return this;
+  }
+
+  @override
+  Future<R> then<R>(
+    FutureOr<R> Function(PostgrestList value) onValue, {
+    Function? onError,
+  }) {
+    final error = _error;
+    if (error != null) {
+      return Future<PostgrestList>.error(error).then(onValue, onError: onError);
+    }
+    final start = _from.clamp(0, _rows.length);
+    final endExclusive = (_to + 1).clamp(start, _rows.length);
+    final page = _rows.sublist(start, endExclusive);
+    return Future<PostgrestList>.value(page).then(onValue, onError: onError);
+  }
+}
+
 final class _FakePostgrestFilterBuilder<T> extends Fake
     implements PostgrestFilterBuilder<T> {
   _FakePostgrestFilterBuilder({
@@ -69,6 +118,19 @@ final class _FakePostgrestFilterBuilder<T> extends Fake
   PostgrestFilterBuilder<T> gte(String column, Object value) {
     _onGte?.call(column, value);
     return this;
+  }
+
+  @override
+  PostgrestTransformBuilder<T> order(
+    String column, {
+    bool ascending = false,
+    bool nullsFirst = false,
+    String? referencedTable,
+  }) {
+    return _FakePostgrestPagedListBuilder(
+      List<Map<String, dynamic>>.from((_listResult as List?) ?? const []),
+      _error,
+    ) as PostgrestTransformBuilder<T>;
   }
 
   @override
