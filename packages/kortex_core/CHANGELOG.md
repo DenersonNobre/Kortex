@@ -1,5 +1,10 @@
 # Changelog — kortex_core
 
+## [Unreleased]
+
+### Fixed
+- `AsyncCache`: a load superseded by `invalidate()` while in progress no longer repopulates the cache. The cache now tracks a monotonic generation, so an invalidated entry can only be replaced by a load started after the invalidation (UC-17.02).
+
 ## [0.1.2] - 2026-12-08
 
 ### Added
