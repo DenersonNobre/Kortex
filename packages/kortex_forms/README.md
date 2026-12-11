@@ -24,3 +24,8 @@ if (form.validate()) {
 
 - **When to use**: reactive forms with synchronous validation, `dirty`/`touched` tracking, and safe `reset()` (including nullable fields).
 - **When NOT to use**: domain business rules or aggregate invariants (those belong in the domain layer, not in UI validators).
+
+
+## Validation Scope (Sync-Only)
+
+`kortex_forms` validators (`KortexField` / `KortexForm`) are intentionally synchronous. Asynchronous checks (e.g., server-side uniqueness) belong in the controller layer via `KortexCommand` / `KortexResource` so field validation stays deterministic and free of race conditions.
