@@ -127,7 +127,7 @@ Para assegurar previsibilidade, minimalismo e isolamento explícito na árvore d
 | Métrica / Indicador | Linha de Base | Meta do Produto (Target) |
 | --- | --- | --- |
 | **Conformidade Estática (`flutter analyze`)** | N/A (novo pacote) | **0 warnings / 0 erros sob `flutter_lints`** |
-| **Dependências Externas (`dependencies`)** | Pacotes de terceiros | **0 dependências externas (apenas `sdk: flutter`)** |
+| **Dependências Externas nos Pacotes-Núcleo** | Pacotes de terceiros em `kortex`/`kortex_core` | **0 dependências externas no núcleo (`sdk: flutter` / Dart puro); adaptadores isolam terceiros** |
 | **Cobertura de Cenários Críticos em Testes** | 0% | **100% dos cenários críticos cobertos**: `Signal` (`equals`, `peek`), `Computed`, `Effect` (`onCleanup`, `debounce`), `Batch`, `Untracked`, `Resource` (`previousValue`, race condition/erro), `StreamResource` (emissão/cancelamento), `Command` (reentrância), `DisposeBag`, `IKortexController`, `Scope` (aninhado, irmãos, ciclo, `lazy`, `.value`, `capture`, `overrides`, `dispose`), `IKortexPage`, `Watch` (`child`), `Selector`, `Listener`, `ResourceBuilder` e pontes `toKortexSignal()` / `toListenable()` |
 | **Exemplo Funcional** | N/A | **App de exemplo com `StatelessWidget` (`IKortexPage`), `IKortexController`, repository/datasource registrados em `KortexScope`, `KortexCommand`, `KortexResource` e `KortexListener` sem dependências externas** |
 

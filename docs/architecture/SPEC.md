@@ -367,7 +367,11 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 
 ## 7. Requisitos Não-Funcionais (NFRs Mensuráveis)
 
-- **NFR-01 (Dependências)**: 0 dependências externas em `pubspec.yaml` (apenas `flutter: sdk: flutter`).
+- **NFR-01 (Dependências por Camada)**: 0 dependências externas de terceiros nos pacotes-núcleo (`kortex` / `kortex_state`, `kortex_core`, `kortex_br`, `kortex_widgets`). Pacotes adaptadores (`kortex_rest`, `kortex_sqlite`, `kortex_supabase`, `kortex_firebase`, `kortex_persist`, `kortex_router`) encapsulam dependências externas na borda sem contaminar o núcleo.
+- **Aplicação das Invariantes (`INV-01`..`INV-08`) por Pacote**:
+  - `INV-01`..`INV-07`: obrigatórias em `kortex` (`kortex_state`).
+  - `INV-08` (convenção `I-`): obrigatória em `kortex` (`kortex_state`) e recomendada para novas portas/abstrações do ecossistema (ver `UC-20.03` / `D-09`).
+  - `DIP` / `ResultGuard` / `IFailure`: obrigatórias em `kortex_core` e nos adaptadores (`kortex_supabase`, `kortex_firebase`, `kortex_rest`, `kortex_sqlite`).
 - **NFR-02 (Conformidade Estática)**: 0 erros e 0 warnings em `flutter analyze` sob `flutter_lints`.
 - **NFR-03 (Pureza de Camada)**: 0 imports de `package:flutter/widgets.dart` ou referências a `BuildContext` em `lib/src/reactive/`; `package:flutter/foundation.dart` pode ser usado exclusivamente para metadados de compilação como `@mustCallSuper`, sem tipos ou comportamento Flutter em runtime.
 - **NFR-04 (Segurança de Ciclo de Vida)**: 0 chamadas a `setState` ou `listener` com `mounted == false` e 0 atualizações após `dispose()`.
