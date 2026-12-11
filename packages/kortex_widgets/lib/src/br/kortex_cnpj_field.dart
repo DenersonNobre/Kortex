@@ -20,5 +20,6 @@ class KortexCnpjField extends StatelessWidget {
     field: field,
     label: label,
     format: CnpjFormatter.format,
+    keyboardType: TextInputType.text,
   );
 }

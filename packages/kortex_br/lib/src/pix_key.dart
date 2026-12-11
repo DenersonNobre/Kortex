@@ -19,7 +19,7 @@ abstract final class PixKeyValidator {
     if (_e164BrPhone.hasMatch(trimmed)) return null;
     final digits = digitsOnly(trimmed);
     if (digits.length == 11 && CpfValidator.isValid(digits)) return null;
-    if (digits.length == 14 && CnpjValidator.isValid(digits)) return null;
+    if (CnpjValidator.isValid(trimmed)) return null;
     return 'Chave PIX invalida';
   }
 

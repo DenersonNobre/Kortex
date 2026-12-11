@@ -19,23 +19,25 @@ class KortexCpfCnpjField extends StatelessWidget {
   /// Input label.
   final String label;
 
-  /// Formats [raw] as CPF (<= 11 digits) or CNPJ (> 11 digits).
-  static String format(String raw) {
-    final digits = digitsOnly(raw);
-    return digits.length <= 11
-        ? CpfFormatter.format(raw)
-        : CnpjFormatter.format(raw);
-  }
+  /// Formats [raw] as CPF or CNPJ, switching on length or a CNPJ letter.
+  static String format(String raw) =>
+      _isCnpj(raw) ? CnpjFormatter.format(raw) : CpfFormatter.format(raw);
 
-  /// Validates [value] as CPF (<= 11 digits) or CNPJ (> 11 digits).
-  static String? validate(String? value) {
-    final digits = digitsOnly(value ?? '');
-    return digits.length <= 11
-        ? CpfValidator.validate(value)
-        : CnpjValidator.validate(value);
+  /// Validates [value] as CPF or CNPJ, switching on length or a CNPJ letter.
+  static String? validate(String? value) => _isCnpj(value ?? '')
+      ? CnpjValidator.validate(value)
+      : CpfValidator.validate(value);
+
+  static bool _isCnpj(String raw) {
+    final characters = cnpjAlphanumericOnly(raw);
+    return characters.length > 11 || RegExp(r'[A-Z]').hasMatch(characters);
   }
 
   @override
-  Widget build(BuildContext context) =>
-      KortexMaskedBrField(field: field, label: label, format: format);
+  Widget build(BuildContext context) => KortexMaskedBrField(
+    field: field,
+    label: label,
+    format: format,
+    keyboardType: TextInputType.text,
+  );
 }

@@ -4,20 +4,23 @@ import 'digits.dart';
 abstract final class CnpjValidator {
   static const _weights1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
   static const _weights2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  static const _asciiZero = 48;
+  static final _maskCharacters = RegExp(r'[./-]');
+  static final _cnpjPattern = RegExp(r'^[0-9A-Z]{12}[0-9]{2}$');
+  static final _repeatedDigits = RegExp(r'^([0-9])\1{13}$');
 
   /// Returns `null` when [value] is a valid CNPJ, or an error message.
   static String? validate(String? value) {
     if (value == null || value.trim().isEmpty) return 'CNPJ obrigatorio';
-    final digits = digitsOnly(value);
-    if (digits.length != 14) return 'CNPJ deve ter 14 digitos';
-    if (RegExp(r'^(\d)\1{13}$').hasMatch(digits)) {
+    final normalized = value.trim().replaceAll(_maskCharacters, '');
+    if (normalized.length != 14) return 'CNPJ deve ter 14 digitos';
+    if (!_cnpjPattern.hasMatch(normalized) ||
+        _repeatedDigits.hasMatch(normalized)) {
       return 'CNPJ invalido';
     }
-    final d1 = _checkDigit(digits.substring(0, 12), _weights1);
-    final d2 = _checkDigit(digits.substring(0, 13), _weights2);
-    if (d1 != int.parse(digits[12]) || d2 != int.parse(digits[13])) {
-      return 'CNPJ invalido';
-    }
+    final d1 = _checkDigit(normalized.substring(0, 12), _weights1);
+    final d2 = _checkDigit('${normalized.substring(0, 12)}$d1', _weights2);
+    if ('$d1$d2' != normalized.substring(12)) return 'CNPJ invalido';
     return null;
   }
 
@@ -27,7 +30,8 @@ abstract final class CnpjValidator {
   static int _checkDigit(String slice, List<int> weights) {
     var sum = 0;
     for (var i = 0; i < weights.length; i++) {
-      sum += int.parse(slice[i]) * weights[i];
+      // RFB manual: digits keep their values; A-Z use ASCII minus 48.
+      sum += (slice.codeUnitAt(i) - _asciiZero) * weights[i];
     }
     final rem = sum % 11;
     return rem < 2 ? 0 : 11 - rem;
@@ -37,9 +41,11 @@ abstract final class CnpjValidator {
 /// Formats a CNPJ string as `00.000.000/0000-00`.
 abstract final class CnpjFormatter {
   /// Formats [input] into `00.000.000/0000-00` (or partial while typing).
+  ///
+  /// The first twelve positions accept uppercase letters and digits; the two
+  /// check-digit positions accept digits only.
   static String format(String input) {
-    final d = digitsOnly(input);
-    final c = d.length > 14 ? d.substring(0, 14) : d;
+    final c = _normalize(input);
     if (c.length <= 2) return c;
     if (c.length <= 5) return '${c.substring(0, 2)}.${c.substring(2)}';
     if (c.length <= 8) {
@@ -49,5 +55,20 @@ abstract final class CnpjFormatter {
       return '${c.substring(0, 2)}.${c.substring(2, 5)}.${c.substring(5, 8)}/${c.substring(8)}';
     }
     return '${c.substring(0, 2)}.${c.substring(2, 5)}.${c.substring(5, 8)}/${c.substring(8, 12)}-${c.substring(12)}';
+  }
+
+  static String _normalize(String input) {
+    final raw = cnpjAlphanumericOnly(input);
+    final normalized = StringBuffer();
+    for (var i = 0; i < raw.length && normalized.length < 14; i++) {
+      if (normalized.length >= 12 && !_isDigit(raw[i])) continue;
+      normalized.write(raw[i]);
+    }
+    return normalized.toString();
+  }
+
+  static bool _isDigit(String character) {
+    final code = character.codeUnitAt(0);
+    return code >= 48 && code <= 57;
   }
 }
