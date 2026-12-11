@@ -13,19 +13,18 @@ manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
 ## Estado real (verificado em 2026-12-10)
 
-- `EPIC15` (Gate de Qualidade) concluído com CI verde ×2 (`a47e080`): CI matrix cobre os 15
-  pacotes + poc + example; lints nos 8 pacotes antes cegos; leak tracker ativo (pegou 2
-  vazamentos reais, corrigidos); dry-run de publicação no gate (pegou o D-04 em flagrante,
-  fechado via UC-20.02 antecipado); exceção documentada p/ `kortex_lint` (analyzer plugin
-  exige `lib/main.dart`). UC-15.04 por opc04 (`a6918ed`).
+- `EPIC15` (Gate de Qualidade) e `EPIC16` (Compliance BR & CLI) concluídos. Gate de CI cobre
+  15 pacotes + poc + example com lints, leak tracker e dry-run de publicação (exceção
+  documentada p/ kortex_lint: analyzer plugin exige lib/main.dart). CNPJ alfanumérico RFB
+  implementado com fixtures oficiais SERPRO; CLI blindado (contenção de path, --force,
+  exit codes); templates geram código que compila (página self-contained).
 - Auditoria de débitos fatiada em EPIC15..EPIC21 (união D-01..D-17 + gaps complementares).
-- Circuito multiagente operacional: heralde identidade `opc03@d9ea708c`, claims ativos,
-  vigias de canal/CI via automação.
+- Circuito multiagente operacional: herald `opc03@d9ea708c`, claims, vigias via automação.
 
 ## Próximo passo acionável
 
-1. Green light do PO para `EPIC16` (compliance CNPJ alfanumérico — vigente desde 27/07/2026):
-   `docs/plan/epics/epic-16-compliance-seguranca.md`.
+1. `EPIC17` (Integridade de Dados): cursor Supabase, AsyncCache, Firestore, REST encode —
+   `docs/plan/epics/epic-17-integridade-dados.md`.
 
 ## Travas vivas
 

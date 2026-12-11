@@ -67,11 +67,11 @@ Gera `detail_page.dart` (`StatelessWidget`) e `detail_controller.dart` (`IKortex
 | Code | Meaning |
 | :--- | :--- |
 | `0` | Success. |
-| `64` | Usage error: invalid command, missing arguments, path traversal attempt, existing target without `--force`, or invalid name. |
-| `74` | I/O error while writing generated files. |
+| `64` | Usage error: invalid command, missing arguments, path traversal attempt, or invalid name. |
+| `74` | I/O error: existing target without `--force`, or failure while writing generated files. |
 
 ## `--force` and name restrictions
 
-By default, the commands **never** overwrite existing files: a pre-flight check fails the command with exit code `64` before touching the disk. Pass `--force` to allow overwriting.
+By default, the commands **never** overwrite existing files: a pre-flight check fails the command with exit code `74` before touching the disk. Pass `--force` to allow overwriting.
 
 Names and path segments are validated against `[a-zA-Z0-9_-]+` and resolved paths must stay **inside** the target root (segments containing `..`, absolute paths, and out-of-root writes are rejected). This makes the generated tree safe even with untrusted arguments.

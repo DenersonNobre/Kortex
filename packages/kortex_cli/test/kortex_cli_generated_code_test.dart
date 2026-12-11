@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:kortex_cli/kortex_cli.dart';
 import 'package:test/test.dart';
 
-const _fallbackPubCache = r'A:\Ferramentas\Puro\shared\pub_cache';
-
 Directory newTempDir(String suffix) {
   final dir = Directory.systemTemp.createTempSync('kortex_cli_gen_${suffix}_');
   addTearDown(() => dir.deleteSync(recursive: true));
@@ -14,7 +12,8 @@ Directory newTempDir(String suffix) {
 String? resolveFlutterExecutable() {
   final pathEnv =
       Platform.environment['PATH'] ?? Platform.environment['Path'] ?? '';
-  for (final rawDir in pathEnv.split(';')) {
+  final pathSeparator = Platform.isWindows ? ';' : ':';
+  for (final rawDir in pathEnv.split(pathSeparator)) {
     final dir = rawDir.trim();
     if (dir.isEmpty) {
       continue;
@@ -45,10 +44,13 @@ Future<ProcessResult> runFlutter(
       args.first == 'pub' &&
       result.exitCode != 0 &&
       (result.stderr as String).contains('cache')) {
-    final env = {
-      ...Platform.environment,
-      'PUB_CACHE': Platform.environment['PUB_CACHE'] ?? _fallbackPubCache,
-    };
+    final pubCache = Platform.environment['PUB_CACHE'];
+    if (pubCache == null) {
+      // Sem PUB_CACHE no ambiente nao ha para onde apontar o retry offline:
+      // pular com motivo claro em vez de adivinhar caminho de maquina.
+      return ProcessResult(-1, 0, '', 'skipped: PUB_CACHE not set');
+    }
+    final env = {...Platform.environment, 'PUB_CACHE': pubCache};
     result = await Process.run(
       flutter,
       args,

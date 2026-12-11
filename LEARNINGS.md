@@ -26,6 +26,12 @@
 - **Diagnóstico real:** ambos os widgets (`AsyncImage`, `PillField`) são **Stateless e corretos** — o controller era criado pelo próprio teste sem `dispose` (fix: `addTearDown(controller.dispose)`), e os objetos de imagem são retenção do `ImageCache` global por design (fix: `pumpWidget(const SizedBox())` + `imageCache.clear()` + `clearLiveImages()` no fim do teste).
 - **Lição:** o briefing do orquestrador ("widget não dispõe controller interno") estava errado; o subagente que leu o código corrigiu o alvo do fix. Cadeia de evidência vence briefing — sempre.
 
+## 2026-12-10 — Teste que invoca ferramenta externa: separador de PATH e cache de máquina
+
+- **Sintoma (achado do /review):** teste que procura `flutter` no PATH usava `split(';')` — no Linux (CI ubuntu) nunca encontraria: o teste-âncora seria pulado 100% do tempo silenciosamente.
+- **Fix:** separador por plataforma (`Platform.isWindows ? ';' : ':'`); fallback de PUB_CACHE hardcoded da máquina dev removido — retry offline só com `PUB_CACHE` do ambiente, senão skip com motivo claro.
+- **Lição:** testes que invocam binários externos precisam tratar plataforma E ambiente explicitamente — um skip silencioso no CI esconde o próprio DoD.
+
 ## 2026-12-10 — PATH do shell resolve Puro errado: `flutter` no PATH ≠ toolchain do projeto
 
 - **Sintoma:** `flutter analyze` de subagente reportou 62 deprecações `material_ui` inexistentes no CI (3.47.6 passou limpo).
