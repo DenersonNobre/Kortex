@@ -1,6 +1,6 @@
 # kortex_cli
 
-CLI em Dart puro para gerar a estrutura canônica de apps e módulos Kortex (`StatelessWidget`-first, `KortexScope`, `IKortexController`, `AppRoutes`/`AppPages` com `Navigator` nativo e testes).
+CLI em Dart puro para gerar a estrutura canônica de apps e módulos Kortex (**Kortex-first**: `kortex_lib`, `KortexRouter`/`kortex_router`, `KortexScope`, `IKortexController`, `KortexWatch`, rotas declarativas e testes).
 
 ## Instalação
 
@@ -29,14 +29,14 @@ dart run packages/kortex_cli/bin/kortex.dart help
 
 ```text
 meu_app/
-├── pubspec.yaml                  # Dependências base (kortex, kortex_core, kortex_widgets)
+├── pubspec.yaml                  # Dependência base: kortex_lib
 ├── lib/
 │   ├── main.dart
 │   ├── app/
-│   │   ├── app.dart              # MaterialApp com AppRoutes + AppPages
+│   │   ├── app.dart              # MaterialApp.router + KortexRouter
 │   │   └── routes/
 │   │       ├── app_routes.dart
-│   │       └── app_pages.dart
+│   │       └── app_router.dart   # KortexRouter + KortexRoute
 │   ├── core/
 │   └── modules/
 └── test/
@@ -53,7 +53,7 @@ lib/modules/work_orders/
 └── ui/
     ├── work_orders_controller.dart   # IKortexController + autoDispose
     ├── work_orders_page.dart         # StatelessWidget + KortexWatch
-    └── work_orders_routes.dart       # MaterialPageRoute + KortexScope
+    └── work_orders_routes.dart       # KortexRoute + KortexScope
 test/modules/work_orders/
 └── work_orders_controller_test.dart
 ```

@@ -5,7 +5,7 @@ import '../utils/cli_errors.dart';
 import '../utils/cli_exit_codes.dart';
 import '../utils/cli_file_writer.dart';
 import '../utils/cli_path_guard.dart';
-import '../templates/app_pages_template.dart';
+import '../templates/app_router_template.dart';
 import '../templates/app_routes_template.dart';
 import '../templates/app_template.dart';
 import '../templates/app_test_template.dart';
@@ -44,7 +44,7 @@ class CreateAppCommand implements IKortexCliCommand {
       ('lib/main.dart', mainTemplate()),
       ('lib/app/app.dart', appTemplate(appName)),
       ('lib/app/routes/app_routes.dart', appRoutesTemplate()),
-      ('lib/app/routes/app_pages.dart', appPagesTemplate()),
+      ('lib/app/routes/app_router.dart', appRouterTemplate()),
       ('test/widget_test.dart', appTestTemplate()),
     ];
     _guard.requireWritable(

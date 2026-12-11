@@ -9,9 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  kortex: ^0.2.3
-  kortex_core: ^0.1.0
-  kortex_widgets: ^0.1.0
+  kortex_lib: ^0.1.3
 
 dev_dependencies:
   flutter_test:

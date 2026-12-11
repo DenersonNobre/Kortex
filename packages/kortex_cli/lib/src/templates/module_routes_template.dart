@@ -1,7 +1,6 @@
 String moduleRoutesTemplate(String pascal, String moduleName) =>
     '''
-import 'package:flutter/material.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_lib/kortex_lib.dart';
 
 import '${moduleName}_controller.dart';
 import '${moduleName}_page.dart';
@@ -11,9 +10,10 @@ import '${moduleName}_page.dart';
 // this provider with an identical create). It is not a leak: the outer scope is
 // disposed together with the route, and modules relying on scoped injection of
 // other dependencies keep working unchanged.
-Route<dynamic> build${pascal}Route() {
-  return MaterialPageRoute<void>(
-    builder: (_) => KortexScope(
+KortexRoute build${pascal}Route() {
+  return KortexRoute(
+    path: '/$moduleName',
+    builder: (context, route) => KortexScope(
       providers: [
         KortexProvider<${pascal}Controller>(create: (_) => ${pascal}Controller()),
       ],

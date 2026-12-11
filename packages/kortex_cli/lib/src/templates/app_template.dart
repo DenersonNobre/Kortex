@@ -2,18 +2,16 @@ String appTemplate(String appName) =>
     '''
 import 'package:flutter/material.dart';
 
-import 'routes/app_pages.dart';
-import 'routes/app_routes.dart';
+import 'routes/app_router.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: '$appName',
-      initialRoute: AppRoutes.initial,
-      onGenerateRoute: AppPages.onGenerateRoute,
+      routerConfig: AppRouter.router.goRouter,
     );
   }
 }

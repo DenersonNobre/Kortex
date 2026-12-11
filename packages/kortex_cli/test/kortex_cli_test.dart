@@ -22,7 +22,7 @@ void main() {
       isTrue,
     );
     expect(
-      File('${dir.path}/meu_app/lib/app/routes/app_pages.dart').existsSync(),
+      File('${dir.path}/meu_app/lib/app/routes/app_router.dart').existsSync(),
       isTrue,
     );
   });
