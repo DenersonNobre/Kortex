@@ -33,5 +33,6 @@ export 'patterns/validation_error.dart';
 export 'security/secret_cipher.dart';
 export 'services/auth_port.dart';
 export 'services/datasource.dart';
+export 'services/sync_port.dart';
 export 'services/user_session.dart';
 export 'patterns/result_guard.dart';

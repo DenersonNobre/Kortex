@@ -1,25 +1,13 @@
 import 'package:kortex_core/kortex_core.dart' as k;
 
+import 'firebase_failure_mapper.dart';
 import 'firestore_adapter.dart';
 
-abstract interface class IFirebaseSyncCursorStore {
-  Future<DateTime?> readCursor(String collection);
+/// Alias legado para [k.ISyncCursorStore].
+typedef IFirebaseSyncCursorStore = k.ISyncCursorStore;
 
-  Future<void> saveCursor(String collection, DateTime cursor);
-}
-
-final class InMemoryFirebaseSyncCursorStore
-    implements IFirebaseSyncCursorStore {
-  final Map<String, DateTime> _cursors = <String, DateTime>{};
-
-  @override
-  Future<DateTime?> readCursor(String collection) async => _cursors[collection];
-
-  @override
-  Future<void> saveCursor(String collection, DateTime cursor) async {
-    _cursors[collection] = cursor;
-  }
-}
+/// Alias legado para [k.InMemorySyncCursorStore].
+typedef InMemoryFirebaseSyncCursorStore = k.InMemorySyncCursorStore;
 
 final class FirebaseSyncReport {
   const FirebaseSyncReport({
@@ -46,93 +34,87 @@ final class FirebaseIncrementalSync {
     required Future<void> Function(List<Map<String, dynamic>> rows) onRows,
     DateTime? fallbackSince,
     String updatedAtField = 'updated_at',
+    String idField = FirestoreAdapter.idField,
+    String? deletedAtField,
   }) async {
-    final savedCursor = await _cursorStore.readCursor(collection);
-    final since =
-        savedCursor ??
-        fallbackSince ??
-        DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
-
-    final result = await _firestore.fetchUpdatedSince(
-      collection: collection,
-      since: since,
+    final result = await _engine(idField: idField).pull(
+      resource: collection,
+      onRows: onRows,
+      fallbackSince: fallbackSince,
       updatedAtField: updatedAtField,
+      idField: idField,
+      deletedAtField: deletedAtField,
+      mappers: const [FirebaseFailureMapper.map],
     );
-
-    switch (result) {
-      case k.Failure(value: final failure):
-        return k.Failure(failure);
-      case k.Success(:final value):
-        if (value.isEmpty) {
-          return k.Success(
-            FirebaseSyncReport(
-              collection: collection,
-              pulledCount: 0,
-              pushedCount: 0,
-              newCursor: since,
-            ),
-          );
-        }
-
-        await onRows(value);
-        final newCursor = _maxUpdatedAt(value, updatedAtField);
-        await _cursorStore.saveCursor(collection, newCursor);
-
-        return k.Success(
-          FirebaseSyncReport(
-            collection: collection,
-            pulledCount: value.length,
-            pushedCount: 0,
-            newCursor: newCursor,
-          ),
-        );
-    }
+    return result.mapSuccess(
+      (r) => FirebaseSyncReport(
+        collection: r.resource,
+        pulledCount: r.pulledCount,
+        pushedCount: r.pushedCount,
+        newCursor: r.newCursor,
+      ),
+    );
   }
 
   Future<k.IResult<int, k.IFailure>> push({
     required String collection,
     required List<Map<String, dynamic>> pendingRows,
-    String idField = 'id',
+    String idField = FirestoreAdapter.idField,
     bool merge = true,
-  }) async {
-    for (final row in pendingRows) {
-      final id = row[idField]?.toString();
-      if (id == null || id.isEmpty) {
-        return k.Failure(
-          k.ValidationFailure('Field "$idField" is missing or empty.'),
-        );
-      }
-      final result = await _firestore.upsert(
-        collection: collection,
-        id: id,
-        data: row,
-        merge: merge,
-      );
-      if (result case k.Failure(value: final failure)) {
-        return k.Failure(failure);
-      }
-    }
-    return k.Success(pendingRows.length);
+  }) {
+    return _engine(idField: idField, merge: merge).push(
+      resource: collection,
+      pendingRows: pendingRows,
+      mappers: const [FirebaseFailureMapper.map],
+    );
   }
 
-  DateTime _maxUpdatedAt(
-    List<Map<String, dynamic>> rows,
-    String updatedAtField,
-  ) {
-    DateTime? max;
-    for (final row in rows) {
-      final raw = row[updatedAtField];
-      final parsed = switch (raw) {
-        DateTime dt => dt,
-        String s => DateTime.tryParse(s),
-        _ => null,
-      };
-      if (parsed == null) continue;
-      final utc = parsed.toUtc();
-      if (max == null || utc.isAfter(max)) {
-        max = utc;
-      }
-    }
-    return max ?? DateTime.now().toUtc();
+  k.KortexIncrementalSync _engine({
+    String idField = FirestoreAdapter.idField,
+    bool merge = true,
+  }) {
+    return k.KortexIncrementalSync(
+      cursorStore: _cursorStore,
+      fetchPages:
+          ({
+            required resource,
+            required since,
+            required updatedAtField,
+            required idField,
+            required pageSize,
+            required onPage,
+          }) async {
+            final result = await _firestore.fetchUpdatedSince(
+              collection: resource,
+              since: since,
+              updatedAtField: updatedAtField,
+            );
+            switch (result) {
+              case k.Failure(:final value):
+                return k.Failure(value);
+              case k.Success(:final value):
+                if (value.isNotEmpty) {
+                  await onPage(value);
+                }
+                return k.Success(value.length);
+            }
+          },
+      upsertRow: ({required resource, required row}) {
+        final id = row[idField]?.toString();
+        if (id == null || id.isEmpty) {
+          return Future.value(
+            k.Failure(
+              k.ValidationFailure('Field "$idField" is missing or empty.'),
+            ),
+          );
+        }
+        return _firestore.upsert(
+          collection: resource,
+          id: id,
+          data: row,
+          merge: merge,
+        );
+      },
+    );
   }
 }
