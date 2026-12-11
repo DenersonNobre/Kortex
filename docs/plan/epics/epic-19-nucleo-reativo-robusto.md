@@ -8,7 +8,7 @@
 | **Dependências Diretas** | `EPIC15` |
 | **Prioridade** | Alta (corretude do núcleo consumido por todos os pacotes) |
 | **Fonte** | D-13..D-17, D-07 · auditoria de gaps (P1-1..P1-5, P2 reactive set) |
-| **Status Atual** | `Em aberto — UC-19.07 concluído localmente; UC-19.08 e DoD global pendentes` |
+| **Status Atual** | `Concluído` |
 
 ---
 
@@ -32,7 +32,7 @@ Tornar o núcleo reativo determinístico sob falha, sob mudança de closure e so
 | **UC-19.05** | `didUpdateWidget`: `KortexListener.watch` e `KortexSelector.selector/equals` re-coletam deps quando a closure muda | `EPIC15` | P1-2, P2-8 | `Concluído localmente` |
 | **UC-19.06** | Disposal seguro sob escopo: ponte resource→widget não lança `StateError` pós-troca de providers; doc do contrato `readKortex`/`Key` | `UC-19.04` | P1-3 | `Concluído localmente` |
 | **UC-19.07** | API surface: `readonly` retorna view real (não `this`); `KortexList` setRange/fillRange/shuffle/sort com batch + igualdade estrutural; `KortexCommand` publica `Loading` e `KortexExecution` tipado; `KortexWidget.controller` lança `StateError` em release | `UC-19.04` | P2-6, P2-7, P2-9, P2-12 | `Concluído localmente` |
-| **UC-19.08** | Escopo granular: `watchKortex` depende só do escopo que materializa `T` (version por Type); providers comparados por config de closures antes de descartar; `toStream` fecha com erro se sinal descartado | `UC-19.06` | P2-13, P2-14, P2-16 | `Pendente` |
+| **UC-19.08** | Escopo granular: `watchKortex` depende só do escopo que materializa `T` (version por Type); providers comparados por config de closures antes de descartar; `toStream` fecha com erro se sinal descartado | `UC-19.06` | P2-13, P2-14, P2-16 | `Concluído` |
 
 ### Execução da ordem do PO (IDs reaproveitados com semântica distinta da matriz canônica)
 
@@ -75,5 +75,5 @@ Tornar o núcleo reativo determinístico sob falha, sob mudança de closure e so
 - [x] `Computed` sem observers remove inscrições na fonte (1000 computeds, 0 recomputes após remover os observers; leitura futura fresca).
 - [x] Ciclo lança `StateError` descritivo; erro em um observer não silencia os outros.
 - [x] Mudança de closure re-coleta dependências (widget não fica "morto").
-- [ ] Troca de providers no escopo não crasha árvore montada.
-- [ ] Semântica formalizada na SPEC (RN-08); mudança observável registrada no CHANGELOG (minor).
+- [x] Troca de providers no escopo não crasha árvore montada.
+- [x] Semântica formalizada na SPEC (RN-08); mudança observável registrada no CHANGELOG (minor).

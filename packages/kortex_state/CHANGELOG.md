@@ -3,11 +3,16 @@
 Notable changes to this repository. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [SemVer](https://semver.org/lang/en/). Categories: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-11
 
 ### Added
 - Typed `KortexCommand.execution` state (`KortexExecution`) with reactive `Loading`, `Data` and `Error` transitions; `execute` keeps its nullable-result contract.
 - `KortexList.setRange`, `fillRange` and `shuffle`, with structural no-op suppression and batched notifications.
+- Granular `KortexScope` subscriptions via `InheritedModel<Type>` (`watchKortex<T>` rebuilds only when `T` changes).
+
+### Changed
+- Push-pull reactive scheduling (`RN-12`): diamond graphs execute `KortexEffect` once with consistent values without `kortexBatch`; unobserved `KortexComputed` detaches from upstream sources.
+- `IKortexReadonlySignal.toStream()` emits `StateError` and closes when listened on a disposed signal.
 
 ### Changed
 - `readonly` accessors now return non-mutable view objects for signals and reactive collections.

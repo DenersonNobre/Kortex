@@ -210,5 +210,26 @@ void main() {
         expect(() => command.state.value, throwsStateError);
       },
     );
+
+    test(
+      'toStream fecha com StateError quando sinal já foi descartado',
+      () async {
+        final signal = KortexSignal<int>(1);
+        signal.dispose();
+
+        final errors = <Object>[];
+        var done = false;
+        final sub = signal.toStream().listen(
+          (_) {},
+          onError: errors.add,
+          onDone: () => done = true,
+        );
+
+        await Future<void>.delayed(Duration.zero);
+        expect(errors, [isA<StateError>()]);
+        expect(done, isTrue);
+        await sub.cancel();
+      },
+    );
   });
 }

@@ -137,6 +137,14 @@ class _SignalStream<T> {
   void _attach() {
     final controller = _controller;
     if (controller == null) return;
+    if (_node.isDisposed) {
+      controller.addError(
+        StateError('Cannot listen to a disposed signal.'),
+        StackTrace.current,
+      );
+      unawaited(controller.close());
+      return;
+    }
     final bridge = _SignalBridge<T>(_read, controller.add);
     _bridge = bridge;
     _node.addObserver(bridge);

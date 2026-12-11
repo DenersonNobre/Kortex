@@ -298,5 +298,36 @@ void main() {
       );
       expect(find.text('v2'), findsOneWidget);
     });
+
+    testWidgets(
+      'watchKortex<A> does not rebuild when sibling provider B is replaced',
+      (tester) async {
+        var buildsA = 0;
+        final child = Builder(
+          builder: (context) {
+            buildsA++;
+            final a = context.watchKortex<int>();
+            return Text('$a', textDirection: TextDirection.ltr);
+          },
+        );
+        final providerA = KortexProvider<int>(create: (_) => 1);
+
+        Widget buildTree(String bValue) {
+          return KortexScope(
+            providers: [
+              providerA,
+              KortexProvider<String>.value(value: bValue),
+            ],
+            child: child,
+          );
+        }
+
+        await tester.pumpWidget(buildTree('b1'));
+        expect(buildsA, 1);
+
+        await tester.pumpWidget(buildTree('b2'));
+        expect(buildsA, 1);
+      },
+    );
   });
 }

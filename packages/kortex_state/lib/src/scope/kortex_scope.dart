@@ -53,9 +53,9 @@ class KortexScope extends StatefulWidget {
     if (state == null) {
       throw StateError(_noScopeMessage<T>());
     }
-    final instance = state._resolve<T>();
+    final (instance, owner) = state._resolveWithOwner<T>();
     if (listen) {
-      state._dependOnScopes(context);
+      owner._dependOnType(context, T);
     }
     return instance;
   }
@@ -104,15 +104,36 @@ class _ScopeReader implements IKortexScopeReader {
   T read<T>() => _state._resolve<T>();
 }
 
-/// Versioned marker: `watch` rebuilds when the number changes.
-class _KortexInherited extends InheritedWidget {
-  const _KortexInherited({required this.version, required super.child});
+/// Versioned marker: `watch` rebuilds only when the watched [Type] changes.
+class _KortexInherited extends InheritedModel<Type> {
+  const _KortexInherited({required this.versions, required super.child});
 
-  final int version;
+  final Map<Type, int> versions;
 
   @override
   bool updateShouldNotify(_KortexInherited oldWidget) =>
-      version != oldWidget.version;
+      !_sameVersions(versions, oldWidget.versions);
+
+  @override
+  bool updateShouldNotifyDependent(
+    _KortexInherited oldWidget,
+    Set<Type> dependencies,
+  ) {
+    for (final type in dependencies) {
+      if ((versions[type] ?? 0) != (oldWidget.versions[type] ?? 0)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static bool _sameVersions(Map<Type, int> a, Map<Type, int> b) {
+    if (a.length != b.length) return false;
+    for (final entry in a.entries) {
+      if (b[entry.key] != entry.value) return false;
+    }
+    return true;
+  }
 }
 
 /// Captured value provider with an explicit type token.
@@ -139,7 +160,7 @@ class _KortexScopeState extends State<KortexScope> {
   final List<Type> _resolving = [];
   late Map<Type, KortexProvider<dynamic>> _effective;
   late final _ScopeReader _reader;
-  var _version = 0;
+  final Map<Type, int> _versions = {};
   var _isDisposed = false;
 
   @override
@@ -155,10 +176,18 @@ class _KortexScopeState extends State<KortexScope> {
     if (_sameProviders(oldWidget)) {
       return;
     }
+    final previous = Map<Type, KortexProvider<dynamic>>.of(_effective);
     _disposeAll();
     _rebuildEffective();
     _initEager();
-    _version++;
+    final changedTypes = <Type>{...previous.keys, ..._effective.keys};
+    for (final type in changedTypes) {
+      final prev = previous[type];
+      final curr = _effective[type];
+      if (prev == null || curr == null || !_sameProviderConfig(curr, prev)) {
+        _versions[type] = (_versions[type] ?? 0) + 1;
+      }
+    }
   }
 
   @override
@@ -175,26 +204,34 @@ class _KortexScopeState extends State<KortexScope> {
   @override
   Widget build(BuildContext context) {
     _initEager();
-    return _KortexInherited(version: _version, child: widget.child);
+    return _KortexInherited(
+      versions: Map<Type, int>.unmodifiable(_versions),
+      child: widget.child,
+    );
   }
 
-  T _resolve<T>() {
+  T _resolve<T>() => _resolveWithOwner<T>().$1;
+
+  (T, _KortexScopeState) _resolveWithOwner<T>() {
     if (_isDisposed) throw StateError(_disposedMessage);
     final provider = _effective[T];
     if (provider != null) {
-      return _materialize<T>(provider);
+      return (_materialize<T>(provider), this);
     }
     final parent = _parentScope;
     if (parent != null) {
-      return parent._resolve<T>();
+      return parent._resolveWithOwner<T>();
     }
     throw StateError(_missingProviderMessage<T>());
   }
 
-  void _dependOnScopes(BuildContext context) {
+  void _dependOnType(BuildContext context, Type type) {
     context.visitAncestorElements((element) {
-      if (element is InheritedElement && element.widget is _KortexInherited) {
-        context.dependOnInheritedElement(element);
+      if (element is InheritedElement &&
+          element.widget is _KortexInherited &&
+          element.findAncestorStateOfType<_KortexScopeState>() == this) {
+        context.dependOnInheritedElement(element, aspect: type);
+        return false;
       }
       return true;
     });
@@ -243,6 +280,22 @@ class _KortexScopeState extends State<KortexScope> {
       }
     }
     return true;
+  }
+
+  bool _sameProviderConfig(
+    KortexProvider<dynamic> current,
+    KortexProvider<dynamic> previous,
+  ) {
+    if (identical(current, previous)) return true;
+    if (current.type != previous.type ||
+        current.isLazy != previous.isLazy ||
+        current.isValue != previous.isValue) {
+      return false;
+    }
+    if (current.isValue) {
+      return identical(current.value, previous.value);
+    }
+    return false;
   }
 
   void _materializeDynamic(Type type) {
