@@ -124,6 +124,50 @@ void main() {
       expect(sum.value, 4);
     });
 
+    test(
+      'propaga falha mid-chain sem devolver cache obsoleto e tenta novamente',
+      () {
+        final source = _CountingSignal(1);
+        var attempts = 0;
+        final inner = KortexComputed(() {
+          attempts++;
+          final value = source.value;
+          if (value == 2) throw StateError('mid-chain failure');
+          return value;
+        });
+        final outer = KortexComputed(() => inner.value * 2);
+
+        expect(outer.value, 2);
+
+        expect(
+          () => source.value = 2,
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              'mid-chain failure',
+            ),
+          ),
+        );
+        expect(
+          () => outer.value,
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              'mid-chain failure',
+            ),
+          ),
+        );
+        expect(source.observerRemovals, 3);
+
+        source.value = 3;
+        expect(attempts, 3);
+        expect(outer.value, 6);
+        expect(attempts, 4);
+      },
+    );
+
     test('invalidação em cascata recalcula uma vez por leitura', () {
       final source = KortexSignal(1);
       var runs1 = 0;

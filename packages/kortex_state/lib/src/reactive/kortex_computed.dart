@@ -13,6 +13,9 @@ import 'kortex_observer.dart';
 import 'kortex_signal.dart';
 
 /// Value computed from [compute], with cache and lazy invalidation.
+///
+/// If [compute] throws, its error propagates, partial dependencies are removed
+/// and dependents become dirty. The next read retries the computation.
 class KortexComputed<T> implements IKortexReadonlySignal<T>, IKortexObserver {
   /// Creates the derived value with [compute] and an optional [equals]
   /// (defaults to `==`).
@@ -85,7 +88,15 @@ class KortexComputed<T> implements IKortexReadonlySignal<T>, IKortexObserver {
 
   void _recompute() {
     _unsubscribeAll();
-    final next = _collect();
+    late final T next;
+    try {
+      next = _collect();
+    } catch (_) {
+      _isDirty = true;
+      _unsubscribeAll();
+      KortexTracker.notifyChange(this, _observers);
+      rethrow;
+    }
     _isDirty = false;
     if (!_hasValue) {
       _storeFirst(next);

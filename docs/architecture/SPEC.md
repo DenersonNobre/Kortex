@@ -15,6 +15,7 @@
 | `RN-05` | Resolução hierárquica e entre irmãos em `KortexScope` | `readKortex<T>()` / `watchKortex<T>()` ou leitura entre providers irmãos | Instância `T` (com `override` aplicado se houver; inicializa se `lazy`) | `StateError` se `T` ausente ou dependência circular detectada | `INV-03, INV-06, INV-07, RF-06` |
 | `RN-06` | `IKortexPage`, `KortexWatch`, `KortexSelector` e `KortexListener` respeitam ciclo de vida | Mudança de sinal lido/selecionado vs widget desmontado | `IKortexPage` resolve `TController` via `BuildContext`; `Watch` reconstrói (mantendo `child`); `Selector` só reconstrói se seleção mudar; `Listener` avalia `watch` em `initState` e dispara `listener` fora do `build` apenas quando `watch` muda e `mounted == true` | Nenhuma chamada a `setState` ou `listener` após `!mounted` | `INV-04, RF-07` |
 | `RN-07` | Coleções reativas (`KortexList`, `KortexMap`, `KortexSet`) respeitam no-op, batch e encapsulamento | Mutação no-op (`remove` ausente, `clear()` vazio, `map[k] = mesmoValor`, `set.add` já presente) vs mutação efetiva | No-op não notifica; mutações compostas (`addAll`, `removeWhere`) notificam 1x via `kortexBatch`; `readonly` expõe visão imutável | `StateError` em leitura/escrita após `dispose()` | `INV-01, INV-04, INV-05` |
+| `RN-08` | Falha em `KortexComputed` propaga sem preservar cache obsoleto | Exceção durante avaliação do `compute` ou de uma dependência intermediária | Propaga a exceção; não armazena resultado, remove dependências parciais, invalida dependentes e tenta novamente na leitura seguinte | Cada tentativa falha com a exceção lançada pela avaliação correspondente | `RF-02, INV-04` |
 
 ---
 
@@ -163,6 +164,7 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 - Construtor: `KortexComputed(T Function() compute, {KortexEquals<T>? equals})`.
 - Helper: `KortexComputed<T> kortexComputed<T>(T Function() compute, {KortexEquals<T>? equals})`.
 - Avaliação `lazy` com cache, `peek()`, `value`, `onRead` e `dispose()`.
+- Exceções de `compute` propagam sem cache; dependências parciais são removidas e dependentes ficam sujos. A leitura seguinte tenta recomputar.
 
 #### `KortexEffect` (`kortex_effect.dart`)
 
@@ -340,6 +342,7 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 | Acesso/mutação pós-dispose | `StateError` | Uso de `Signal`, `Computed`, `Resource`, `StreamResource` ou `Command` após `dispose()` | Lança `StateError` explícito |
 | Dependência ausente no escopo | `StateError` | `readKortex<T>()` ou `watchKortex<T>()` sem `KortexProvider<T>` ancestral | Lança `StateError` indicando tipo `T` ausente |
 | Dependência circular no escopo | `StateError` | Ciclo entre providers irmãos durante resolução/criação | Lança `StateError` indicando a cadeia do ciclo |
+| Falha de avaliação de `Computed` | Exceção da tentativa de avaliação | Exceção no `compute` próprio ou numa dependência intermediária | Propaga a falha, descarta dependências parciais, invalida dependentes e permite nova tentativa na leitura seguinte |
 | Falha em operação assíncrona | `KortexAsyncError<T>` | Exceção no `loader` de `KortexResource`, no `Stream` de `KortexStreamResource` ou na `action` de `KortexCommand` | Publica `KortexAsyncError(error, stackTrace)` se ativo |
 | Resposta tardia / superada | Descarte silencioso | `loader`, `Stream` ou `action` resolve após `dispose()` (ou novo `refresh()` / `restart()`) | Ignora resultado/erro sem alterar `state` |
 | Disparo concorrente em `Command` | Ignorado | `execute()` chamado com `isExecuting == true` | Retorna `null` sem iniciar nova execução |
@@ -364,6 +367,7 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 - **`KortexComputed.value` (get)**:
   - *Pré-condição*: `!isDisposed`.
   - *Pós-condição*: recomputa sob `KortexTracker` apenas se `_isDirty || !_hasValue`.
+  - *Falha*: exceção de `compute` propaga, o resultado não é armazenado, dependências parciais são removidas e dependentes são invalidados; uma leitura posterior tenta novamente.
 - **`KortexEffect` (execução)**:
   - *Pré-condição*: `!isDisposed`.
   - *Pós-condição*: executa `onCleanup` anterior e cancela eventual timer de `debounce` antes de reexecutar; limpa todas as assinaturas e timers no `dispose()`.
