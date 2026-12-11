@@ -13,7 +13,7 @@ import 'retry_client.dart';
 /// do mais externo ao mais interno:
 ///
 /// ```text
-/// CircuitBreakerClient(outer)  →  RetryClient  →  LoggingClient  →  AuthClient(inner)
+/// CircuitBreakerClient(outer)  →  RetryClient  →  AuthClient  →  LoggingClient(inner)
 /// ```
 ///
 /// **Por que o logging fica dentro do retry**: o [RetryClient] drena e descarta
@@ -22,6 +22,10 @@ import 'retry_client.dart';
 /// `503` que disparou o retry e o `200` final — o logging precisa observar o
 /// retry por dentro. Medido com 2 tentativas: `retry > logging` = 2 linhas,
 /// `logging > retry` = 1 linha.
+///
+/// O [AuthClient] fica entre o retry e o logging: o token é resolvido uma vez
+/// por requisição, antes de o request chegar à camada logada — que nunca
+/// registra cabeçalhos, portanto o token não aparece no log.
 ///
 /// O circuit breaker fica **por fora** de propósito: ele conta falhas por
 /// requisição, e ficar entre o retry e o base faria cada tentativa interna

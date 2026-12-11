@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:kortex_core/core/core.dart'
     show
         ICreateDataSource,
@@ -16,12 +18,38 @@ import 'package:kortex_core/core/core.dart'
         Query,
         Success,
         Failure,
+        TimeoutFailure,
         UnauthorizedFailure;
 
 import 'client.dart';
 
+/// Matches a valid `resource`: a plain URL path segment. Anything else
+/// (path separators, traversal, spaces, reserved URL characters, non-ASCII)
+/// would produce a broken or traversing request path.
+final RegExp _resourcePattern = RegExp(r'^[A-Za-z0-9_-]+$');
+
+/// Fail-fast validation for [IRestDataSource.resource].
+///
+/// The resource is interpolated into the request path (`/$resource`), so it
+/// must be a plain segment: values like `a/b`, `..` or `a b` would allow
+/// path traversal or produce malformed URLs. Because the resource is static
+/// configuration — not per-call user input — a malformed value is a
+/// programming error and throws [ArgumentError] at construction instead of
+/// surfacing as a runtime [IFailure] on every call.
+void validateRestResource(String resource) {
+  if (!_resourcePattern.hasMatch(resource)) {
+    throw ArgumentError.value(
+      resource,
+      'resource',
+      'must match ^[A-Za-z0-9_-]+\$ (plain URL path segment)',
+    );
+  }
+}
+
 abstract class IRestDataSource extends IDataSource {
-  IRestDataSource(this.config, this.api, {required super.resource});
+  IRestDataSource(this.config, this.api, {required super.resource}) {
+    validateRestResource(resource);
+  }
 
   final RestConfig config;
   final RestClient api;
@@ -34,9 +62,24 @@ abstract class IRestDataSource extends IDataSource {
 /// (401→unauthorized, 404→not found, 409→conflict); anything else stays
 /// an [InfrastructureFailure]. Closes the [FailureCode] contract: the
 /// taxonomy is emitted, not just offered.
+///
+/// Transport-level errors (null status — timeout, socket, DNS) map to
+/// [TimeoutFailure] when the transport timed out and to
+/// [InfrastructureFailure] otherwise, with the original exception preserved
+/// in [RestResponse.error]. This is the single mapping site in the package.
 IFailure restFailure(RestResponse response) {
   final message =
       'HTTP ${response.statusCode ?? 'transport'}: ${response.statusText.isEmpty ? 'request failed' : response.statusText}';
+  if (response.statusCode == null) {
+    final error = response.error;
+    if (error is TimeoutException) {
+      return TimeoutFailure(message, error);
+    }
+    return InfrastructureFailure(
+      message,
+      response.error ?? response.statusCode,
+    );
+  }
   return switch (response.statusCode) {
     401 => UnauthorizedFailure(message, response.statusCode),
     404 => NotFoundFailure(message, response.statusCode),
@@ -105,7 +148,9 @@ mixin RestReadByIdResource on IRestDataSource implements IReadByIdDataSource {
     if (response.hasError) return Failure(restFailure(response));
     final body = response.body;
     if (body is Map) return Success(Map<String, dynamic>.from(body));
-    return Success(null);
+    return Failure(
+      InfrastructureFailure('Response body for $resource is not an object.'),
+    );
   }
 }
 

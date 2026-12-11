@@ -8,8 +8,11 @@ class RestConfig {
 
   final String baseUrl;
 
-  /// Optional per-request timeout. When set, slow responses are aborted
-  /// and mapped to a [RestResponse] with a [TimeoutException] in [RestResponse.error].
+  /// Optional per-request timeout. When set, the caller's wait is interrupted
+  /// and mapped to a [RestResponse] with a [TimeoutException] in
+  /// [RestResponse.error]. The underlying request is NOT cancelled: the
+  /// `package:http` transport exposes no abort handle, so the operation may
+  /// still complete on the server after the caller gave up.
   final Duration? timeout;
 }
 

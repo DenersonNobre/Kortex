@@ -81,27 +81,25 @@ void main() {
       failingClient.close();
     });
 
-    test(
-      'timeout aborts slow request and preserves TimeoutException',
-      () async {
-        final client = RestClient(
-          const RestConfig(
-            baseUrl: 'https://example.test',
-            timeout: Duration(milliseconds: 50),
-          ),
-          httpClient: MockClient((request) async {
-            await Future<void>.delayed(const Duration(seconds: 5));
-            return http.Response('{}', 200);
-          }),
-        );
+    test('timeout interrupts the caller wait and preserves TimeoutException '
+        '(the request itself is not cancelled)', () async {
+      final client = RestClient(
+        const RestConfig(
+          baseUrl: 'https://example.test',
+          timeout: Duration(milliseconds: 50),
+        ),
+        httpClient: MockClient((request) async {
+          await Future<void>.delayed(const Duration(seconds: 5));
+          return http.Response('{}', 200);
+        }),
+      );
 
-        final response = await client.get('/slow');
-        expect(response.hasError, isTrue);
-        expect(response.statusCode, isNull);
-        expect(response.error, isA<TimeoutException>());
-        client.close();
-      },
-    );
+      final response = await client.get('/slow');
+      expect(response.hasError, isTrue);
+      expect(response.statusCode, isNull);
+      expect(response.error, isA<TimeoutException>());
+      client.close();
+    });
 
     test('null status and 4xx are errors; 3xx is not', () {
       expect(const RestResponse().hasError, isTrue);

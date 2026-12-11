@@ -15,6 +15,10 @@ class ItemsDataSource extends IRestCrudDataSource {
   ItemsDataSource(super.config, super.api) : super(resource: 'items');
 }
 
+class ParametrizedDataSource extends IRestCrudDataSource {
+  ParametrizedDataSource(super.config, super.api, {required super.resource});
+}
+
 void main() {
   const config = RestConfig(baseUrl: 'https://example.test/api');
 
@@ -158,6 +162,54 @@ void main() {
     expect(result.isFailure, isTrue);
     expect(result.getOrNullFailure()?.code, 'INFRASTRUCTURE_ERROR');
   });
+
+  test('rejects resources that are not plain URL path segments', () {
+    IRestCrudDataSource build(String resource) => ParametrizedDataSource(
+      config,
+      clientWith(MockClient((_) async => http.Response('', 200))),
+      resource: resource,
+    );
+
+    for (final bad in [
+      'a/b',
+      '../admin',
+      '..',
+      '.',
+      '',
+      'a b',
+      'a?x=1',
+      'a#f',
+      'a%2Fb',
+      r'a\b',
+      'usuário',
+    ]) {
+      expect(
+        () => build(bad),
+        throwsArgumentError,
+        reason: 'resource "$bad" must be rejected at construction',
+      );
+    }
+    expect(() => build('Users_2024-x'), returnsNormally);
+  });
+
+  test(
+    'readById fails on a malformed 200 body instead of masking as missing',
+    () async {
+      final dataSource = ItemsDataSource(
+        config,
+        clientWith(
+          MockClient((request) async => http.Response('[1,2,3]', 200)),
+        ),
+      );
+
+      final result = await dataSource.readById(
+        const KeyValue(key: 'id', value: '1'),
+      );
+
+      expect(result.isFailure, isTrue);
+      expect(result.getOrNullFailure()?.code, 'INFRASTRUCTURE_ERROR');
+    },
+  );
 
   test('restFailure maps status codes to typed FailureCode subtypes', () async {
     Future<String?> codeFor(int status) async {
