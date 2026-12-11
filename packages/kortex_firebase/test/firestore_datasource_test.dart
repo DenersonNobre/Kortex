@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart' as cf hide Filter;
 import 'package:cloud_firestore/cloud_firestore.dart' hide Filter, Query;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -119,23 +120,70 @@ final class _FakeDocumentReference
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-final class _FakeCollectionReference
-    implements CollectionReference<Map<String, dynamic>> {
-  _FakeCollectionReference(this._store);
+final class _FakeQuery implements cf.Query<Map<String, dynamic>> {
+  _FakeQuery(
+    this._store, [
+    List<bool Function(String, Map<String, dynamic>)>? predicates,
+    this._limit,
+  ]) : _predicates = predicates ?? const [];
 
   final Map<String, Map<String, dynamic>> _store;
+  final List<bool Function(String, Map<String, dynamic>)> _predicates;
+  final int? _limit;
+
+  @override
+  cf.Query<Map<String, dynamic>> where(
+    Object field, {
+    Object? isEqualTo,
+    Object? isNotEqualTo,
+    Object? isLessThan,
+    Object? isLessThanOrEqualTo,
+    Object? isGreaterThan,
+    Object? isGreaterThanOrEqualTo,
+    Object? arrayContains,
+    Iterable<Object?>? arrayContainsAny,
+    Iterable<Object?>? whereIn,
+    Iterable<Object?>? whereNotIn,
+    bool? isNull,
+  }) {
+    bool predicate(String id, Map<String, dynamic> data) {
+      if (isNull == true) return data[field.toString()] == null;
+      if (field == FieldPath.documentId) return id == isEqualTo;
+      return data[field.toString()] == isEqualTo;
+    }
+
+    return _FakeQuery(_store, [..._predicates, predicate], _limit);
+  }
+
+  @override
+  cf.Query<Map<String, dynamic>> limit(int limit) =>
+      _FakeQuery(_store, _predicates, limit);
+
+  @override
+  Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
+    var entries = _store.entries.where(
+      (e) => _predicates.every((p) => p(e.key, e.value)),
+    );
+    final limit = _limit;
+    if (limit != null) entries = entries.take(limit);
+    final docs = entries
+        .map((e) => _FakeQueryDocumentSnapshot(e.key, e.value))
+        .toList(growable: false);
+    return _FakeQuerySnapshot(docs);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class _FakeCollectionReference extends _FakeQuery
+    implements CollectionReference<Map<String, dynamic>> {
+  _FakeCollectionReference(Map<String, Map<String, dynamic>> store)
+    : super(store);
 
   @override
   DocumentReference<Map<String, dynamic>> doc([String? path]) {
     return _FakeDocumentReference(_store, path ?? '');
-  }
-
-  @override
-  Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
-    final docs = _store.entries
-        .map((e) => _FakeQueryDocumentSnapshot(e.key, e.value))
-        .toList(growable: false);
-    return _FakeQuerySnapshot(docs);
   }
 
   @override
