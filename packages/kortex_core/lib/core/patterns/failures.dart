@@ -10,6 +10,8 @@ abstract final class FailureCode {
   static const conflict = 'CONFLICT';
   static const infrastructure = 'INFRASTRUCTURE_ERROR';
   static const unexpected = 'UNEXPECTED_ERROR';
+  static const timeout = 'TIMEOUT';
+  static const circuitOpen = 'CIRCUIT_OPEN';
 }
 
 /// Falha de validação de dados de entrada ou invariante de negócio.
@@ -44,6 +46,18 @@ class InfrastructureFailure extends IFailure {
         message: message,
         details: details,
       );
+}
+
+/// Falha por tempo limite (timeout) na operação.
+class TimeoutFailure extends IFailure {
+  const TimeoutFailure(String message, [Object? details])
+    : super(code: FailureCode.timeout, message: message, details: details);
+}
+
+/// Falha por circuito aberto (chamadas rejeitadas para proteger a dependência).
+class CircuitOpenFailure extends IFailure {
+  const CircuitOpenFailure(String message, [Object? details])
+    : super(code: FailureCode.circuitOpen, message: message, details: details);
 }
 
 /// Falha decorrente de exceção não tratada ou erro inesperado em runtime.
