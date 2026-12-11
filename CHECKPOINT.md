@@ -13,19 +13,22 @@ manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
 ## Estado real (verificado em 2026-12-11)
 
-- `EPIC15` (Gate de Qualidade) e `EPIC16` (Compliance BR & CLI) concluídos com CI verde ×2
-  (`940bbd5`). Gate cobre 15 pacotes + poc + example: lints, leak tracker, dry-run de
-  publicação (exceção documentada p/ kortex_lint). CNPJ alfanumérico RFB implementado
-  (fixtures oficiais SERPRO); CLI blindado (contenção de path, --force, exit codes);
-  templates geram código que compila no CI. UC-20.02 antecipado (D-04 fechado).
-- Débitos mortos: D-01, D-03, D-04, D-05, D-11, D-12. Pendentes: D-02, D-06..D-10, D-13..D-17
-  (fatiados em EPIC17..EPIC21).
-- Sessão encerrou com teardown de vigias/claims/herald (nada rodando em background).
+- `EPIC15` e `EPIC16` concluídos com CI verde ×2 (`940bbd5`).
+- `EPIC17` (Integridade de Dados, escopo 17.01–17.04) **concluído localmente, sem push**:
+  - 17.02 `32d1f5b` AsyncCache (geração monotônica) — core 112/112.
+  - 17.04 `ff83c40`+`15877f6` REST (resource validado, body malformado, TimeoutFailure, doc ClientStack) — 35/35.
+  - 17.01 `d4edb23` Supabase (paginação determinística `(updated_at,id)`, cursor composto, falha segura) — 50/50.
+  - 17.03 `34966af` Firestore (sem rewrap, ValidationFailure, where/limit nativo) — 32/32.
+  Analyze/format limpos nos 4 pacotes afetados.
+- Follow-ups fatiados (descobertos na validação): `UC-17.05` keyset pagination (offset drift, Supabase) e
+  `UC-17.06` cursor/startAfter Firestore + extensão `Paginate`.
+- Débitos mortos: D-01, D-03, D-04, D-05, D-06, D-08, D-10, D-11, D-12 (D-06/D-08/D-10 no EPIC17).
+  Pendentes: D-02, D-07, D-09, D-13..D-17 (EPIC18..EPIC21).
 
 ## Próximo passo acionável
 
-1. `EPIC17` (Integridade de Dados — risco de perda silenciosa): cursor Supabase, AsyncCache,
-   Firestore, REST encode — `docs/plan/epics/epic-17-integridade-dados.md`.
+1. Gate local EPIC17 (mesmo loop do CI) nos pacotes afetados + **push único** do fechamento;
+   conferir CI verde ×2. Depois `EPIC18` (Contratos & Semântica).
 
 ## Travas vivas
 

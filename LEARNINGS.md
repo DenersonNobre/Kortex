@@ -347,3 +347,10 @@
 - **Telemetria com semântica provada**: observer coalesce por microtask (batch com remoção = 1 evento go); pushReplacement do go_router é substituição declarativa e aparece como go, não didReplace — eplace documentado só para Navigator imperativo. Branch switch não gera evento de navigator: _BranchReporter no shell builder emite ranch.
 - **Higiene mantida**: 	rack() em todo probe/router/signal + dispose no corpo do teste e ddTearDown de backup; xample/ usa kortex hosted.
 - **Ponteiro transversal**: núcleos agnósticos desta sessão (semântica de observer declarativo do go_router, ordem do pipeline de redirect, xample/ fora do workspace) promovidos a ~/.agents/rules/topics/flutter.md; aqui fica só o registro das decisões do Kortex.
+
+## 2026-12-11 — EPIC17 (Integridade de Dados, 17.01-17.04)
+
+- **Offset pagination corrige truncamento, mas não drift**: etchUpdatedSince paginado por ange() + avanço pelo tamanho real da página elimina perda por cap do servidor (D-10). Mas paginação por offset NÃO é snapshot: mutação/remoção durante o pull desloca linhas e pode pular registro (fica antes do cursor salvo). Mitigação imediata = upsert idempotente + resync completo; garantia real = keyset pagination por (updated_at,id) (UC-17.05).
+- **Firestore SDK — isEqualTo: null é no-op**: a condição nem é adicionada; filtro de nulo exige isNull: true. FieldPath.documentId para filtrar por id de documento.
+- **package:http timeout não cancela request**: interrompe só a espera do chamador; não há abort handle. Documentar como "interrompe a espera" e mapear para TimeoutFailure (não "aborted").
+- **Falha tipada não se rewrapa**: no datasource, Failure(String) do adapter deve virar IFailure preservando mensagem/causa (não 	hrow Exception → rewrap genérico). guard preserva IFailure e converte exceção bruta em UnexpectedFailure com erro+stack; FirebaseException → InfrastructureFailure com causa.
