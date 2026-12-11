@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:kortex_core/core/core.dart'
     show
         Failure,
@@ -11,13 +10,13 @@ import 'package:kortex_core/core/core.dart'
         IReadByIdDataSource,
         IResult,
         IUpdateDataSource,
-        InfrastructureFailure,
         KeyValue,
         Query,
+        ResultGuard,
         Success,
-        UnexpectedFailure,
         ValidationFailure;
 
+import 'firebase_failure_mapper.dart';
 import 'firestore_adapter.dart';
 
 abstract class IFirestoreDataSource extends IDataSource {
@@ -25,31 +24,21 @@ abstract class IFirestoreDataSource extends IDataSource {
 
   final FirestoreAdapter firestore;
 
-  Future<IResult<T, IFailure>> guard<T>(Future<T> Function() action) async {
-    try {
-      return Success(await action());
-    } on IFailure catch (failure) {
-      return Failure(failure);
-    } on FirebaseException catch (error) {
-      return Failure(
-        InfrastructureFailure(
-          'Firestore [$resource]: ${error.message ?? error.code}',
+  /// Runs [action] translating errors into semantic [IFailure]s (see
+  /// [FirebaseFailureMapper]); an [IFailure] thrown inside passes through.
+  Future<IResult<T, IFailure>> guard<T>(Future<T> Function() action) {
+    return ResultGuard.run(
+      action,
+      mappers: [
+        (error, stackTrace) => FirebaseFailureMapper.map(
           error,
+          stackTrace,
+          context: 'Firestore [$resource]',
         ),
-      );
-    } catch (error, stackTrace) {
-      return Failure(
-        UnexpectedFailure(
-          error: error,
-          stackTrace: stackTrace,
-          message: 'Firestore [$resource]: $error',
-        ),
-      );
-    }
+      ],
+      context: 'Firestore [$resource]',
+    );
   }
-
-  IFailure adapterFailure(String value) =>
-      InfrastructureFailure('Firestore [$resource]: $value', value);
 }
 
 abstract class IFirestoreCrudDataSource extends IFirestoreDataSource
@@ -84,7 +73,7 @@ mixin FirestoreCreateResource on IFirestoreDataSource
       );
       return switch (result) {
         Success(:final value) => value,
-        Failure(:final value) => throw adapterFailure(value),
+        Failure(:final value) => throw value,
       };
     });
   }
@@ -111,7 +100,7 @@ mixin FirestoreReadAllResource on IFirestoreDataSource
       );
       var rows = switch (result) {
         Success(:final value) => value,
-        Failure(:final value) => throw adapterFailure(value),
+        Failure(:final value) => throw value,
       };
 
       // Defensive in-memory filter for correctness even if a backend ignores it.
@@ -154,7 +143,7 @@ mixin FirestoreReadByIdResource on IFirestoreDataSource
       final result = await firestore.fetchById(collection: resource, id: id);
       return switch (result) {
         Success(:final value) => value,
-        Failure(:final value) => throw adapterFailure(value),
+        Failure(:final value) => throw value,
       };
     });
   }
@@ -184,7 +173,7 @@ mixin FirestoreUpdateResource on IFirestoreDataSource
       );
       return switch (result) {
         Success(:final value) => value,
-        Failure(:final value) => throw adapterFailure(value),
+        Failure(:final value) => throw value,
       };
     });
   }
@@ -206,7 +195,7 @@ mixin FirestoreDeleteResource on IFirestoreDataSource
       final result = await firestore.deleteById(collection: resource, id: id);
       return switch (result) {
         Success() => true,
-        Failure(:final value) => throw adapterFailure(value),
+        Failure(:final value) => throw value,
       };
     });
   }

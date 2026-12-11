@@ -1,6 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:kortex_core/kortex_core.dart' as k;
 
+import 'firebase_failure_mapper.dart';
+
+/// Raw Firestore access. Every path returns semantic [k.IFailure]s (see
+/// [FirebaseFailureMapper]); prefer the CRUD data-source ports for new code.
 final class FirestoreAdapter {
   const FirestoreAdapter(this._firestore);
 
@@ -8,6 +12,21 @@ final class FirestoreAdapter {
   static const String idField = 'id';
 
   final FirebaseFirestore _firestore;
+
+  Future<k.IResult<T, k.IFailure>> _guard<T>(
+    String collection,
+    Future<T> Function() action,
+  ) {
+    final scope = 'Firestore [$collection]';
+    return k.ResultGuard.run(
+      action,
+      mappers: [
+        (error, stackTrace) =>
+            FirebaseFailureMapper.map(error, stackTrace, context: scope),
+      ],
+      context: scope,
+    );
+  }
 
   /// Fetches the rows of [collection], letting Firestore apply [where] and
   /// [limit] before any document is transmitted.
@@ -20,29 +39,27 @@ final class FirestoreAdapter {
   ///
   /// [limit] caps how many documents are read. Zero returns an empty list
   /// without reading, and a negative value is rejected.
-  Future<k.IResult<List<Map<String, dynamic>>, String>> fetchAll({
+  Future<k.IResult<List<Map<String, dynamic>>, k.IFailure>> fetchAll({
     required String collection,
     Map<String, Object?>? where,
     int? limit,
   }) async {
     if (limit != null && limit < 0) {
-      return const k.Failure('limit must be greater than or equal to zero');
+      return const k.Failure(
+        k.ValidationFailure('limit must be greater than or equal to zero'),
+      );
     }
     if (limit == 0) {
       return k.Success(const <Map<String, dynamic>>[]);
     }
-    try {
+    return _guard(collection, () async {
       var query = _filtered(_firestore.collection(collection), where);
       if (limit != null) {
         query = query.limit(limit);
       }
       final snapshot = await query.get();
-      return k.Success(_rowsOf(snapshot));
-    } on FirebaseException catch (e) {
-      return k.Failure(e.message ?? e.code);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
+      return _rowsOf(snapshot);
+    });
   }
 
   Query<Map<String, dynamic>> _filtered(
@@ -72,81 +89,49 @@ final class FirestoreAdapter {
       .map((doc) => <String, dynamic>{idField: doc.id, ...doc.data()})
       .toList(growable: false);
 
-  Future<k.IResult<Map<String, dynamic>?, String>> fetchById({
+  Future<k.IResult<Map<String, dynamic>?, k.IFailure>> fetchById({
     required String collection,
     required String id,
-  }) async {
-    try {
-      final doc = await _firestore.collection(collection).doc(id).get();
-      if (!doc.exists) {
-        return const k.Success(null);
-      }
-      final data = doc.data();
-      if (data == null) {
-        return const k.Success(null);
-      }
-      return k.Success(<String, dynamic>{idField: doc.id, ...data});
-    } on FirebaseException catch (e) {
-      return k.Failure(e.message ?? e.code);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
-  }
+  }) => _guard(collection, () async {
+    final doc = await _firestore.collection(collection).doc(id).get();
+    if (!doc.exists) return null;
+    final data = doc.data();
+    if (data == null) return null;
+    return <String, dynamic>{idField: doc.id, ...data};
+  });
 
-  Future<k.IResult<Map<String, dynamic>, String>> upsert({
+  Future<k.IResult<Map<String, dynamic>, k.IFailure>> upsert({
     required String collection,
     required String id,
     required Map<String, dynamic> data,
     bool merge = true,
-  }) async {
-    try {
-      await _firestore
-          .collection(collection)
-          .doc(id)
-          .set(data, SetOptions(merge: merge));
-      return k.Success(<String, dynamic>{idField: id, ...data});
-    } on FirebaseException catch (e) {
-      return k.Failure(e.message ?? e.code);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
-  }
+  }) => _guard(collection, () async {
+    await _firestore
+        .collection(collection)
+        .doc(id)
+        .set(data, SetOptions(merge: merge));
+    return <String, dynamic>{idField: id, ...data};
+  });
 
-  Future<k.IResult<void, String>> deleteById({
+  Future<k.IResult<void, k.IFailure>> deleteById({
     required String collection,
     required String id,
-  }) async {
-    try {
-      await _firestore.collection(collection).doc(id).delete();
-      return const k.Success(null);
-    } on FirebaseException catch (e) {
-      return k.Failure(e.message ?? e.code);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
-  }
+  }) => _guard(collection, () async {
+    await _firestore.collection(collection).doc(id).delete();
+  });
 
-  Future<k.IResult<List<Map<String, dynamic>>, String>> fetchUpdatedSince({
+  Future<k.IResult<List<Map<String, dynamic>>, k.IFailure>> fetchUpdatedSince({
     required String collection,
     required DateTime since,
     String updatedAtField = 'updated_at',
-  }) async {
-    try {
-      final snapshot = await _firestore
-          .collection(collection)
-          .where(
-            updatedAtField,
-            isGreaterThanOrEqualTo: since.toUtc().toIso8601String(),
-          )
-          .get();
-      final rows = snapshot.docs
-          .map((doc) => <String, dynamic>{idField: doc.id, ...doc.data()})
-          .toList(growable: false);
-      return k.Success(rows);
-    } on FirebaseException catch (e) {
-      return k.Failure(e.message ?? e.code);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
-  }
+  }) => _guard(collection, () async {
+    final snapshot = await _firestore
+        .collection(collection)
+        .where(
+          updatedAtField,
+          isGreaterThanOrEqualTo: since.toUtc().toIso8601String(),
+        )
+        .get();
+    return _rowsOf(snapshot);
+  });
 }

@@ -1,6 +1,5 @@
 import 'package:kortex_core/core/core.dart'
     show
-        Failure,
         ICreateDataSource,
         ICrudDataSource,
         IDataSource,
@@ -10,25 +9,32 @@ import 'package:kortex_core/core/core.dart'
         IReadByIdDataSource,
         IResult,
         IUpdateDataSource,
-        InfrastructureFailure,
         KeyValue,
         Query,
-        Success;
+        ResultGuard;
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'supabase_failure_mapper.dart';
 
 abstract class ISupabaseDataSource extends IDataSource {
   ISupabaseDataSource(this.client, {required super.resource});
 
   final SupabaseClient client;
 
-  /// Wraps a raw PostgREST call so [PostgrestException] and I/O errors flow
-  /// as [InfrastructureFailure] through [IResult].
-  Future<IResult<T, IFailure>> guard<T>(Future<T> Function() action) async {
-    try {
-      return Success(await action());
-    } catch (error) {
-      return Failure(InfrastructureFailure('Supabase [$resource]: $error'));
-    }
+  /// Wraps a raw PostgREST call so errors flow as semantic [IFailure]s (see
+  /// [SupabaseFailureMapper]) preserving cause and `StackTrace`.
+  Future<IResult<T, IFailure>> guard<T>(Future<T> Function() action) {
+    return ResultGuard.run(
+      action,
+      mappers: [
+        (error, stackTrace) => SupabaseFailureMapper.map(
+          error,
+          stackTrace,
+          context: 'Supabase [$resource]',
+        ),
+      ],
+      context: 'Supabase [$resource]',
+    );
   }
 }
 

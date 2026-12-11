@@ -304,14 +304,22 @@ void main() {
         for (final entry in results.entries) {
           final operation = entry.key;
           final failure = entry.value;
-          expect(failure, isA<InfrastructureFailure>(), reason: operation);
-          expect(failure?.code, FailureCode.infrastructure, reason: operation);
+          expect(failure, isA<UnauthorizedFailure>(), reason: operation);
+          expect(failure?.code, FailureCode.unauthorized, reason: operation);
           expect(
             failure?.message,
             'Firestore [$_resource]: Permission denied',
             reason: operation,
           );
-          expect(failure?.cause, 'Permission denied', reason: operation);
+          expect(
+            failure?.originalError,
+            isA<cf.FirebaseException>().having(
+              (e) => e.code,
+              'code',
+              'permission-denied',
+            ),
+            reason: operation,
+          );
         }
       },
     );
@@ -357,7 +365,7 @@ void main() {
         final failure = result.getOrNullFailure();
         expect(failure, isA<InfrastructureFailure>());
         expect(failure?.message, 'Firestore [$_resource]: offline');
-        expect(failure?.cause, same(error));
+        expect(failure?.originalError, same(error));
       },
     );
 

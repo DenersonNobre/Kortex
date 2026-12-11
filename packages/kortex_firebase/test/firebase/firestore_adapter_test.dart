@@ -174,29 +174,29 @@ void main() {
         id: 't1',
         data: {'title': 'Estudar', 'updated_at': '2026-01-01T10:00:00Z'},
       );
-      expect(upserted, isA<Success<Map<String, dynamic>, String>>());
+      expect(upserted, isA<Success<Map<String, dynamic>, IFailure>>());
 
       final fetched = await adapter.fetchById(collection: 'tasks', id: 't1');
       expect(
-        (fetched as Success<Map<String, dynamic>?, String>).value?['id'],
+        (fetched as Success<Map<String, dynamic>?, IFailure>).value?['id'],
         't1',
       );
 
       final all = await adapter.fetchAll(collection: 'tasks');
       expect(
-        (all as Success<List<Map<String, dynamic>>, String>).value,
+        (all as Success<List<Map<String, dynamic>>, IFailure>).value,
         hasLength(1),
       );
 
       final deleted = await adapter.deleteById(collection: 'tasks', id: 't1');
-      expect(deleted, isA<Success<void, String>>());
+      expect(deleted, isA<Success<void, IFailure>>());
 
       final afterDelete = await adapter.fetchById(
         collection: 'tasks',
         id: 't1',
       );
       expect(
-        (afterDelete as Success<Map<String, dynamic>?, String>).value,
+        (afterDelete as Success<Map<String, dynamic>?, IFailure>).value,
         isNull,
       );
     });
@@ -221,7 +221,7 @@ void main() {
         since: DateTime.utc(2026, 1, 15),
       );
       final rows =
-          (result as Success<List<Map<String, dynamic>>, String>).value;
+          (result as Success<List<Map<String, dynamic>>, IFailure>).value;
       expect(rows, hasLength(1));
       expect(rows.first['id'], 'new');
     });
@@ -231,10 +231,10 @@ void main() {
       final adapter = FirestoreAdapter(firestore);
 
       final result = await adapter.fetchAll(collection: 'tasks');
-      expect(result, isA<Failure<List<Map<String, dynamic>>, String>>());
+      expect(result, isA<Failure<List<Map<String, dynamic>>, IFailure>>());
       expect(
-        (result as Failure<List<Map<String, dynamic>>, String>).value,
-        'Erro',
+        (result as Failure<List<Map<String, dynamic>>, IFailure>).value.message,
+        contains('Erro'),
       );
     });
   });

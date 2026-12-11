@@ -240,8 +240,9 @@ void main() {
 
       expect(capturedSince, saved.toIso8601String());
       expect(received, hasLength(2));
-      expect(result, isA<k.Success<SupabaseSyncReport, String>>());
-      final report = (result as k.Success<SupabaseSyncReport, String>).value;
+      expect(result, isA<k.Success<SupabaseSyncReport, k.IFailure>>());
+      final report =
+          (result as k.Success<SupabaseSyncReport, k.IFailure>).value;
       expect(report.table, 'tasks');
       expect(report.pulledCount, 2);
       expect(report.pushedCount, 0);
@@ -270,7 +271,7 @@ void main() {
         capturedSince,
         DateTime.fromMillisecondsSinceEpoch(0, isUtc: true).toIso8601String(),
       );
-      expect(result, isA<k.Success<SupabaseSyncReport, String>>());
+      expect(result, isA<k.Success<SupabaseSyncReport, k.IFailure>>());
       expect(cursorStore.saveCalls, 1);
     });
 
@@ -291,7 +292,8 @@ void main() {
 
       expect(onRowsCalled, isFalse);
       expect(cursorStore.saveCalls, 0);
-      final report = (result as k.Success<SupabaseSyncReport, String>).value;
+      final report =
+          (result as k.Success<SupabaseSyncReport, k.IFailure>).value;
       expect(report.pulledCount, 0);
       expect(report.newCursor, saved);
     });
@@ -317,10 +319,10 @@ void main() {
 
         expect(onRowsCalled, isFalse);
         expect(cursorStore.saveCalls, 0);
-        expect(result, isA<k.Failure<SupabaseSyncReport, String>>());
+        expect(result, isA<k.Failure<SupabaseSyncReport, k.IFailure>>());
         expect(
-          (result as k.Failure<SupabaseSyncReport, String>).value,
-          'network error',
+          (result as k.Failure<SupabaseSyncReport, k.IFailure>).value.message,
+          contains('network error'),
         );
       },
     );
@@ -337,8 +339,8 @@ void main() {
 
       final result = await sync.push(table: 'tasks', pendingRows: const []);
 
-      expect(result, isA<k.Success<int, String>>());
-      expect((result as k.Success<int, String>).value, 0);
+      expect(result, isA<k.Success<int, k.IFailure>>());
+      expect((result as k.Success<int, k.IFailure>).value, 0);
     });
 
     test('upserts all rows and returns Success(count)', () async {
@@ -361,8 +363,8 @@ void main() {
       );
 
       expect(upserted, hasLength(2));
-      expect(result, isA<k.Success<int, String>>());
-      expect((result as k.Success<int, String>).value, 2);
+      expect(result, isA<k.Success<int, k.IFailure>>());
+      expect((result as k.Success<int, k.IFailure>).value, 2);
     });
 
     test(
@@ -390,8 +392,11 @@ void main() {
         );
 
         expect(upserted, hasLength(2));
-        expect(result, isA<k.Failure<int, String>>());
-        expect((result as k.Failure<int, String>).value, 'conflict');
+        expect(result, isA<k.Failure<int, k.IFailure>>());
+        expect(
+          (result as k.Failure<int, k.IFailure>).value.message,
+          contains('conflict'),
+        );
       },
     );
   });
@@ -437,8 +442,9 @@ void main() {
         onRows: (rows) async => delivered.addAll(rows),
       );
 
-      expect(result, isA<k.Success<SupabaseSyncReport, String>>());
-      final report = (result as k.Success<SupabaseSyncReport, String>).value;
+      expect(result, isA<k.Success<SupabaseSyncReport, k.IFailure>>());
+      final report =
+          (result as k.Success<SupabaseSyncReport, k.IFailure>).value;
       expect(report.pulledCount, 1);
       expect(report.newCursor, DateTime.utc(2026, 1, 1, 12, 0, 0));
       expect(delivered, hasLength(1));

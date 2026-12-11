@@ -1,5 +1,6 @@
 import 'package:kortex_core/kortex_core.dart' as k;
 
+import 'supabase_failure_mapper.dart';
 import 'supabase_postgrest_adapter.dart';
 
 abstract interface class ISupabaseSyncCursorStore {
@@ -80,7 +81,7 @@ final class SupabaseIncrementalSync {
   final SupabasePostgrestAdapter _postgrest;
   final ISupabaseSyncCursorStore _cursorStore;
 
-  Future<k.IResult<SupabaseSyncReport, String>> pull({
+  Future<k.IResult<SupabaseSyncReport, k.IFailure>> pull({
     required String table,
     required Future<void> Function(List<Map<String, dynamic>> rows) onRows,
     DateTime? fallbackSince,
@@ -152,12 +153,19 @@ final class SupabaseIncrementalSync {
             ),
           );
       }
-    } catch (error) {
-      return k.Failure(error.toString());
+    } catch (error, stackTrace) {
+      return k.Failure(
+        SupabaseFailureMapper.map(error, stackTrace) ??
+            k.UnexpectedFailure(
+              error: error,
+              stackTrace: stackTrace,
+              message: 'Supabase sync [$table]: $error',
+            ),
+      );
     }
   }
 
-  Future<k.IResult<int, String>> push({
+  Future<k.IResult<int, k.IFailure>> push({
     required String table,
     required List<Map<String, dynamic>> pendingRows,
     String? onConflict,

@@ -190,9 +190,9 @@ void main() {
         since: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
       );
 
-      expect(result, isA<k.Success<List<Map<String, dynamic>>, String>>());
+      expect(result, isA<k.Success<List<Map<String, dynamic>>, k.IFailure>>());
       final rows =
-          (result as k.Success<List<Map<String, dynamic>>, String>).value;
+          (result as k.Success<List<Map<String, dynamic>>, k.IFailure>).value;
       expect(rows.map((row) => row['id']), ['1', '2', '3', '4', '5']);
       // 2 + 2 + 1 rows, then the empty page that ends the pull.
       expect(server.requests, hasLength(4));
@@ -233,7 +233,7 @@ void main() {
             delivered.addAll(rows.map((row) => row['id'] as String)),
       );
 
-      expect(result, isA<k.Success<SupabaseSyncReport, String>>());
+      expect(result, isA<k.Success<SupabaseSyncReport, k.IFailure>>());
       expect(delivered, ['1', '2', '3', '4', '5']);
       expect(await store.readCursor('tasks'), DateTime.utc(2026, 1, 1, 5));
     });
@@ -257,7 +257,7 @@ void main() {
           onRows: (rows) async =>
               delivered.addAll(rows.map((row) => row['id'] as String)),
         );
-        expect(result, isA<k.Success<SupabaseSyncReport, String>>());
+        expect(result, isA<k.Success<SupabaseSyncReport, k.IFailure>>());
       }
 
       await pull();
@@ -294,9 +294,9 @@ void main() {
         },
       );
 
-      expect(result, isA<k.Failure<SupabaseSyncReport, String>>());
+      expect(result, isA<k.Failure<SupabaseSyncReport, k.IFailure>>());
       expect(
-        (result as k.Failure<SupabaseSyncReport, String>).value,
+        (result as k.Failure<SupabaseSyncReport, k.IFailure>).value.message,
         contains('batch failed'),
       );
       expect(delivered, ['1', '2']);
@@ -321,8 +321,8 @@ void main() {
           onRows: (rows) async =>
               delivered.addAll(rows.map((row) => row['id'] as String)),
         );
-        expect(result, isA<k.Success<SupabaseSyncReport, String>>());
-        return (result as k.Success<SupabaseSyncReport, String>).value;
+        expect(result, isA<k.Success<SupabaseSyncReport, k.IFailure>>());
+        return (result as k.Success<SupabaseSyncReport, k.IFailure>).value;
       }
 
       await pull();

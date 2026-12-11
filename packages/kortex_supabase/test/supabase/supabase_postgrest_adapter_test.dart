@@ -255,7 +255,7 @@ void main() {
       expect(queryBuilder.lastColumns, 'id,name');
       expect(
         result,
-        isA<k.Success<List<Map<String, dynamic>>, String>>().having(
+        isA<k.Success<List<Map<String, dynamic>>, k.IFailure>>().having(
           (r) => r.value,
           'value',
           [
@@ -274,10 +274,10 @@ void main() {
 
       expect(
         result,
-        isA<k.Failure<List<Map<String, dynamic>>, String>>().having(
-          (r) => r.value,
-          'value',
-          'permission denied',
+        isA<k.Failure<List<Map<String, dynamic>>, k.IFailure>>().having(
+          (r) => r.value.message,
+          'message',
+          contains('permission denied'),
         ),
       );
     });
@@ -287,9 +287,11 @@ void main() {
 
       final result = await adapter.fetchAll(table: 'items');
 
-      expect(result, isA<k.Failure<List<Map<String, dynamic>>, String>>());
+      expect(result, isA<k.Failure<List<Map<String, dynamic>>, k.IFailure>>());
       expect(
-        (result as k.Failure<List<Map<String, dynamic>>, String>).value,
+        (result as k.Failure<List<Map<String, dynamic>>, k.IFailure>)
+            .value
+            .message,
         contains('socket closed'),
       );
     });
@@ -305,7 +307,7 @@ void main() {
       expect(queryBuilder.lastFilterValue, '1');
       expect(
         result,
-        isA<k.Success<Map<String, dynamic>?, String>>().having(
+        isA<k.Success<Map<String, dynamic>?, k.IFailure>>().having(
           (r) => r.value,
           'value',
           {'id': '1', 'name': 'A'},
@@ -320,7 +322,7 @@ void main() {
 
       expect(
         result,
-        isA<k.Success<Map<String, dynamic>?, String>>().having(
+        isA<k.Success<Map<String, dynamic>?, k.IFailure>>().having(
           (r) => r.value,
           'value',
           isNull,
@@ -335,10 +337,10 @@ void main() {
 
       expect(
         result,
-        isA<k.Failure<Map<String, dynamic>?, String>>().having(
-          (r) => r.value,
-          'value',
-          'invalid uuid',
+        isA<k.Failure<Map<String, dynamic>?, k.IFailure>>().having(
+          (r) => r.value.message,
+          'message',
+          contains('invalid uuid'),
         ),
       );
     });
@@ -348,7 +350,7 @@ void main() {
 
       final result = await adapter.fetchById(table: 'items', id: '1');
 
-      expect(result, isA<k.Failure<Map<String, dynamic>?, String>>());
+      expect(result, isA<k.Failure<Map<String, dynamic>?, k.IFailure>>());
     });
   });
 
@@ -366,7 +368,7 @@ void main() {
       expect(queryBuilder.lastOnConflict, 'id');
       expect(
         result,
-        isA<k.Success<Map<String, dynamic>, String>>().having(
+        isA<k.Success<Map<String, dynamic>, k.IFailure>>().having(
           (r) => r.value,
           'value',
           {'id': '1', 'name': 'Updated'},
@@ -383,10 +385,10 @@ void main() {
 
       expect(
         result,
-        isA<k.Failure<Map<String, dynamic>, String>>().having(
-          (r) => r.value,
-          'value',
-          'unique violation',
+        isA<k.Failure<Map<String, dynamic>, k.IFailure>>().having(
+          (r) => r.value.message,
+          'message',
+          contains('unique violation'),
         ),
       );
     });
@@ -396,7 +398,7 @@ void main() {
 
       final result = await adapter.upsert(table: 'items', data: {'id': '1'});
 
-      expect(result, isA<k.Failure<Map<String, dynamic>, String>>());
+      expect(result, isA<k.Failure<Map<String, dynamic>, k.IFailure>>());
     });
   });
 
@@ -406,7 +408,7 @@ void main() {
 
       expect(queryBuilder.lastFilterColumn, 'id');
       expect(queryBuilder.lastFilterValue, '1');
-      expect(result, const k.Success<void, String>(null));
+      expect(result, isA<k.Success<void, k.IFailure>>());
     });
 
     test('retorna Failure(e.message) em PostgrestException', () async {
@@ -416,10 +418,10 @@ void main() {
 
       expect(
         result,
-        isA<k.Failure<void, String>>().having(
-          (r) => r.value,
-          'value',
-          'fk violation',
+        isA<k.Failure<void, k.IFailure>>().having(
+          (r) => r.value.message,
+          'message',
+          contains('fk violation'),
         ),
       );
     });
@@ -429,7 +431,7 @@ void main() {
 
       final result = await adapter.deleteById(table: 'items', id: '1');
 
-      expect(result, isA<k.Failure<void, String>>());
+      expect(result, isA<k.Failure<void, k.IFailure>>());
     });
   });
 
@@ -449,7 +451,7 @@ void main() {
       expect(queryBuilder.lastFilterValue, '2026-01-01T12:00:00.000Z');
       expect(
         result,
-        isA<k.Success<List<Map<String, dynamic>>, String>>().having(
+        isA<k.Success<List<Map<String, dynamic>>, k.IFailure>>().having(
           (r) => r.value.length,
           'length',
           1,
@@ -467,10 +469,10 @@ void main() {
 
       expect(
         result,
-        isA<k.Failure<List<Map<String, dynamic>>, String>>().having(
-          (r) => r.value,
-          'value',
-          'column missing',
+        isA<k.Failure<List<Map<String, dynamic>>, k.IFailure>>().having(
+          (r) => r.value.message,
+          'message',
+          contains('column missing'),
         ),
       );
     });
@@ -483,7 +485,7 @@ void main() {
         since: DateTime.utc(2026, 1, 1),
       );
 
-      expect(result, isA<k.Failure<List<Map<String, dynamic>>, String>>());
+      expect(result, isA<k.Failure<List<Map<String, dynamic>>, k.IFailure>>());
     });
   });
 }

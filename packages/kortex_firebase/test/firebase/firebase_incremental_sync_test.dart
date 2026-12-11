@@ -138,8 +138,8 @@ void main() {
         onRows: (rows) async => received.addAll(rows),
       );
 
-      expect(result, isA<Success<FirebaseSyncReport, String>>());
-      final report = (result as Success<FirebaseSyncReport, String>).value;
+      expect(result, isA<Success<FirebaseSyncReport, IFailure>>());
+      final report = (result as Success<FirebaseSyncReport, IFailure>).value;
       expect(report.pulledCount, 2);
       expect(report.newCursor, DateTime.utc(2026, 3, 2, 12));
       expect(received, hasLength(2));
@@ -163,8 +163,8 @@ void main() {
         ],
       );
 
-      expect(result, isA<Success<int, String>>());
-      expect((result as Success<int, String>).value, 2);
+      expect(result, isA<Success<int, IFailure>>());
+      expect((result as Success<int, IFailure>).value, 2);
       expect(fakeFirestore.collections['tasks']?.length, 2);
     });
 
@@ -181,7 +181,7 @@ void main() {
         ],
       );
 
-      expect(result, isA<Failure<int, String>>());
+      expect(result, isA<Failure<int, IFailure>>());
     });
   });
 }

@@ -41,7 +41,7 @@ final class FirebaseIncrementalSync {
   final FirestoreAdapter _firestore;
   final IFirebaseSyncCursorStore _cursorStore;
 
-  Future<k.IResult<FirebaseSyncReport, String>> pull({
+  Future<k.IResult<FirebaseSyncReport, k.IFailure>> pull({
     required String collection,
     required Future<void> Function(List<Map<String, dynamic>> rows) onRows,
     DateTime? fallbackSince,
@@ -89,7 +89,7 @@ final class FirebaseIncrementalSync {
     }
   }
 
-  Future<k.IResult<int, String>> push({
+  Future<k.IResult<int, k.IFailure>> push({
     required String collection,
     required List<Map<String, dynamic>> pendingRows,
     String idField = 'id',
@@ -98,7 +98,9 @@ final class FirebaseIncrementalSync {
     for (final row in pendingRows) {
       final id = row[idField]?.toString();
       if (id == null || id.isEmpty) {
-        return k.Failure('Campo "$idField" ausente ou vazio.');
+        return k.Failure(
+          k.ValidationFailure('Field "$idField" is missing or empty.'),
+        );
       }
       final result = await _firestore.upsert(
         collection: collection,

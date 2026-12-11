@@ -1,6 +1,10 @@
 import 'package:kortex_core/kortex_core.dart' as k;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'supabase_failure_mapper.dart';
+
+/// Raw PostgREST access. Every path returns semantic [k.IFailure]s (see
+/// [SupabaseFailureMapper]); prefer the CRUD data-source ports for new code.
 final class SupabasePostgrestAdapter {
   const SupabasePostgrestAdapter(this._client);
 
@@ -8,80 +12,63 @@ final class SupabasePostgrestAdapter {
 
   final SupabaseClient _client;
 
-  Future<k.IResult<List<Map<String, dynamic>>, String>> fetchAll({
-    required String table,
-    String columns = '*',
-  }) async {
-    try {
-      final rows = await _client.from(table).select(columns);
-      return k.Success(rows);
-    } on PostgrestException catch (e) {
-      return k.Failure(e.message);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
+  Future<k.IResult<T, k.IFailure>> _guard<T>(
+    String table,
+    Future<T> Function() action,
+  ) {
+    final scope = 'Supabase [$table]';
+    return k.ResultGuard.run(
+      action,
+      mappers: [
+        (error, stackTrace) =>
+            SupabaseFailureMapper.map(error, stackTrace, context: scope),
+      ],
+      context: scope,
+    );
   }
 
-  Future<k.IResult<Map<String, dynamic>?, String>> fetchById({
+  Future<k.IResult<List<Map<String, dynamic>>, k.IFailure>> fetchAll({
+    required String table,
+    String columns = '*',
+  }) => _guard(table, () => _client.from(table).select(columns));
+
+  Future<k.IResult<Map<String, dynamic>?, k.IFailure>> fetchById({
     required String table,
     required String id,
     String idColumn = 'id',
     String columns = '*',
-  }) async {
-    try {
-      final row = await _client
-          .from(table)
-          .select(columns)
-          .eq(idColumn, id)
-          .maybeSingle();
-      return k.Success(row);
-    } on PostgrestException catch (e) {
-      return k.Failure(e.message);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
-  }
+  }) => _guard(
+    table,
+    () => _client.from(table).select(columns).eq(idColumn, id).maybeSingle(),
+  );
 
-  Future<k.IResult<Map<String, dynamic>, String>> upsert({
+  Future<k.IResult<Map<String, dynamic>, k.IFailure>> upsert({
     required String table,
     required Map<String, dynamic> data,
     String? onConflict,
-  }) async {
-    try {
-      final row = await _client
-          .from(table)
-          .upsert(data, onConflict: onConflict)
-          .select()
-          .single();
-      return k.Success(row);
-    } on PostgrestException catch (e) {
-      return k.Failure(e.message);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
-  }
+  }) => _guard(
+    table,
+    () => _client
+        .from(table)
+        .upsert(data, onConflict: onConflict)
+        .select()
+        .single(),
+  );
 
-  Future<k.IResult<void, String>> deleteById({
+  Future<k.IResult<void, k.IFailure>> deleteById({
     required String table,
     required String id,
     String idColumn = 'id',
-  }) async {
-    try {
-      await _client.from(table).delete().eq(idColumn, id);
-      return const k.Success(null);
-    } on PostgrestException catch (e) {
-      return k.Failure(e.message);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
-  }
+  }) => _guard(table, () async {
+    await _client.from(table).delete().eq(idColumn, id);
+  });
 
   /// Fetches every changed row in deterministic `(updatedAt, id)` order.
   ///
   /// [idColumn] must be a unique, non-null text/UUID primary key. Both it and
   /// [updatedAtColumn] must be present in [columns] when used by incremental
   /// synchronization.
-  Future<k.IResult<List<Map<String, dynamic>>, String>> fetchUpdatedSince({
+  Future<k.IResult<List<Map<String, dynamic>>, k.IFailure>> fetchUpdatedSince({
     required String table,
     required DateTime since,
     String updatedAtColumn = 'updated_at',
@@ -109,8 +96,9 @@ final class SupabasePostgrestAdapter {
   ///
   /// Ranges advance by the number of rows actually returned, so a server-side
   /// row cap smaller than [pageSize] cannot skip records. An empty page ends
-  /// the pull rather than treating a short page as complete.
-  Future<k.IResult<int, String>> fetchUpdatedSincePages({
+  /// the pull rather than treating a short page as complete. An exception
+  /// thrown by [onPage] is returned as a failure, never rethrown.
+  Future<k.IResult<int, k.IFailure>> fetchUpdatedSincePages({
     required String table,
     required DateTime since,
     required Future<void> Function(List<Map<String, dynamic>> rows) onPage,
@@ -120,12 +108,14 @@ final class SupabasePostgrestAdapter {
     int pageSize = defaultPageSize,
   }) async {
     if (pageSize <= 0) {
-      return const k.Failure('pageSize must be greater than zero');
+      return const k.Failure(
+        k.ValidationFailure('pageSize must be greater than zero'),
+      );
     }
 
-    var offset = 0;
-    var fetchedCount = 0;
-    try {
+    return _guard(table, () async {
+      var offset = 0;
+      var fetchedCount = 0;
       while (true) {
         final rows = await _client
             .from(table)
@@ -134,16 +124,12 @@ final class SupabasePostgrestAdapter {
             .order(updatedAtColumn, ascending: true)
             .order(idColumn, ascending: true)
             .range(offset, offset + pageSize - 1);
-        if (rows.isEmpty) return k.Success(fetchedCount);
+        if (rows.isEmpty) return fetchedCount;
 
         await onPage(rows);
         fetchedCount += rows.length;
         offset += rows.length;
       }
-    } on PostgrestException catch (e) {
-      return k.Failure(e.message);
-    } catch (e) {
-      return k.Failure(e.toString());
-    }
+    });
   }
 }
