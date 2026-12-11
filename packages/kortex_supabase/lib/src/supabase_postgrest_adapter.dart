@@ -5,6 +5,7 @@ import 'supabase_failure_mapper.dart';
 
 /// Raw PostgREST access. Every path returns semantic [k.IFailure]s (see
 /// [SupabaseFailureMapper]); prefer the CRUD data-source ports for new code.
+@Deprecated('Use ISupabaseCrudDataSource / ICrudDataSource instead.')
 final class SupabasePostgrestAdapter {
   const SupabasePostgrestAdapter(this._client);
 

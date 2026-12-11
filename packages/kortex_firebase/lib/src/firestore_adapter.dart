@@ -5,6 +5,7 @@ import 'firebase_failure_mapper.dart';
 
 /// Raw Firestore access. Every path returns semantic [k.IFailure]s (see
 /// [FirebaseFailureMapper]); prefer the CRUD data-source ports for new code.
+@Deprecated('Use IFirestoreCrudDataSource / ICrudDataSource instead.')
 final class FirestoreAdapter {
   const FirestoreAdapter(this._firestore);
 
