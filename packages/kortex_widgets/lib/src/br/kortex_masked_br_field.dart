@@ -4,7 +4,7 @@ import 'package:kortex/kortex.dart';
 import 'package:kortex_forms/kortex_forms.dart';
 
 /// Base masked text field bound to a [KortexField<String>].
-class KortexMaskedBrField extends StatelessWidget {
+class KortexMaskedBrField extends StatefulWidget {
   /// Creates a masked input bound to [field].
   const KortexMaskedBrField({
     super.key,
@@ -27,26 +27,69 @@ class KortexMaskedBrField extends StatelessWidget {
   final TextInputType keyboardType;
 
   @override
+  State<KortexMaskedBrField> createState() => _KortexMaskedBrFieldState();
+}
+
+class _KortexMaskedBrFieldState extends State<KortexMaskedBrField> {
+  late TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.field.value);
+  }
+
+  @override
+  void didUpdateWidget(covariant KortexMaskedBrField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.field, widget.field) &&
+        _controller.text != widget.field.value) {
+      _syncController(widget.field.value);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _syncController(String value) {
+    _controller.value = TextEditingValue(
+      text: value,
+      selection: TextSelection.collapsed(offset: value.length),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return KortexWatch(
-      builder: (context, _) => TextFormField(
-        initialValue: field.value,
-        keyboardType: keyboardType,
-        inputFormatters: [
-          TextInputFormatter.withFunction((_, newValue) {
-            final formatted = format(newValue.text);
-            return TextEditingValue(
-              text: formatted,
-              selection: TextSelection.collapsed(offset: formatted.length),
-            );
-          }),
-        ],
-        decoration: InputDecoration(
-          labelText: label,
-          errorText: field.touched.value ? field.error.value : null,
-        ),
-        onChanged: (value) => field.value = value,
-      ),
+      builder: (context, _) {
+        final current = widget.field.value;
+        if (_controller.text != current) {
+          _syncController(current);
+        }
+        return TextFormField(
+          controller: _controller,
+          keyboardType: widget.keyboardType,
+          inputFormatters: [
+            TextInputFormatter.withFunction((_, newValue) {
+              final formatted = widget.format(newValue.text);
+              return TextEditingValue(
+                text: formatted,
+                selection: TextSelection.collapsed(offset: formatted.length),
+              );
+            }),
+          ],
+          decoration: InputDecoration(
+            labelText: widget.label,
+            errorText: widget.field.touched.value
+                ? widget.field.error.value
+                : null,
+          ),
+          onChanged: (value) => widget.field.value = value,
+        );
+      },
     );
   }
 }

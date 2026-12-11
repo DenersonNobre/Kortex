@@ -29,4 +29,27 @@ void main() {
 
     field.dispose();
   });
+
+  testWidgets(
+    'KortexMaskedBrField synchronizes controller on external reset()',
+    (tester) async {
+      final field = KortexField<String>('');
+      addTearDown(field.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: KortexCpfField(field: field)),
+        ),
+      );
+
+      await tester.enterText(find.byType(TextFormField), '52998224725');
+      await tester.pump();
+      expect(field.value, '529.982.247-25');
+
+      field.reset();
+      await tester.pump();
+      final textField = tester.widget<TextField>(find.byType(TextField));
+      expect(textField.controller?.text, isEmpty);
+    },
+  );
 }

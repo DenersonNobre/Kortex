@@ -24,7 +24,7 @@ Fechar a camada de produto: acessibilidade, widgets que reagem ao estado externo
 | ID | Título | Dependências | Fonte | Status |
 | :--- | :--- | :--- | :--- | :---: |
 | **UC-21.01** | A11y: `Semantics`/`semanticLabel` nos estados (skeleton, busy, error), ícones e campos de `kortex_widgets` | `EPIC15` | P1-9 | `Concluído` |
-| **UC-21.02** | `KortexMaskedBrField` sincroniza com o signal em `reset()` externo (controller, não `initialValue`) + round-trip testado | `EPIC16` | P1-10 | `Pendente` |
+| **UC-21.02** | `KortexMaskedBrField` sincroniza com o signal em `reset()` externo (controller, não `initialValue`) + round-trip testado | `EPIC16` | P1-10 | `Concluído` |
 | **UC-21.03** | Router: testes de `pathParameters` (`:id`), rotas nomeadas e rotas aninhadas (`routes:`) | `EPIC15` | P1-11 | `Pendente` |
 | **UC-21.04** | `parseToCents`: regra explícita para valores sem separador decimal (`'R$ 5'` = reais) + testes de round-trip com `formatCents` | `EPIC15` | P1-12 | `Pendente` |
 | **UC-21.05** | l10n: ponte das strings pt-BR hard-coded dos widgets; pluralização via ARB (se requisito de produto); testes dos caminhos de erro (locale não suportado, delegate ausente) | `EPIC15` | P2-9, P2-11 | `Pendente` |
