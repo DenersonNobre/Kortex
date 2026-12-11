@@ -49,6 +49,18 @@ class _CountingSignal<T> extends KortexSignal<T> {
   }
 }
 
+class _ThrowingRemovalSignal<T> extends _CountingSignal<T> {
+  _ThrowingRemovalSignal(super.initialValue);
+
+  var throwOnRemove = false;
+
+  @override
+  void removeObserver(IKortexObserver observer) {
+    super.removeObserver(observer);
+    if (throwOnRemove) throw StateError('dependency cleanup failed');
+  }
+}
+
 void main() {
   group('KortexComputed', () {
     test('é lazy: sem leitor, marca dirty sem recomputar até ler', () {
@@ -444,6 +456,89 @@ void main() {
 
       source.value = 2;
       expect(runs, 2);
+    });
+
+    test('falha remove todas as dependencias coletadas na reexecucao', () {
+      final trigger = _CountingSignal(1);
+      final partial = _CountingSignal(1);
+      final failure = StateError('effect failure');
+      final failureStack = StackTrace.current;
+      var shouldFail = false;
+      var runs = 0;
+      final effect = KortexEffect((_) {
+        runs++;
+        trigger.value;
+        if (shouldFail) {
+          partial.value;
+          Error.throwWithStackTrace(failure, failureStack);
+        }
+      });
+      addTearDown(effect.dispose);
+
+      shouldFail = true;
+      Object? observedError;
+      StackTrace? observedStack;
+      try {
+        trigger.value = 2;
+      } catch (error, stackTrace) {
+        observedError = error;
+        observedStack = stackTrace;
+      }
+
+      expect(observedError, same(failure));
+      expect(observedStack?.toString(), failureStack.toString());
+      expect(runs, 2);
+      expect(trigger.observerRemovals, 2);
+      expect(partial.observerRemovals, 1);
+
+      expect(() => trigger.value = 3, returnsNormally);
+      expect(() => partial.value = 2, returnsNormally);
+      expect(runs, 2);
+    });
+
+    test('explicita falha do effect e falhas secundarias de cleanup', () {
+      final trigger = KortexSignal(1);
+      final partial = _ThrowingRemovalSignal(1);
+      final trailing = _CountingSignal(1);
+      final failure = StateError('effect failure');
+      var shouldFail = false;
+      final effect = KortexEffect((_) {
+        trigger.value;
+        if (shouldFail) {
+          partial.value;
+          trailing.value;
+          partial.throwOnRemove = true;
+          throw failure;
+        }
+      });
+      addTearDown(effect.dispose);
+
+      shouldFail = true;
+      Object? observedError;
+      try {
+        trigger.value = 2;
+      } catch (error) {
+        observedError = error;
+      }
+
+      expect(observedError, isA<KortexEffectExecutionError>());
+      final executionError = observedError! as KortexEffectExecutionError;
+      expect(executionError.effectError, same(failure));
+      expect(executionError.effectStackTrace.toString(), isNotEmpty);
+      expect(executionError.cleanupFailures, hasLength(1));
+      expect(
+        executionError.cleanupFailures.single.error,
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          'dependency cleanup failed',
+        ),
+      );
+      expect(
+        executionError.cleanupFailures.single.stackTrace.toString(),
+        isNotEmpty,
+      );
+      expect(trailing.observerRemovals, 1);
     });
 
     test('executa onCleanup anterior antes de reexecutar', () {

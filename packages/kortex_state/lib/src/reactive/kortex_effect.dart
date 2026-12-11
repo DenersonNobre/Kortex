@@ -24,6 +24,43 @@ typedef KortexEffectCallback = void Function(
   KortexEffectCleanupRegistrar onCleanup,
 );
 
+/// One dependency-removal failure encountered after an effect body failed.
+class KortexEffectCleanupFailure {
+  /// Captures the cleanup error and its original stack trace.
+  const KortexEffectCleanupFailure(this.error, this.stackTrace);
+
+  /// Error raised while removing a dependency.
+  final Object error;
+
+  /// Original stack trace from removing the dependency.
+  final StackTrace stackTrace;
+}
+
+/// Preserves an effect-body failure when removing its partial dependencies fails.
+class KortexEffectExecutionError implements Exception {
+  /// Captures the body failure and every failure removing its dependencies.
+  KortexEffectExecutionError({
+    required this.effectError,
+    required this.effectStackTrace,
+    required List<KortexEffectCleanupFailure> cleanupFailures,
+  }) : cleanupFailures = List.unmodifiable(cleanupFailures);
+
+  /// Error thrown by the effect body.
+  final Object effectError;
+
+  /// Original stack trace from the effect body.
+  final StackTrace effectStackTrace;
+
+  /// All errors raised while removing dependencies collected by the failed run.
+  final List<KortexEffectCleanupFailure> cleanupFailures;
+
+  @override
+  String toString() =>
+      'KortexEffectExecutionError: effect failed: $effectError; '
+      'dependency cleanup also failed: '
+      '${cleanupFailures.map((failure) => failure.error).join('; ')}';
+}
+
 /// Reactive side effect with `onCleanup`, `debounce` and `dispose`.
 ///
 /// Runs on creation and is rescheduled on every dependency change
@@ -90,6 +127,16 @@ class KortexEffect implements IKortexObserver, IKortexDisposable {
     try {
       _unsubscribeAll();
       KortexTracker.runWithObserver(this, () => _effect(_registerCleanup));
+    } catch (error, stackTrace) {
+      final cleanupFailures = _unsubscribeAllAfterFailure();
+      if (cleanupFailures.isNotEmpty) {
+        throw KortexEffectExecutionError(
+          effectError: error,
+          effectStackTrace: stackTrace,
+          cleanupFailures: cleanupFailures,
+        );
+      }
+      Error.throwWithStackTrace(error, stackTrace);
     } finally {
       _isCollecting = false;
       _isRunning = false;
@@ -119,6 +166,19 @@ class KortexEffect implements IKortexObserver, IKortexDisposable {
       dep.removeObserver(this);
     }
     _deps.clear();
+  }
+
+  List<KortexEffectCleanupFailure> _unsubscribeAllAfterFailure() {
+    final failures = <KortexEffectCleanupFailure>[];
+    for (final dep in List.of(_deps)) {
+      try {
+        dep.removeObserver(this);
+      } catch (error, stackTrace) {
+        failures.add(KortexEffectCleanupFailure(error, stackTrace));
+      }
+    }
+    _deps.clear();
+    return failures;
   }
 }
 

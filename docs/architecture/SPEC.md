@@ -107,7 +107,7 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 - **INV-01 (Bloqueio Pós-Dispose)**: Ler ou escrever em `KortexSignal<T>`, `KortexComputed<T>`, `KortexResource<T>`, `KortexStreamResource<T>` ou `KortexCommand<TParam, TResult>` após `dispose()` deve lançar `StateError` explícito.
 - **INV-02 (Descarte de Respostas Tardias)**: `KortexResource<T>`, `KortexStreamResource<T>` e `KortexCommand<TParam, TResult>` devem ignorar silenciosamente conclusões/eventos superados por `dispose()` (e por novo `refresh()` / `restart()`).
 - **INV-03 (Falha Explícita em Escopo Ausente)**: `readKortex<T>()` e `watchKortex<T>()` devem lançar `StateError` indicando o tipo `T` ausente na árvore ancestral.
-- **INV-04 (Limpeza Determinística de Assinaturas)**: Todo observador (`KortexComputed`, `KortexEffect`, `KortexWatch`, `KortexSelector`, `KortexListener`) deve limpar vínculos antigos antes de reavaliar dependências e no próprio `dispose()`.
+- **INV-04 (Limpeza Determinística de Assinaturas)**: Todo observador (`KortexComputed`, `KortexEffect`, `KortexWatch`, `KortexSelector`, `KortexListener`) deve limpar vínculos antigos antes de reavaliar dependências e no próprio `dispose()`. Se o corpo de um `KortexEffect` falhar durante a coleta, todas as dependências parciais daquela tentativa são removidas e a falha original é propagada com seu stack; falhas adicionais ao remover dependências são expostas junto com a falha original em `KortexEffectExecutionError`.
 - **INV-05 (Pureza da Camada Reativa)**: Nenhum arquivo em `lib/src/reactive/` pode importar `package:flutter/widgets.dart` ou depender de `BuildContext`.
 - **INV-06 (Zero Estado Global / Zero Mágica)**: Nenhuma resolução ocorre fora de `KortexScope` + `BuildContext`; nenhum `dispose` automático ocorre por reflexão ou convenção implícita (apenas callback explícito ou contrato tipado `IKortexDisposable`).
 - **INV-07 (Detecção de Dependência Circular)**: Se um `KortexProvider<A>` depender de `B` e `B` depender de `A` no mesmo `KortexScope`, a inicialização deve falhar imediatamente com `StateError` descritivo (em vez de `StackOverflowError`).
@@ -383,6 +383,7 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 - **`KortexEffect` (execução)**:
   - *Pré-condição*: `!isDisposed`.
   - *Pós-condição*: executa `onCleanup` anterior e cancela eventual timer de `debounce` antes de reexecutar; limpa todas as assinaturas e timers no `dispose()`.
+  - *Falha do corpo*: remove todas as dependências coletadas naquela tentativa, reseta as guardas de execução/coleta e propaga o erro original com seu stack; se a remoção também falhar, `KortexEffectExecutionError` expõe erro/stack do corpo e todas as falhas/stack de cleanup.
 - **`KortexStreamResource.dispose()`**:
   - *Pós-condição*: cancela a `StreamSubscription` ativa e descarta o sinal interno de estado.
 - **`KortexCommand.execute(param)`**:
