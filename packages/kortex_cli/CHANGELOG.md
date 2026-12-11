@@ -1,5 +1,10 @@
 # Changelog — kortex_cli
 
+## [0.1.1] - 2026-12-11
+
+### Changed
+- Standardize feature-first scaffold and Kortex counter template.
+
 ## [0.1.0] - 2026-11-27
 
 ### Added

@@ -1,5 +1,10 @@
 # Changelog — kortex_forms
 
+## [0.2.2] - 2026-12-11
+
+### Changed
+- Update `kortex` constraint to `^0.3.0` and document sync-only validation scope.
+
 ## [0.2.1] - 2026-12-02
 
 ### Changed

@@ -1,5 +1,10 @@
 # Changelog — kortex_rest
 
+## [0.1.1] - 2026-12-11
+
+### Changed
+- Update `kortex_core` constraint to `^0.2.0`.
+
 ## [Unreleased]
 
 ### Fixed

@@ -1,5 +1,10 @@
 # Changelog — kortex_persist
 
+## [0.1.1] - 2026-12-11
+
+### Changed
+- Update `kortex` constraint to `^0.3.0`.
+
 ## [Unreleased]
 
 ### Added

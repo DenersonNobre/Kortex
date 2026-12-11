@@ -1,5 +1,10 @@
 # Changelog — kortex_lib
 
+## [0.1.4] - 2026-12-11
+
+### Changed
+- Update `kortex` constraint to `^0.3.0` and `kortex_core` to `^0.2.0`.
+
 ## [0.1.3] - 2026-12-10
 
 ### Added
