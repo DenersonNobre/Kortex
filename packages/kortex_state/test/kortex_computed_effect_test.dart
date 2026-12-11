@@ -86,6 +86,25 @@ void main() {
       expect(second.reads, 1);
     });
 
+    test('registra uma unica dependencia quando a computacao le o sinal repetidamente', () {
+      final source = KortexSignal(1);
+      var runs = 0;
+      final sum = KortexComputed(() {
+        runs++;
+        return source.value + source.value;
+      });
+      final probe = _Probe();
+
+      KortexTracker.runWithObserver(probe, () => sum.value);
+      probe.reads = 0;
+
+      source.value = 2;
+
+      expect(runs, 2);
+      expect(probe.reads, 1);
+      expect(sum.value, 4);
+    });
+
     test('invalidação em cascata recalcula uma vez por leitura', () {
       final source = KortexSignal(1);
       var runs1 = 0;
