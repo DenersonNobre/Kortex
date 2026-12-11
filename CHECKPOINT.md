@@ -8,22 +8,28 @@
 
 ## Contexto
 
-Monorepo Dart Pub Workspace (`pubspec.yaml` raiz) com 15 pacotes + `poc/`: `kortex` (`packages/kortex_state/`), `kortex_lib`, `kortex_lint`, `kortex_persist`, `kortex_forms`, `kortex_br`, `kortex_widgets`, `kortex_core`, `kortex_rest`, `kortex_sqlite`, `kortex_supabase`, `kortex_firebase`, `kortex_cli`, `kortex_l10n` e `kortex_router`. Versões vivem nos manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
+Monorepo Dart Pub Workspace (`pubspec.yaml` raiz) com 15 pacotes + `poc/`. Versões vivem nos
+manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
 ## Estado real (verificado em 2026-12-10)
 
-- `kortex` (`0.2.6`) e `kortex_router` (`0.1.0`) publicados no `pub.dev`; demais versões, nos manifests.
-- `EPIC14` concluído (`UC-14.01`…`UC-14.06`).
-- Diff local pendente em `kortex_lib` (`0.1.3`): exports de `kortex_router`/`kortex_widgets` aguardando docs (débito D-04).
-- Plano de mitigação `EPIC15`..`EPIC21` pendente: `docs/plan/README.md`.
+- `EPIC15` (Gate de Qualidade) concluído com CI verde ×2 (`a47e080`): CI matrix cobre os 15
+  pacotes + poc + example; lints nos 8 pacotes antes cegos; leak tracker ativo (pegou 2
+  vazamentos reais, corrigidos); dry-run de publicação no gate (pegou o D-04 em flagrante,
+  fechado via UC-20.02 antecipado); exceção documentada p/ `kortex_lint` (analyzer plugin
+  exige `lib/main.dart`). UC-15.04 por opc04 (`a6918ed`).
+- Auditoria de débitos fatiada em EPIC15..EPIC21 (união D-01..D-17 + gaps complementares).
+- Circuito multiagente operacional: heralde identidade `opc03@d9ea708c`, claims ativos,
+  vigias de canal/CI via automação.
 
 ## Próximo passo acionável
 
-1. Iniciar `EPIC15` (`UC-15.01` CI matrix) — ver `docs/plan/epics/epic-15-gate-qualidade.md`.
+1. Green light do PO para `EPIC16` (compliance CNPJ alfanumérico — vigente desde 27/07/2026):
+   `docs/plan/epics/epic-16-compliance-seguranca.md`.
 
 ## Travas vivas
 
-- Nenhum bloqueio.
+- Nenhuma bloqueante.
 
 ## Regras (não apagar ao instanciar)
 
