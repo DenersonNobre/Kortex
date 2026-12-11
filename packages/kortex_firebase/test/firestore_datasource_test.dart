@@ -178,6 +178,7 @@ final class _FakeQuery implements cf.Query<Map<String, dynamic>> {
 
 final class _FakeCollectionReference extends _FakeQuery
     implements CollectionReference<Map<String, dynamic>> {
+  // ignore: use_super_parameters
   _FakeCollectionReference(Map<String, Map<String, dynamic>> store)
     : super(store);
 
@@ -185,9 +186,6 @@ final class _FakeCollectionReference extends _FakeQuery
   DocumentReference<Map<String, dynamic>> doc([String? path]) {
     return _FakeDocumentReference(_store, path ?? '');
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 final class _FakeFirebaseFirestore implements FirebaseFirestore {
