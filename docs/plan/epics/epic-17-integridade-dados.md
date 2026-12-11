@@ -28,6 +28,13 @@ Corrigir bugs concretos de corretude nos adapters **antes** do redesenho de cont
 | **UC-17.03** | Firestore: repassar `IResult` sem `Failure→throw→rewrap`; `ArgumentError`→`ValidationFailure`; `readAll` com `where`/`limit`/`startAfter` nativos | `EPIC15` | P0-4, P1-6, E4 | `Pendente` |
 | **UC-17.04** | REST: `Uri.encodeComponent(resource)` (ou allowlist), `FailureCode.timeout`/circuito aberto, body malformado ≠ `Success(null)`, docstring do `ClientStack` = `build()` | `EPIC15` | P1-7, P2-4, P2-5, P2-3 | `Concluído` |
 | **UC-17.05** | Keyset pagination no sync do Supabase: eliminar o *offset drift* (linha alterada/excluída durante o pull desloca o offset e uma linha pode ser pulada, ficando antes do cursor salvo) | `UC-17.01` | Risco descoberto na validação do UC-17.01 | `Pendente` |
+| **UC-17.06** | Paginação por cursor no Firestore + extensão do `Paginate` no core (skip/take + cursor para `startAfter`) | `UC-17.03` | Limite do SDK (sem `offset`) + contrato atual do `Paginate` | `Pendente` |
+
+### Riscos known e semântica adiada (registrados, não corrigidos neste épico)
+
+- `FirebaseIncrementalSync`/`FirestoreAdapter` expõem falha como `String`: falha **tipada** por adapter exige breaking change — escopo do EPIC18.
+- `Paginate` negativo é ignorado (comportamento preservado); `update` com id inexistente **cria** o documento (`set merge:true`) — decisão de semântica pendente do PO.
+
 
 ## 3. DoD do Épico
 
