@@ -15,14 +15,18 @@ import '../scope/scope.dart';
 import 'kortex_watch.dart';
 
 /// Stateless page whose controller comes from the ancestor `KortexScope`.
+///
+/// The controller is watched during `build`, so replacing its provider
+/// rebuilds the page with the new instance.
 abstract class IKortexPage<TController extends IKortexController>
     extends StatelessWidget {
   /// Creates the page (no `StatefulWidget` for business state).
   const IKortexPage({super.key});
 
-  /// Resolves the controller through `BuildContext` (fails without a scope).
+  /// Resolves the controller through `BuildContext` and watches for provider
+  /// replacement (fails without a scope).
   TController controllerOf(BuildContext context) =>
-      context.readKortex<TController>();
+      context.watchKortex<TController>();
 
   /// Builds the UI with the resolved [controller].
   Widget buildPage(BuildContext context, TController controller);
@@ -37,6 +41,8 @@ abstract class IKortexPage<TController extends IKortexController>
 ///
 /// Uses a weak-referenced [Expando] keyed by the widget instance so
 /// [controller] is available to helper methods without leaking memory.
+/// The provider is watched during `build`, so replacement resolves a fresh
+/// controller before rebuilding the page.
 abstract class KortexWidget<TController extends IKortexController>
     extends StatelessWidget {
   /// Creates the widget.
@@ -66,7 +72,7 @@ abstract class KortexWidget<TController extends IKortexController>
 
   @override
   Widget build(BuildContext context) {
-    _controllers[this] = context.readKortex<TController>();
+    _controllers[this] = context.watchKortex<TController>();
     if (!autoWatch) {
       return buildPage(context);
     }

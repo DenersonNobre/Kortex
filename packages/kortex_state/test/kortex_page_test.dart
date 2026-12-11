@@ -16,6 +16,38 @@ class _TestController extends IKortexController {
   }
 }
 
+class _ResourceController extends IKortexController {
+  _ResourceController(String value) {
+    resource = autoDispose(kortexResource(() async => value));
+  }
+
+  late final KortexResource<String> resource;
+}
+
+class _ResourcePage extends IKortexPage<_ResourceController> {
+  const _ResourcePage();
+
+  @override
+  Widget buildPage(BuildContext context, _ResourceController controller) {
+    return KortexWatch(
+      builder: (context, child) {
+        final value = controller.resource.state.value.valueOrNull ?? 'loading';
+        return Text(value, textDirection: TextDirection.ltr);
+      },
+    );
+  }
+}
+
+class _ResourceWidget extends KortexWidget<_ResourceController> {
+  const _ResourceWidget();
+
+  @override
+  Widget buildPage(BuildContext context) {
+    final value = controller.resource.state.value.valueOrNull ?? 'loading';
+    return Directionality(textDirection: TextDirection.ltr, child: Text(value));
+  }
+}
+
 class _AutoWatchWidget extends KortexWidget<_TestController> {
   const _AutoWatchWidget();
 
@@ -123,6 +155,79 @@ void main() {
 
         expect(find.text('no-auto:0'), findsOneWidget);
         expect(builds, 1);
+      },
+    );
+
+    testWidgets('KortexPage resolves a replacement controller while mounted', (
+      tester,
+    ) async {
+      var value = 'first';
+      late StateSetter replaceProvider;
+
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) {
+            replaceProvider = setState;
+            return KortexScope(
+              providers: [
+                KortexProvider<_ResourceController>(
+                  create: (_) => _ResourceController(value),
+                ),
+              ],
+              child: const _ResourcePage(),
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      try {
+        expect(find.text('first'), findsOneWidget);
+
+        replaceProvider(() => value = 'second');
+        await tester.pumpAndSettle();
+
+        expect(find.text('second'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      } finally {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets(
+      'KortexWidget resolves a replacement controller while mounted',
+      (tester) async {
+        var value = 'first';
+        late StateSetter replaceProvider;
+
+        await tester.pumpWidget(
+          StatefulBuilder(
+            builder: (context, setState) {
+              replaceProvider = setState;
+              return KortexScope(
+                providers: [
+                  KortexProvider<_ResourceController>(
+                    create: (_) => _ResourceController(value),
+                  ),
+                ],
+                child: const _ResourceWidget(),
+              );
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+        try {
+          expect(find.text('first'), findsOneWidget);
+
+          replaceProvider(() => value = 'second');
+          await tester.pumpAndSettle();
+
+          expect(find.text('second'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        } finally {
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpAndSettle();
+        }
       },
     );
   });
