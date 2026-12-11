@@ -165,6 +165,86 @@ void main() {
       expect(identical(seenChild, childWidget), isTrue);
     });
 
+    testWidgets('recoleta selector quando a closure muda', (tester) async {
+      final first = KortexSignal('first');
+      final second = KortexSignal('second');
+      var selectFirst = true;
+      late StateSetter updateParent;
+      var builds = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              updateParent = setState;
+              return KortexSelector<String>(
+                selector: () => selectFirst ? first.value : second.value,
+                builder: (context, value, child) {
+                  builds++;
+                  return Text(value, textDirection: TextDirection.ltr);
+                },
+              );
+            },
+          ),
+        ),
+      );
+
+      selectFirst = false;
+      updateParent(() {});
+      await tester.pump();
+      expect(find.text('second'), findsOneWidget);
+
+      second.value = 'second updated';
+      await tester.pump();
+      expect(find.text('second updated'), findsOneWidget);
+      expect(builds, 3);
+
+      first.value = 'first updated';
+      await tester.pump();
+      expect(find.text('second updated'), findsOneWidget);
+      expect(builds, 3);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('usa a nova closure equals após atualização', (tester) async {
+      final count = KortexSignal(10);
+      var compareByTens = true;
+      late StateSetter updateParent;
+      var builds = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              updateParent = setState;
+              return KortexSelector<int>(
+                selector: () => count.value,
+                equals: compareByTens
+                    ? (previous, next) => previous ~/ 10 == next ~/ 10
+                    : null,
+                builder: (context, value, child) {
+                  builds++;
+                  return Text('$value', textDirection: TextDirection.ltr);
+                },
+              );
+            },
+          ),
+        ),
+      );
+      expect(builds, 1);
+
+      compareByTens = false;
+      updateParent(() {});
+      await tester.pump();
+
+      count.value = 11;
+      await tester.pump();
+
+      expect(builds, 3);
+      expect(find.text('11'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('reconcilia mudança reentrante da seleção', (tester) async {
       final count = KortexSignal(1);
       var updates = 0;

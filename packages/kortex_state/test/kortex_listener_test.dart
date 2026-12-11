@@ -30,6 +30,44 @@ void main() {
       expect(calls, [2]);
     });
 
+    testWidgets('recoleta watch quando a closure muda', (tester) async {
+      final first = KortexSignal(1);
+      final second = KortexSignal(10);
+      final calls = <int>[];
+      var watchFirst = true;
+      late StateSetter updateParent;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              updateParent = setState;
+              return KortexListener<int>(
+                watch: () => watchFirst ? first.value : second.value,
+                listener: (context, value) => calls.add(value),
+                child: const SizedBox(),
+              );
+            },
+          ),
+        ),
+      );
+
+      watchFirst = false;
+      updateParent(() {});
+      await tester.pump();
+
+      second.value = 11;
+      await tester.pump();
+
+      expect(calls, [11]);
+
+      first.value = 2;
+      await tester.pump();
+
+      expect(calls, [11]);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('fireImmediately dispara logo após montar', (tester) async {
       final signal = KortexSignal(1);
       final calls = <int>[];

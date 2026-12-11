@@ -57,14 +57,25 @@ class _KortexListenerState<T> extends State<KortexListener<T>>
   @override
   void initState() {
     super.initState();
-    _collecting = true;
-    try {
-      _current = KortexTracker.runWithObserver(this, widget.watch);
-    } finally {
-      _collecting = false;
-    }
+    _current = _collect();
     if (widget.fireImmediately) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _fire(_current));
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant KortexListener<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _current = _collect();
+  }
+
+  T _collect() {
+    _unsubscribeAll();
+    _collecting = true;
+    try {
+      return KortexTracker.runWithObserver(this, widget.watch);
+    } finally {
+      _collecting = false;
     }
   }
 
@@ -87,14 +98,7 @@ class _KortexListenerState<T> extends State<KortexListener<T>>
   Widget build(BuildContext context) => widget.child;
 
   void _evaluate() {
-    _unsubscribeAll();
-    _collecting = true;
-    late T next;
-    try {
-      next = KortexTracker.runWithObserver(this, widget.watch);
-    } finally {
-      _collecting = false;
-    }
+    final next = _collect();
     if (_equal(_current, next)) {
       return;
     }
