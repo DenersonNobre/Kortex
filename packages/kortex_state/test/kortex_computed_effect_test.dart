@@ -21,6 +21,25 @@ class _DisposeOnSecondReadProbe extends _Probe {
   }
 }
 
+class _CountingSignal<T> extends KortexSignal<T> {
+  _CountingSignal(super.initialValue);
+
+  var observerAdds = 0;
+  var observerRemovals = 0;
+
+  @override
+  void addObserver(IKortexObserver observer) {
+    observerAdds++;
+    super.addObserver(observer);
+  }
+
+  @override
+  void removeObserver(IKortexObserver observer) {
+    observerRemovals++;
+    super.removeObserver(observer);
+  }
+}
+
 void main() {
   group('KortexComputed', () {
     test('é lazy: sem leitor, marca dirty sem recomputar até ler', () {
@@ -203,6 +222,18 @@ void main() {
       source.value = 2;
 
       expect(log, ['run', 'cleanup']);
+    });
+
+    test('dispose remove dependencias mesmo se cleanup lancar', () {
+      final source = _CountingSignal(1);
+      final effect = KortexEffect((onCleanup) {
+        source.value;
+        onCleanup(() => throw StateError('cleanup failed'));
+      });
+
+      expect(source.observerAdds, 1);
+      expect(effect.dispose, throwsStateError);
+      expect(source.observerRemovals, 1);
     });
 
     test('debounce consolida mudanças rápidas em 1 reexecução', () async {

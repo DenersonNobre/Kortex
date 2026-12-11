@@ -60,8 +60,11 @@ class KortexEffect implements IKortexObserver, IKortexDisposable {
     if (_isDisposed) return;
     _isDisposed = true;
     _cancelTimer();
-    _runCleanup();
-    _unsubscribeAll();
+    try {
+      _runCleanup();
+    } finally {
+      _unsubscribeAll();
+    }
   }
 
   void _schedule() {
