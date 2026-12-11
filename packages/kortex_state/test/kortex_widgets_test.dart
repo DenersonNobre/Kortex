@@ -164,5 +164,32 @@ void main() {
 
       expect(identical(seenChild, childWidget), isTrue);
     });
+
+    testWidgets('reconcilia mudança reentrante da seleção', (tester) async {
+      final count = KortexSignal(1);
+      var updates = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: KortexSelector<int>(
+            selector: () => count.value,
+            builder: (context, value, child) {
+              if (value == 2 && updates == 0) {
+                updates++;
+                count.value = 3;
+              }
+              return Text('$value', textDirection: TextDirection.ltr);
+            },
+          ),
+        ),
+      );
+
+      count.value = 2;
+      await tester.pumpAndSettle();
+
+      expect(find.text('3'), findsOneWidget);
+      expect(updates, 1);
+      expect(tester.takeException(), isNull);
+    });
   });
 }
