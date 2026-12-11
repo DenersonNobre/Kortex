@@ -1,6 +1,6 @@
 name: kortex_widgets
 description: Reusable Flutter UI widgets and Brazilian input fields for Kortex.
-version: 0.2.2
+version: 0.2.3
 repository: https://github.com/DenersonNobre/Kortex
 topics:
   - flutter
@@ -17,8 +17,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  kortex: ^0.2.3
-  kortex_core: ^0.1.0
+  kortex: ^0.3.0
+  kortex_core: ^0.2.0
   kortex_br: ^0.2.0
   kortex_forms: ^0.2.0
 

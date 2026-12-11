@@ -20,7 +20,7 @@ dependencies:
   flutter:
     sdk: flutter
   go_router: ^18.2.0
-  kortex: ^0.2.6
+  kortex: ^0.3.0
 
 dev_dependencies:
   flutter_test:

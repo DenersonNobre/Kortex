@@ -17,7 +17,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  kortex_core: ^0.1.0
+  kortex_core: ^0.2.0
   sqflite: ^2.3.0
 
 dev_dependencies:

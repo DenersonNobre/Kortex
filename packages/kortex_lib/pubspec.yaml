@@ -19,8 +19,8 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  kortex: ^0.2.3
-  kortex_core: ^0.1.0
+  kortex: ^0.3.0
+  kortex_core: ^0.2.0
   kortex_forms: ^0.2.0
   kortex_rest: ^0.1.0
   kortex_router: ^0.1.0

@@ -1,5 +1,10 @@
 # Changelog — kortex_core
 
+## [0.2.0] - 2026-12-11
+
+### Added
+- `ResultGuard`, `FailureCause`, `IAuthPort`, `ISyncCursorStore`, `KortexIncrementalSync` and `WriteResult`.
+
 ## [Unreleased]
 
 ### Fixed

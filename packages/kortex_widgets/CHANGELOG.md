@@ -1,5 +1,13 @@
 # Changelog — kortex_widgets
 
+## [0.2.3] - 2026-12-11
+
+### Added
+- `Semantics` and `liveRegion` labels on `BusyOverlay`, `ErrorRetryView` and `Loading`.
+
+### Fixed
+- `KortexMaskedBrField` synchronizes its `TextEditingController` on external `field.reset()`.
+
 ## [0.2.2] - 2026-12-08
 
 ### Added

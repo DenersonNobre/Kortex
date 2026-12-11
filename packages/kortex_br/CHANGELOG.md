@@ -1,5 +1,10 @@
 # Changelog — kortex_br
 
+## [0.2.2] - 2026-12-11
+
+### Fixed
+- `BrlCurrencyFormatter.parseToCents` treats values without a decimal separator as whole reais.
+
 ## [0.2.1] - 2026-12-02
 
 ### Changed
