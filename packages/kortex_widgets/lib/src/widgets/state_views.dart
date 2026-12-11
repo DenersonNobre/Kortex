@@ -84,22 +84,28 @@ class ErrorRetryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return _CenteredScrollableColumn(
-      children: [
-        Icon(icon, size: 48, color: theme.colorScheme.error),
-        if (message != null) ...[
-          const SizedBox(height: 12),
-          Text(message!, textAlign: TextAlign.center),
-        ],
-        if (onRetry != null) ...[
-          const SizedBox(height: 12),
-          IconButton(
-            tooltip: retryTooltip,
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh),
+    return Semantics(
+      label: message == null ? 'Erro' : 'Erro: $message',
+      liveRegion: true,
+      child: _CenteredScrollableColumn(
+        children: [
+          ExcludeSemantics(
+            child: Icon(icon, size: 48, color: theme.colorScheme.error),
           ),
+          if (message != null) ...[
+            const SizedBox(height: 12),
+            Text(message!, textAlign: TextAlign.center),
+          ],
+          if (onRetry != null) ...[
+            const SizedBox(height: 12),
+            IconButton(
+              tooltip: retryTooltip ?? 'Tentar novamente',
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -111,13 +117,17 @@ class Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(),
-          if (label != null) ...[const SizedBox(height: 8), Text(label!)],
-        ],
+    return Semantics(
+      label: label ?? 'Carregando',
+      liveRegion: true,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            if (label != null) ...[const SizedBox(height: 8), Text(label!)],
+          ],
+        ),
       ),
     );
   }
