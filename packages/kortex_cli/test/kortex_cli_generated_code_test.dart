@@ -29,37 +29,13 @@ String? resolveFlutterExecutable() {
   return null;
 }
 
-/// Runs `flutter` inside [workingDirectory], retrying `pub get` with the
-/// shared pub cache when the offline resolution fails for cache reasons.
+/// Runs `flutter` inside [workingDirectory].
 Future<ProcessResult> runFlutter(
   String flutter,
   List<String> args,
   Directory workingDirectory,
 ) async {
-  var result = await Process.run(
-    flutter,
-    args,
-    workingDirectory: workingDirectory.path,
-  );
-  if (args.isNotEmpty &&
-      args.first == 'pub' &&
-      result.exitCode != 0 &&
-      (result.stderr as String).contains('cache')) {
-    final pubCache = Platform.environment['PUB_CACHE'];
-    if (pubCache == null) {
-      // Sem PUB_CACHE no ambiente nao ha para onde apontar o retry offline:
-      // pular com motivo claro em vez de adivinhar caminho de maquina.
-      return ProcessResult(-1, 0, '', 'skipped: PUB_CACHE not set');
-    }
-    final env = {...Platform.environment, 'PUB_CACHE': pubCache};
-    result = await Process.run(
-      flutter,
-      args,
-      workingDirectory: workingDirectory.path,
-      environment: env,
-    );
-  }
-  return result;
+  return Process.run(flutter, args, workingDirectory: workingDirectory.path);
 }
 
 /// Verifies that every relative import of a generated Dart file resolves to
@@ -99,11 +75,7 @@ void main() {
         final appDir = Directory(
           '${dir.path}${Platform.pathSeparator}demo_app',
         );
-        final pubGet = await runFlutter(flutter!, [
-          'pub',
-          'get',
-          '--offline',
-        ], appDir);
+        final pubGet = await runFlutter(flutter!, ['pub', 'get'], appDir);
         expect(
           pubGet.exitCode,
           0,
