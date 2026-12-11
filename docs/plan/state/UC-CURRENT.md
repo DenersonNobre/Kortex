@@ -1,6 +1,7 @@
 # UC-CURRENT — Estado da Fatia Corrente
 
-- **Estado**: os seis UCs da ordem do PO para `EPIC19` foram concluídos localmente em 2026-12-11; **sem push**.
+- **Estado `EPIC18`**: `UC-18.01`..`UC-18.05` concluídos localmente em 2026-12-11 (`57daf3c`, `41b2bd2`, `cc62170`, `b0762fb`, `a75f5f6`); **sem push**.
+- **Estado `EPIC19`**: os seis UCs da ordem do PO para `EPIC19` foram concluídos localmente em 2026-12-11; **sem push**.
 - **Commits**:
   - `UC-19.01` `9d80b55` — regressão de observers durante dispose.
   - `UC-19.02` `3102150` — fan-out com dependência idempotente.

@@ -8,7 +8,7 @@
 | **Dependências Diretas** | `EPIC15`, `EPIC17` (algoritmos corrigidos primeiro) |
 | **Prioridade** | Alta (bloqueia publicação dos pacotes `0.1.x` de adapter no pub.dev) |
 | **Fonte** | Auditoria de gaps (P0-2, P0-3, P1-5 sync, P1-8, P1-9, P2-2, G1/G2/G3/G4) |
-| **Status Atual** | `Pendente` |
+| **Status Atual** | `Concluído` |
 
 ---
 
@@ -31,8 +31,8 @@ Estender para **Auth, Sync e falhas** o DIP que a porta `ICrudDataSource` já en
 
 ## 3. DoD do Épico
 
-- [ ] Nenhum caminho público de adapter devolve `IResult<_, String>`.
-- [ ] Todos os adapters emitem `FailureCode` semântico equivalente (troca de backend não muda semântica de erro).
-- [ ] Nenhum `guard` descarta `StackTrace`; causa original preservada.
-- [ ] Consumidor agnóstico interpreta `update`/`delete` sem `switch` por backend.
+- [x] Nenhum caminho público de adapter devolve `IResult<_, String>`.
+- [x] Todos os adapters emitem `FailureCode` semântico equivalente (troca de backend não muda semântica de erro).
+- [x] Nenhum `guard` descarta `StackTrace`; causa original preservada.
+- [x] Consumidor agnóstico interpreta `update`/`delete` sem `switch` por backend.
 - [ ] Changelog registra quebra em versão minor (`0.x`).

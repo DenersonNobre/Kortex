@@ -363,3 +363,12 @@
 - **Firestore SDK — isEqualTo: null é no-op**: a condição nem é adicionada; filtro de nulo exige isNull: true. FieldPath.documentId para filtrar por id de documento.
 - **package:http timeout não cancela request**: interrompe só a espera do chamador; não há abort handle. Documentar como "interrompe a espera" e mapear para TimeoutFailure (não "aborted").
 - **Falha tipada não se rewrapa**: no datasource, Failure(String) do adapter deve virar IFailure preservando mensagem/causa (não 	hrow Exception → rewrap genérico). guard preserva IFailure e converte exceção bruta em UnexpectedFailure com erro+stack; FirebaseException → InfrastructureFailure com causa.
+
+
+### 2026-12-11 — EPIC18: Contratos & Semântica de Domínio (`ResultGuard`, `IAuthPort`, `ISyncCursorStore`, `WriteResult`)
+- **Decisão de contrato (`ResultGuard` + `FailureCause`)**: `ResultGuard.run`/`runSync` no `kortex_core` centraliza captura de `(error, stackTrace)` sem depender de pacotes externos. Mappers de borda (`SupabaseFailureMapper`, `FirebaseFailureMapper`) encapsulam `(error, stackTrace)` em `FailureCause` dentro de `details`, permitindo acesso via `failure.originalError` e `failure.stackTrace`.
+- **Breaking controlado (`String` → `IFailure`)**: Todos os adapters e syncs de `kortex_supabase` e `kortex_firebase` migraram de `IResult<_, String>` para `IResult<_, IFailure>`. `SupabaseBootstrap.initialize` e `FirebaseBootstrap.initialize` passaram a retornar `Future<IResult<bool, IFailure>>`.
+- **Mapeamento semântico de códigos**:
+  - PostgREST/PG: `23505`/`23503`/`40001`/`40P01` → `ConflictFailure`; `23502`/`23514`/`22P02`/`PGRST100` → `ValidationFailure`; `42501`/`PGRST301` → `UnauthorizedFailure`; `PGRST116` → `NotFoundFailure`; `57014` → `TimeoutFailure`; demais → `InfrastructureFailure`.
+  - Firestore/FirebaseAuth: `permission-denied`/`unauthenticated`/`wrong-password`/`invalid-credential` → `UnauthorizedFailure`; `not-found` → `NotFoundFailure`; `already-exists`/`aborted`/`failed-precondition`/`email-already-in-use` → `ConflictFailure`; `invalid-argument`/`out-of-range`/`weak-password`/`invalid-email` → `ValidationFailure`; `deadline-exceeded` → `TimeoutFailure`; demais → `InfrastructureFailure`.
+- **Follow-up**: Mapper `SQLITE_CONSTRAINT` em `kortex_sqlite` e ajustes de `kortex_rest` ficaram fora do escopo desta rodada (PO autorizou focar em `core`, `supabase` e `firebase`).

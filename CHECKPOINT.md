@@ -13,6 +13,7 @@ manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
 ## Estado real (verificado em 2026-12-11)
 
+- `EPIC18` (`UC-18.01`..`UC-18.05`, Contratos & Semântica de Domínio): **concluído localmente em 2026-12-11, sem push** (`kortex_core`, `kortex_supabase`, `kortex_firebase` verdes).
 - Ordem do PO para `EPIC19`: seis UCs concluídos localmente em commits separados; pacote `kortex_state` com analyze limpo, 113/113 testes e format com 46 arquivos / 0 alterações. Sem push.
 - A ordem do PO usa os mesmos IDs de uma matriz canônica diferente, com oito UCs. A EPIC e seu DoD permanecem abertos até reconciliação explícita; detalhes em `docs/plan/epics/epic-19-nucleo-reativo-robusto.md` e `docs/plan/state/UC-CURRENT.md`.
 - Trabalho concorrente da `EPIC18` permanece fora do escopo desta execução.
