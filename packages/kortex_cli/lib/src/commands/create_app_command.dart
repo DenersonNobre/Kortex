@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import '../utils/cli_command.dart';
+import '../utils/cli_errors.dart';
 import '../utils/cli_file_writer.dart';
+import '../utils/cli_path_guard.dart';
 import '../templates/app_pages_template.dart';
 import '../templates/app_routes_template.dart';
 import '../templates/app_template.dart';
@@ -12,6 +14,8 @@ import '../templates/pubspec_template.dart';
 class CreateAppCommand implements IKortexCliCommand {
   const CreateAppCommand(this._writer);
 
+  static const KortexPathGuard _guard = KortexPathGuard();
+
   final ICliFileWriter _writer;
 
   @override
@@ -19,29 +23,37 @@ class CreateAppCommand implements IKortexCliCommand {
 
   @override
   String get usage =>
-      'kortex create <app_name>             Cria estrutura base em <app_name>/';
+      'kortex create <app_name> [--force]    Cria estrutura base em <app_name>/';
 
   @override
-  int execute(List<String> args, Directory workingDirectory) {
-    if (args.isEmpty) return 64;
-    final appName = args.first;
+  int execute(
+    List<String> args,
+    Directory workingDirectory, {
+    bool force = false,
+  }) {
+    if (args.isEmpty) {
+      throw const KortexUsageError('Missing <app_name> for "create".');
+    }
+    final appName = _guard.requireValidName(args.first, field: 'app name');
     final root = Directory(
       '${workingDirectory.path}${Platform.pathSeparator}$appName',
     );
-    _writer.writeFile(root, 'pubspec.yaml', pubspecTemplate(appName));
-    _writer.writeFile(root, 'lib/main.dart', mainTemplate());
-    _writer.writeFile(root, 'lib/app/app.dart', appTemplate(appName));
-    _writer.writeFile(
+    final files = <(String, String)>[
+      ('pubspec.yaml', pubspecTemplate(appName)),
+      ('lib/main.dart', mainTemplate()),
+      ('lib/app/app.dart', appTemplate(appName)),
+      ('lib/app/routes/app_routes.dart', appRoutesTemplate()),
+      ('lib/app/routes/app_pages.dart', appPagesTemplate()),
+      ('test/widget_test.dart', appTestTemplate()),
+    ];
+    _guard.requireWritable(
       root,
-      'lib/app/routes/app_routes.dart',
-      appRoutesTemplate(),
+      files.map((file) => file.$1).toList(),
+      force: force,
     );
-    _writer.writeFile(
-      root,
-      'lib/app/routes/app_pages.dart',
-      appPagesTemplate(),
-    );
-    _writer.writeFile(root, 'test/widget_test.dart', appTestTemplate());
+    for (final (relativePath, content) in files) {
+      _writer.writeFile(root, relativePath, content, force: force);
+    }
     _writer.ensureDir(root, 'lib/core');
     _writer.ensureDir(root, 'lib/modules');
     stdout.writeln('App "$appName" criado em ${root.path}');

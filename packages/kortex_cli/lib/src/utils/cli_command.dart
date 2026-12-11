@@ -4,5 +4,12 @@ import 'dart:io';
 abstract class IKortexCliCommand {
   String get name;
   String get usage;
-  int execute(List<String> args, Directory workingDirectory);
+  int execute(
+    List<String> args,
+    Directory workingDirectory, {
+    bool force = false,
+  });
 }
+
+/// Flag que autoriza sobrescrever arquivos gerados existentes.
+const String kortexForceFlag = '--force';
