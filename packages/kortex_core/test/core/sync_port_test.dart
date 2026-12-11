@@ -81,5 +81,33 @@ void main() {
 
       expect(result.getOrNullFailure(), isA<ConflictFailure>());
     });
+
+    test('pull converts raw exceptions from onRows into Failure', () async {
+      final sync = KortexIncrementalSync(
+        cursorStore: InMemorySyncCursorStore(),
+        fetchPages:
+            ({
+              required resource,
+              required since,
+              required updatedAtField,
+              required idField,
+              required pageSize,
+              required onPage,
+            }) async {
+              await onPage([
+                {'id': '1', 'updated_at': '2026-01-01T10:00:00.000Z'},
+              ]);
+              return const Success(1);
+            },
+        upsertRow: ({required resource, required row}) async => Success(row),
+      );
+
+      final result = await sync.pull(
+        resource: 'tasks',
+        onRows: (_) async => throw StateError('db write failed'),
+      );
+
+      expect(result.getOrNullFailure(), isA<UnexpectedFailure>());
+    });
   });
 }

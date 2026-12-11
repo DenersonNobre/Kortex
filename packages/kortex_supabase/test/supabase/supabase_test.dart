@@ -8,7 +8,7 @@ void main() {
         url: '',
         publishableKey: 'pk_test_123',
       );
-      expect(result, isFalse);
+      expect(result.getOrNullFailure(), isA<ValidationFailure>());
     });
 
     test('retorna false quando publishableKey está vazia', () async {
@@ -16,7 +16,7 @@ void main() {
         url: 'https://example.supabase.co',
         publishableKey: '',
       );
-      expect(result, isFalse);
+      expect(result.getOrNullFailure(), isA<ValidationFailure>());
     });
 
     test('retorna false quando url e publishableKey estão vazias', () async {
@@ -24,7 +24,7 @@ void main() {
         url: '',
         publishableKey: '',
       );
-      expect(result, isFalse);
+      expect(result.getOrNullFailure(), isA<ValidationFailure>());
     });
   });
 }
