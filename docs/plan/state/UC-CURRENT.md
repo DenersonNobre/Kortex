@@ -1,6 +1,15 @@
 # UC-CURRENT — Estado da Fatia Corrente
 
-- **Épico ativo**: `EPIC16` (Compliance BR & Segurança CLI — `docs/plan/epics/epic-16-compliance-seguranca.md`)
-- **Status**: `UC-16.01` e `UC-16.02` concluídos (CNPJ alfanumérico RFB com fixtures oficiais SERPRO, Gate /review APROVADO; CLI com guard de contenção/--force/exit codes — Red provado: escape real de raiz e sobrescrita silenciosa); `UC-16.03` (templates compiláveis + fix `page_template`) na fila; EPIC15 concluído com CI verde ×2; commit `b34229f` (fechamento EPIC15) em estoque para o push do EPIC16
-- **P2 backlog (não bloqueantes, do review UC-16.01)**: dedup `_asciiZero` × magic numbers em `digits.dart`; doc de alfabeto maiúsculo em `CnpjValidator.validate`; follow-up `KortexMaskedBrField` (cursor em edição no meio)
-- **Próximo passo**: `UC-16.03` → Gate `/review` do épico → commit de fechamento → push único
+- **Estado**: sessão encerrada (2026-12-11) com teardown completo — nenhum claim, vigia ou
+  subagente ativo; commits locais pushados até `940bbd5` (commit de fechamento de sessão
+  pode estar 1 commit à frente — conferir `git log`)
+- **Última conclusão**: `EPIC16` fechado com CI verde ×2 (`940bbd5`); `EPIC15` fechado com
+  CI verde ×2 (`a47e080`); `UC-20.02` concluído antecipadamente (D-04)
+- **Ao retomar**: ordem de leitura `CHECKPOINT.md` → este arquivo → código. Próximo do DAG:
+  `EPIC17` (Integridade de Dados — risco de perda silenciosa), aguardando green light do PO
+- **Regra de push em vigor (PO)**: commits locais por UC sob claim; push único por fechamento
+  de épico com gate local prévio (mesmo loop do CI)
+- **P2 backlog (do reviews, não bloqueantes)**: dedup `_asciiZero` em `digits.dart`; doc de
+  alfabeto maiúsculo em `CnpjValidator.validate`; follow-up `KortexMaskedBrField` (cursor em
+  edição no meio); param `context`→`scope` no `create` do `page_template`;
+  `KortexExitCodes.success` em vez de literal `0`

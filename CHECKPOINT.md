@@ -11,20 +11,21 @@
 Monorepo Dart Pub Workspace (`pubspec.yaml` raiz) com 15 pacotes + `poc/`. Versões vivem nos
 manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
-## Estado real (verificado em 2026-12-10)
+## Estado real (verificado em 2026-12-11)
 
-- `EPIC15` (Gate de Qualidade) e `EPIC16` (Compliance BR & CLI) concluídos. Gate de CI cobre
-  15 pacotes + poc + example com lints, leak tracker e dry-run de publicação (exceção
-  documentada p/ kortex_lint: analyzer plugin exige lib/main.dart). CNPJ alfanumérico RFB
-  implementado com fixtures oficiais SERPRO; CLI blindado (contenção de path, --force,
-  exit codes); templates geram código que compila (página self-contained).
-- Auditoria de débitos fatiada em EPIC15..EPIC21 (união D-01..D-17 + gaps complementares).
-- Circuito multiagente operacional: herald `opc03@d9ea708c`, claims, vigias via automação.
+- `EPIC15` (Gate de Qualidade) e `EPIC16` (Compliance BR & CLI) concluídos com CI verde ×2
+  (`940bbd5`). Gate cobre 15 pacotes + poc + example: lints, leak tracker, dry-run de
+  publicação (exceção documentada p/ kortex_lint). CNPJ alfanumérico RFB implementado
+  (fixtures oficiais SERPRO); CLI blindado (contenção de path, --force, exit codes);
+  templates geram código que compila no CI. UC-20.02 antecipado (D-04 fechado).
+- Débitos mortos: D-01, D-03, D-04, D-05, D-11, D-12. Pendentes: D-02, D-06..D-10, D-13..D-17
+  (fatiados em EPIC17..EPIC21).
+- Sessão encerrou com teardown de vigias/claims/herald (nada rodando em background).
 
 ## Próximo passo acionável
 
-1. `EPIC17` (Integridade de Dados): cursor Supabase, AsyncCache, Firestore, REST encode —
-   `docs/plan/epics/epic-17-integridade-dados.md`.
+1. `EPIC17` (Integridade de Dados — risco de perda silenciosa): cursor Supabase, AsyncCache,
+   Firestore, REST encode — `docs/plan/epics/epic-17-integridade-dados.md`.
 
 ## Travas vivas
 

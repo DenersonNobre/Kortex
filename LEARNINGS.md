@@ -38,6 +38,13 @@
 - **Causa:** o PATH do shell resolvia o Puro env `v3-50-0` enquanto o `.puro.json` fixa `v3-47-6`. Sob 3.50, `material.dart` emite deprecações; sob 3.47.6, não.
 - **Fix (para qualquer agente/subagente):** prefixar o PATH com o env do projeto antes de qualquer comando: `$env:Path = 'A:\Ferramentas\Puro\envs\v3-47-6\flutter\bin;' + $env:Path`. Efeito colateral a vigiar: `pub get` sob o SDK errado edita `pubspec.lock` (bump de `meta`/`vector_math`) — reverte-se com `git checkout -- <lock>` e refaz `pub get` no toolchain certo.
 
+## 2026-12-10 — `pub get --offline` em CI fresco é antipadrão
+
+- **Sintoma:** scaffold gerado resolvia e compilava na máquina dev, mas falhava no CI com "could not find package kortex_widgets in cache".
+- **Causa:** `--offline` usa APENAS o cache local do runner — runner novo nunca baixou os pacotes hospedados (todos publicados, confirmado via API do pub.dev antes de trocar a estratégia).
+- **Fix:** `pub get` online no teste (rede é garantida no CI); lógica de retry de PUB_CACHE morta junto.
+- **Lição:** `--offline` só faz sentido onde o cache é conhecido e estável (máquina dev). Em CI, confira a publicação real na API do pub.dev antes de escolher offline — e confirme que o CHECKPOINT "N pacotes publicados" está atualizado (estava defasado: listava 6, a API mostrava mais).
+
 ## 2026-12-10 — Gate estreito é gate cego: format check local deve rodar no MESMO escopo do CI
 
 - **Sintoma:** CI passava (6 alvos) enquanto o push com o CI novo reprovou em `kortex_br` e 10 pacotes nunca gateados (59 arquivos fora do padrão).
