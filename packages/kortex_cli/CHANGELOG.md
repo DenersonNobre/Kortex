@@ -1,5 +1,16 @@
 # Changelog — kortex_cli
 
+## [0.2.0] - 2026-12-11
+
+### Added
+- `kortex init` initializes a Kortex scaffold in the current directory.
+- `kortex feature` and `kortex page` generate feature-first slices.
+- `kortex create` generates a Flutter project with Kortex bootstrap, themes, routes, home module, and tests.
+- Add `--dry-run`, `--platforms`, `--org`, `--no-flutter-create`, and `--no-pub` options.
+
+### Fixed
+- Reject output paths that traverse symbolic links or directory junctions, including before and after parent directory creation.
+
 ## [0.1.1] - 2026-12-11
 
 ### Changed

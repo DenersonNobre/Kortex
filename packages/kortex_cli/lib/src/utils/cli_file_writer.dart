@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'cli_errors.dart';
+import 'cli_path_guard.dart';
 
 /// Porta de escrita no sistema de arquivos (DIP).
 abstract class ICliFileWriter {
@@ -17,6 +18,8 @@ abstract class ICliFileWriter {
 class DiskCliFileWriter implements ICliFileWriter {
   const DiskCliFileWriter();
 
+  static const KortexPathGuard _guard = KortexPathGuard();
+
   @override
   void writeFile(
     Directory root,
@@ -24,6 +27,7 @@ class DiskCliFileWriter implements ICliFileWriter {
     String content, {
     bool force = false,
   }) {
+    _guard.requireInsideRoot(root, relativePath);
     final normalized = relativePath.replaceAll('/', Platform.pathSeparator);
     final file = File('${root.path}${Platform.pathSeparator}$normalized');
     if (file.existsSync() && !force) {
@@ -32,13 +36,16 @@ class DiskCliFileWriter implements ICliFileWriter {
       );
     }
     file.parent.createSync(recursive: true);
+    _guard.requireInsideRoot(root, relativePath);
     file.writeAsStringSync(content);
   }
 
   @override
   void ensureDir(Directory root, String relativePath) {
+    _guard.requireInsideRoot(root, relativePath);
     final normalized = relativePath.replaceAll('/', Platform.pathSeparator);
     Directory('${root.path}${Platform.pathSeparator}$normalized')
         .createSync(recursive: true);
+    _guard.requireInsideRoot(root, relativePath);
   }
 }

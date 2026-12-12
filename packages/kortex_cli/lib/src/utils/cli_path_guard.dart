@@ -63,6 +63,49 @@ class KortexPathGuard {
         'Path escapes the working directory: "$relativePath".',
       );
     }
+
+    _rejectLinkedSegments(root, relative, relativePath);
+  }
+
+  void _rejectLinkedSegments(
+    Directory root,
+    String relativePath,
+    String displayPath,
+  ) {
+    final canonicalRoot = _canonicalizeRoot(root);
+    var candidate = canonicalRoot;
+    for (final segment in _segments(relativePath)) {
+      if (segment.isEmpty || segment == '.') continue;
+      candidate = '$candidate${Platform.pathSeparator}$segment';
+      if (FileSystemEntity.typeSync(candidate, followLinks: false) ==
+          FileSystemEntityType.link) {
+        throw KortexUsageError(
+          'Path traverses a symbolic link: "$displayPath".',
+        );
+      }
+    }
+  }
+
+  String _canonicalizeRoot(Directory root) {
+    var existing = root.absolute;
+    final missingSegments = <String>[];
+    while (!existing.existsSync()) {
+      final parent = existing.parent;
+      if (parent.path == existing.path) {
+        throw KortexIoError('Could not resolve output root: ${root.path}.');
+      }
+      final segment = existing.uri.pathSegments
+          .where((part) => part.isNotEmpty)
+          .last;
+      missingSegments.insert(0, segment);
+      existing = parent;
+    }
+
+    var canonical = existing.resolveSymbolicLinksSync();
+    for (final segment in missingSegments) {
+      canonical = '$canonical${Platform.pathSeparator}$segment';
+    }
+    return canonical;
   }
 
   bool _isAbsolute(String path) =>

@@ -6,6 +6,14 @@
 > `topics/devops-docker.md` (`container.network` inexistente mata jobs em 2s).
 > Detalhe de implementação desta sessão: entradas datadas abaixo.
 
+## 2026-12-11 — `kortex_cli`: contenção lexical não bloqueia junctions
+
+- **Sintoma reproduzido:** `kortex module clients` retornava sucesso e criava arquivos no diretório externo quando `lib/modules` era uma junction para fora da raiz do projeto.
+- **Causa:** o path guard normalizava segmentos, mas não inspecionava links reais; o writer concatenava a raiz e gravava pelo caminho do filesystem.
+- **Mitigação:** rejeitar componentes existentes classificados como link no guard e repetir a verificação no writer antes e depois de criar diretórios.
+- **Prova:** teste de junction falhou antes do fix porque o comando retornou `0` (esperado `64`) e passou depois, preservando sentinel externo. Caminhos normais continuam cobertos pela suíte.
+- **Limite:** a validação não elimina TOCTOU se outro processo local alterar diretórios no intervalo entre checagem e escrita.
+
 ## 2026-12-10 — Conflito estrutural: analysis_server_plugin exige `lib/main.dart`, pub valida nome ≠ pacote
 
 - **Sintoma:** dry-run do CI falhou (exit 65) no `kortex_lint`: "The name of lib/main.dart, 'main', should match the name of the package, 'kortex_lint'".

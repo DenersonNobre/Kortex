@@ -52,6 +52,26 @@ void main() {
     });
   });
 
+  group('links de diretorio nao redirecionam escritas para fora da raiz', () {
+    test('module rejeita junction/symlink e preserva destino externo', () {
+      final sandbox = newTempDir('directory_link');
+      final project = Directory('${sandbox.path}/project')..createSync();
+      final outside = Directory('${sandbox.path}/outside')..createSync();
+      final linkedModules = Directory('${project.path}/lib/modules');
+      Directory('${project.path}/lib').createSync();
+      final sentinel = File('${outside.path}/sentinel.txt')
+        ..writeAsStringSync('preserve');
+      _createDirectoryLink(linkedModules, outside);
+      addTearDown(() => linkedModules.deleteSync());
+
+      final exitCode = runKortexCli(['module', 'clients'], project);
+
+      expect(exitCode, 64);
+      expect(sentinel.readAsStringSync(), 'preserve');
+      expect(Directory('${outside.path}/clients').existsSync(), isFalse);
+    });
+  });
+
   group('sobrescrita exige --force', () {
     test('create sobre app existente falha e preserva conteudo', () {
       final dir = newTempDir('overwrite');
@@ -136,4 +156,26 @@ void main() {
       });
     }
   });
+}
+
+void _createDirectoryLink(Directory link, Directory target) {
+  if (Platform.isWindows) {
+    final command =
+        "New-Item -ItemType Junction -Path '${link.path}' "
+        "-Target '${target.path}' | Out-Null";
+    final result = Process.runSync('powershell.exe', [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      command,
+    ]);
+    expect(
+      result.exitCode,
+      0,
+      reason:
+          'Nao foi possivel criar junction: ${result.stderr}${result.stdout}',
+    );
+    return;
+  }
+  Link(link.path).createSync(target.path);
 }
