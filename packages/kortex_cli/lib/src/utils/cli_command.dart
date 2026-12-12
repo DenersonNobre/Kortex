@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'cli_options.dart';
+
 /// Contrato de comando do `kortex_cli` (OCP / ISP).
 abstract class IKortexCliCommand {
   String get name;
@@ -8,6 +10,7 @@ abstract class IKortexCliCommand {
     List<String> args,
     Directory workingDirectory, {
     bool force = false,
+    KortexCliOptions? options,
   });
 }
 

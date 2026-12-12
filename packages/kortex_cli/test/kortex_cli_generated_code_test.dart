@@ -72,14 +72,30 @@ void main() {
         final appDir = Directory(
           '${dir.path}${Platform.pathSeparator}demo_app',
         );
-        final pubGet = await runFlutter(flutter!, ['pub', 'get'], appDir);
+        expect(runKortexCli(['module', 'clientes'], appDir), 0);
         expect(
-          pubGet.exitCode,
+          runKortexCli(['feature', 'clientes', 'salvar_cliente'], appDir),
           0,
-          reason: 'pub get falhou:\n${pubGet.stdout}\n${pubGet.stderr}',
+        );
+        expect(
+          runKortexCli(['page', 'clientes', 'detalhe_cliente'], appDir),
+          0,
+        );
+        expect(
+          File('${appDir.path}${Platform.pathSeparator}.gitignore').existsSync(),
+          isTrue,
+        );
+        expect(
+          File('${appDir.path}${Platform.pathSeparator}analysis_options.yaml')
+              .existsSync(),
+          isTrue,
         );
 
-        final analyze = await runFlutter(flutter, ['analyze'], appDir);
+        final analyze = await runFlutter(
+          flutter!,
+          ['analyze'],
+          appDir,
+        );
         final analyzeOutput = '${analyze.stdout}${analyze.stderr}';
         expect(
           analyze.exitCode,
@@ -90,6 +106,19 @@ void main() {
           analyzeOutput,
           isNot(contains('error •')),
           reason: 'analyze do app gerado reportou erros:\n$analyzeOutput',
+        );
+        expect(
+          analyzeOutput,
+          isNot(contains('warning •')),
+          reason: 'analyze do app gerado reportou warnings:\n$analyzeOutput',
+        );
+
+        final widgetTest = await runFlutter(flutter, ['test'], appDir);
+        expect(
+          widgetTest.exitCode,
+          0,
+          reason:
+              'flutter test do app gerado falhou:\n${widgetTest.stdout}\n${widgetTest.stderr}',
         );
       },
       timeout: Timeout(Duration(minutes: 15)),
@@ -148,7 +177,13 @@ void main() {
 
     test('snapshot-lite: create tem pubspec/main/app/rotas', () {
       final dir = newTempDir('create_snapshot');
-      expect(runKortexCli(['create', 'snap_app'], dir), 0);
+      expect(
+        runKortexCli(
+          ['create', 'snap_app', '--no-flutter-create', '--no-pub'],
+          dir,
+        ),
+        0,
+      );
 
       expect(File('${dir.path}/snap_app/pubspec.yaml').existsSync(), isTrue);
       expect(File('${dir.path}/snap_app/lib/main.dart').existsSync(), isTrue);

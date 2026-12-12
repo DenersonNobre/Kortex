@@ -1,19 +1,23 @@
 String appTemplate(String appName) =>
     '''
 import 'package:flutter/material.dart';
+import 'package:kortex_lib/kortex_lib.dart';
 
+import 'app_controller.dart';
 import 'routes/app_router.dart';
+import 'themes/app_theme.dart';
 
-class App extends StatelessWidget {
+/// Root application widget configuring theme and router from [AppController].
+class App extends KortexPage<AppController> {
   const App({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget buildPage(BuildContext context) {
     return MaterialApp.router(
       title: '$appName',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: controller.themeMode.value,
       routerConfig: AppRouter.router.goRouter,
     );
   }

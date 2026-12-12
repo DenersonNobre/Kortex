@@ -11,6 +11,7 @@ import '../utils/cli_command.dart';
 import '../utils/cli_errors.dart';
 import '../utils/cli_exit_codes.dart';
 import '../utils/cli_file_writer.dart';
+import '../utils/cli_options.dart';
 import '../utils/cli_path_guard.dart';
 import '../utils/naming.dart';
 
@@ -33,6 +34,7 @@ class CreateModuleCommand implements IKortexCliCommand {
     List<String> args,
     Directory workingDirectory, {
     bool force = false,
+    KortexCliOptions? options,
   }) {
     if (args.isEmpty) {
       throw const KortexUsageError(

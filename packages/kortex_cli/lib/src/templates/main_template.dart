@@ -1,10 +1,7 @@
 String mainTemplate() => '''
-import 'package:flutter/material.dart';
-
 import 'app/app.dart';
+import 'app/app_bootstrap.dart';
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(const App());
-}
+/// Application entry point.
+Future<void> main() => AppBootstrap.run(const App());
 ''';

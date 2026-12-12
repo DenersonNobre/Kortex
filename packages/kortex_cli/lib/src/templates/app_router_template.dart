@@ -1,7 +1,9 @@
 String appRouterTemplate() => '''
+import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../home/home_page.dart';
+import '../../modules/home/home_context.dart';
+import '../app_controller.dart';
 import 'app_routes.dart';
 
 /// Central Kortex router configuration.
@@ -10,8 +12,10 @@ abstract final class AppRouter {
     routes: [
       KortexRoute(
         path: AppRoutes.initial,
-        builder: (context, route) =>
-            const HomePage(title: 'Flutter Demo Home Page'),
+        builder: (context, route) => HomeContext.page(
+          onToggleTheme: (Brightness brightness) =>
+              context.readKortex<AppController>().toggleTheme(brightness),
+        ),
       ),
     ],
   );
