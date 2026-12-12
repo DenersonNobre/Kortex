@@ -28,8 +28,48 @@ Expandir o gate de qualidade para **os 15 membros do workspace**, de forma que t
 | **UC-15.03** | `flutter_test_config.dart` com leak tracker (widgets, supabase, firebase, persist, br) | `UC-15.01` | AGENTS §4 | `Concluído` |
 | **UC-15.04** | Gate `dart pub publish --dry-run` por pacote publicável (job de release) | `UC-15.02` | D-05 | `Concluído` (por opc04, `a6918ed`) |
 | **UC-15.05** | CHECKPOINT.md atualizado com estado real e ≤60 linhas | Nenhuma | D-03 | `Concluído` |
+| **UC-15.06** | Exemplo do `kortex_router` compatível com a versão Kortex do workspace | `UC-15.01` | Falha de resolução em `flutter pub get` na raiz | `Concluído` |
 
-## 3. DoD do Épico
+## 3. UC-15.06 — Compatibilidade do exemplo `kortex_router`
+
+### História de Usuário
+
+Como mantenedor do workspace, quero que o exemplo do `kortex_router` dependa da versão de `kortex` disponível no workspace, para que a resolução de dependências na raiz inclua todos os exemplos sem conflito de versões.
+
+### Escopo
+
+- `packages/kortex_router/example/pubspec.yaml`
+- Lockfile do exemplo: `packages/kortex_router/example/pubspec.lock`
+- `LEARNINGS.md` (registro do aprendizado técnico do projeto)
+- `docs/plan/epics/epic-15-gate-qualidade.md` (este épico e estado do UC)
+
+### Critérios de Aceite (Gherkin)
+
+```gherkin
+Dado que o workspace contém o pacote kortex na versão compatível com o kortex_router
+E que o exemplo do kortex_router declara essa mesma faixa de compatibilidade
+Quando o mantenedor executa `flutter pub get` na raiz do workspace
+Então a resolução de dependências termina com sucesso
+E todos os exemplos do workspace são resolvidos sem conflito de versões
+E o lockfile do exemplo registra a dependência compatível com a versão do workspace
+```
+
+### Tasks
+
+- [x] Ajustar a restrição de `kortex` no `packages/kortex_router/example/pubspec.yaml` para ser compatível com a versão do workspace.
+- [x] Atualizar `packages/kortex_router/example/pubspec.lock` de acordo com a resolução.
+- [x] Registrar o aprendizado técnico em `LEARNINGS.md` e atualizar este épico.
+- [x] Verificar `flutter pub get` executado na raiz e confirmar que todos os exemplos são resolvidos.
+- [x] Executar a suíte do `kortex_router` com 18 testes.
+
+### Critérios de Aceite
+
+- [x] A restrição declarada pelo exemplo aceita a versão de `kortex` exigida pelo pacote `kortex_router` no workspace.
+- [x] `flutter pub get` na raiz conclui com sucesso e resolve todos os exemplos (Flutter 3.47.6, exit code 0).
+- [x] O lockfile do exemplo reflete a resolução compatível.
+- [x] A suíte do `kortex_router` passa (18 testes).
+
+## 4. DoD do Épico
 
 - [x] Falha intencional em qualquer um dos 15 pacotes reprova o CI (comprovada por teste negativo — runs `48639073766`/`48673301776`).
 - [x] GitHub e Gitea com cobertura equivalente (steps byte-idênticos; verificação estrutural + runs verdes `48677395930`/`#683`).

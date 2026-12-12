@@ -105,17 +105,17 @@ packages:
     dependency: "direct main"
     description:
       name: kortex
-      sha256: "7b136726e8104971a5fc4806c616b2f0430bdf658d6fe80994b335968275e5c8"
+      sha256: "31cb396af53596b3d09a2b9d54ec3aac208984c72734a07172b3b90a91092d65"
       url: "https://pub.dev"
     source: hosted
-    version: "0.2.6"
+    version: "0.3.0"
   kortex_router:
     dependency: "direct main"
     description:
       path: ".."
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.1.1"
   leak_tracker:
     dependency: transitive
     description:

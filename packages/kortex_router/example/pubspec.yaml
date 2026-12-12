@@ -10,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  kortex: ^0.2.6
+  kortex: ^0.3.0
   kortex_router:
     path: ../
 

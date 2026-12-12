@@ -380,3 +380,9 @@
   - PostgREST/PG: `23505`/`23503`/`40001`/`40P01` → `ConflictFailure`; `23502`/`23514`/`22P02`/`PGRST100` → `ValidationFailure`; `42501`/`PGRST301` → `UnauthorizedFailure`; `PGRST116` → `NotFoundFailure`; `57014` → `TimeoutFailure`; demais → `InfrastructureFailure`.
   - Firestore/FirebaseAuth: `permission-denied`/`unauthenticated`/`wrong-password`/`invalid-credential` → `UnauthorizedFailure`; `not-found` → `NotFoundFailure`; `already-exists`/`aborted`/`failed-precondition`/`email-already-in-use` → `ConflictFailure`; `invalid-argument`/`out-of-range`/`weak-password`/`invalid-email` → `ValidationFailure`; `deadline-exceeded` → `TimeoutFailure`; demais → `InfrastructureFailure`.
 - **Follow-up**: Mapper `SQLITE_CONSTRAINT` em `kortex_sqlite` e ajustes de `kortex_rest` ficaram fora do escopo desta rodada (PO autorizou focar em `core`, `supabase` e `firebase`).
+
+### 2026-12-12 — UC-15.06: resolução do exemplo do kortex_router
+- **Sintoma**: `flutter pub get` na raiz falhava porque `kortex_router/example` pedia `kortex ^0.2.6`, enquanto `packages/kortex_router/pubspec.yaml` depende de `kortex ^0.3.0`.
+- **Causa**: constraints diretas incompatíveis para a mesma dependência durante a resolução do workspace.
+- **Correção**: alinhar a constraint do exemplo para `^0.3.0` e regenerar seu lockfile com o Flutter SDK Puro `v3-47-6` fixado no monorepo.
+- **Evidência**: com Flutter Puro `v3-47-6`, `flutter pub get` no exemplo resolveu `kortex 0.3.0` e `kortex_router 0.1.1`; `flutter pub get` na raiz terminou com `Got dependencies!` e resolveu o exemplo no workspace.
