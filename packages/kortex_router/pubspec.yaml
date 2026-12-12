@@ -1,6 +1,6 @@
 name: kortex_router
 description: Optional go_router adapter for Kortex with per-entry KortexScope, pure tri-state guards, and opt-in telemetry.
-version: 0.1.1
+version: 0.1.2
 repository: https://github.com/DenersonNobre/Kortex
 issue_tracker: https://github.com/DenersonNobre/Kortex/issues
 topics:
