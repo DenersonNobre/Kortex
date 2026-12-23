@@ -1,4 +1,4 @@
-## Unreleased
+## 0.2.0
 
 - **Data integrity (UC-17.01):** `SupabasePostgrestAdapter.fetchUpdatedSince` now reads in deterministic `(updated_at, id)` order and paginates with inclusive `range()` windows, advancing by the number of rows actually returned (safe when a server-side cap is smaller than `pageSize`). An empty page ends the pull.
 - **Cursor contract (UC-17.01):** `SupabaseIncrementalSync.pull` uses a composite cursor (`updated_at`, `id`), persists the cursor only after all pages are applied successfully, and suppresses replay of rows at or before the saved cursor boundary.
