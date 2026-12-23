@@ -24,6 +24,7 @@ final class _FakePostgrestTransformBuilder<T> extends Fake
   }
 }
 
+// ignore: must_be_immutable
 final class _FakePostgrestFilterBuilder<T> extends Fake
     implements PostgrestFilterBuilder<T> {
   _FakePostgrestFilterBuilder({

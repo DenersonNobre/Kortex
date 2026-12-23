@@ -121,6 +121,7 @@ final class _FakePostgrestPagedListBuilder extends Fake
   }
 }
 
+// ignore: must_be_immutable
 final class _FakePostgrestFilterBuilder<T> extends Fake
     implements PostgrestFilterBuilder<T> {
   _FakePostgrestFilterBuilder({
