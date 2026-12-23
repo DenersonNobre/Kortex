@@ -1,5 +1,10 @@
 # Changelog — kortex_lib
 
+## [0.2.1] - 2026-12-23
+
+### Added
+- Re-export `kortex_br` (`^0.2.2`) from the umbrella barrel.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added
