@@ -1,4 +1,4 @@
-## Unreleased
+## 0.2.0
 
 - **Failure semantics (UC-17.03):** `IFirestoreDataSource.guard` preserves typed `IFailure` (type/code/cause) instead of rewrapping; raw `FirebaseException` becomes `InfrastructureFailure` carrying the original exception as cause; unexpected errors become `UnexpectedFailure` preserving error and stack trace. Adapter `String` failures are mapped to `InfrastructureFailure` with the original message as cause (no adapter API break).
 - **Input validation (UC-17.03):** missing/empty `id` on `create`/`readById`/`update`/`delete` returns `ValidationFailure` and never reaches Firestore.
