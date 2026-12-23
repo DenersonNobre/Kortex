@@ -1,5 +1,10 @@
 # Changelog — kortex_lib
 
+## [0.2.2] - 2026-12-23
+
+### Added
+- Re-export `kortex_firebase` (`^0.2.0`), `kortex_l10n` (`^0.1.0`), and `kortex_persist` (`^0.1.1`) so the umbrella barrel covers all twelve runtime Kortex packages.
+
 ## [0.2.1] - 2026-12-23
 
 ### Added
