@@ -8,7 +8,8 @@
 library;
 
 import '../../../clients/domain/client_repository.dart';
-import '../../domain/.index.dart';
+import '../../domain/visit_repository.dart';
+import '../../domain/visit_status.dart';
 import 'visit_row.dart';
 
 /// Query de listagem, opcionalmente filtrada por [status] e por [day].

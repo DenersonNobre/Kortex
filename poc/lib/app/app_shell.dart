@@ -13,7 +13,7 @@ import 'package:kortex/kortex.dart';
 import '../modules/clients/features/clients_features.dart';
 import '../modules/clients/ui/clients_controller.dart';
 import '../modules/clients/ui/clients_page.dart';
-import '../modules/visits/features/.index.dart';
+import '../modules/visits/features/visits_features.dart';
 import '../modules/visits/ui/agenda_controller.dart';
 import '../modules/visits/ui/agenda_page.dart';
 import '../modules/visits/ui/visits_page.dart';

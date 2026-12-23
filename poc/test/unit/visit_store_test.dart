@@ -3,7 +3,7 @@ import 'package:poc/core/result.dart';
 import '../support/fixtures.dart';
 
 import 'package:poc/modules/visits/data/visit_store.dart';
-import 'package:poc/modules/visits/domain/.index.dart';
+import 'package:poc/modules/visits/domain/visit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Desembrulha um `Ok` (falha o teste se for `Fail`).

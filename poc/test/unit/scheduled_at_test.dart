@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:poc/core/result.dart';
-import 'package:poc/modules/visits/domain/.index.dart';
+import 'package:poc/modules/visits/domain/scheduled_at.dart';
+import 'package:poc/modules/visits/domain/visit.dart';
+import 'package:poc/modules/visits/domain/visit_failures.dart';
+import 'package:poc/modules/visits/domain/visit_status.dart';
 
 /// Desembrulha um `Ok` (falha o teste se for `Fail`).
 T _ok<T>(AppResult<T> result) {

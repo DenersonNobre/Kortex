@@ -12,7 +12,10 @@ import '../../clients/domain/client.dart';
 import '../../clients/domain/client_repository.dart';
 import '../../session/session.dart';
 import 'commands/visit_commands.dart';
-import '../domain/.index.dart';
+import '../domain/checklist_item.dart';
+import '../domain/visit.dart';
+import '../domain/visit_repository.dart';
+import '../domain/visit_status.dart';
 import 'list_visits/list_visits_query.dart';
 import 'list_visits/visit_row.dart';
 

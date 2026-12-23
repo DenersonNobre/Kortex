@@ -11,7 +11,12 @@ import '../../../../core/result.dart';
 import '../../../clients/domain/client_failures.dart';
 import '../../../clients/domain/client_repository.dart';
 import '../../../session/session.dart';
-import '../../domain/.index.dart';
+import '../../domain/checklist_item.dart';
+import '../../domain/scheduled_at.dart';
+import '../../domain/visit.dart';
+import '../../domain/visit_failures.dart';
+import '../../domain/visit_repository.dart';
+import '../../domain/visit_status.dart';
 
 /// Agenda uma visita para um cliente existente, atribuida ao usuario da sessao.
 class ScheduleVisitCommand {

@@ -5,8 +5,10 @@ import 'package:poc/modules/clients/domain/client.dart';
 import 'package:poc/modules/clients/domain/client_failures.dart';
 import 'package:poc/modules/session/data/session_provider.dart';
 import 'package:poc/modules/session/session.dart';
-import 'package:poc/modules/visits/data/.index.dart';
-import 'package:poc/modules/visits/domain/.index.dart';
+import 'package:poc/modules/visits/data/visit_store.dart';
+import 'package:poc/modules/visits/domain/checklist_item.dart';
+import 'package:poc/modules/visits/domain/visit_failures.dart';
+import 'package:poc/modules/visits/domain/visit_status.dart';
 import 'package:poc/modules/visits/features/visits_features.dart';
 
 /// Desembrulha um `Ok` (falha o teste se for `Fail`).

@@ -16,7 +16,9 @@ import 'package:kortex_persist/kortex_persist.dart';
 import '../../../core/result.dart';
 import '../../../core/ui/error_feedback_mixin.dart';
 import '../../clients/domain/client.dart';
-import '../domain/.index.dart';
+import '../domain/checklist_item.dart';
+import '../domain/visit.dart';
+import '../domain/visit_status.dart';
 import '../features/list_visits/visit_row.dart';
 import '../features/visits_features.dart';
 

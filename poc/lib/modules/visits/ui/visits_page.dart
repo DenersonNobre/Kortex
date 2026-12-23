@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 
 import '../../../core/ui/error_snackbar_listener.dart';
-import '../features/.index.dart';
+import '../features/list_visits/visit_row.dart';
 import 'visits_controller.dart';
 import 'widgets/new_visit_dialog.dart';
 import 'widgets/visits_list.dart';

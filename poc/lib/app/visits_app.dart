@@ -14,8 +14,8 @@ import '../modules/clients/data/client_store.dart';
 import '../modules/clients/features/clients_features.dart';
 import '../modules/session/data/session_provider.dart';
 import '../modules/session/session.dart';
-import '../modules/visits/data/.index.dart';
-import '../modules/visits/features/.index.dart';
+import '../modules/visits/data/visit_store.dart';
+import '../modules/visits/features/visits_features.dart';
 import '../modules/visits/ui/visits_controller.dart';
 import 'app_shell.dart';
 
