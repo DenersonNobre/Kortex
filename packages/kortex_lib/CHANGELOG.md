@@ -1,5 +1,13 @@
 # Changelog — kortex_lib
 
+## [0.2.0] - 2026-12-23
+
+### Added
+- Re-export `kortex_supabase` (`^0.2.0`) from the umbrella barrel.
+
+### Changed
+- Update `kortex` constraint to `^0.3.1` and `kortex_core` to `^0.2.1`.
+
 ## [0.1.4] - 2026-12-11
 
 ### Changed

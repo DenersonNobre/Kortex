@@ -14,6 +14,7 @@ export 'kortex_controller.dart';
 export 'kortex_debug.dart';
 export 'kortex_disposable.dart';
 export 'kortex_effect.dart';
+export 'kortex_ensure_loaded.dart';
 export 'kortex_list.dart';
 export 'kortex_map.dart';
 export 'kortex_observer.dart';

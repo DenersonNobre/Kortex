@@ -3,6 +3,11 @@
 Notable changes to this repository. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [SemVer](https://semver.org/lang/en/). Categories: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
 
+## [0.3.1] - 2026-12-23
+
+### Added
+- `KortexEnsureLoaded` mixin on `IKortexController` with idempotent `runOnce(load)` helper for single-load controller lifecycle.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

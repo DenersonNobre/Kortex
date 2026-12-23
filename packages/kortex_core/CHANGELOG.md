@@ -1,5 +1,10 @@
 # Changelog — kortex_core
 
+## [0.2.1] - 2026-12-23
+
+### Added
+- `Go<T, E>` tuple typedef and `GoResultX.toGo()` extension on `IResult<T, F>` for pure `domain/` functions.
+
 ## [0.2.0] - 2026-12-11
 
 ### Added

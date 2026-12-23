@@ -23,6 +23,7 @@ export 'patterns/async_cache.dart';
 export 'patterns/async_lock.dart';
 export 'patterns/debouncer.dart';
 export 'patterns/failures.dart';
+export 'patterns/go_tuple.dart';
 export 'patterns/lazy_proxy.dart';
 export 'patterns/mapper.dart';
 export 'patterns/mediator.dart';
