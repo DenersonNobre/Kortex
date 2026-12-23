@@ -12,7 +12,8 @@ import 'package:kortex/kortex.dart';
 
 import '../modules/clients/data/.index.dart';
 import '../modules/clients/features/.index.dart';
-import '../modules/session/.index.dart';
+import '../modules/session/data/session_provider.dart';
+import '../modules/session/session.dart';
 import '../modules/visits/data/.index.dart';
 import '../modules/visits/features/.index.dart';
 import '../modules/visits/ui/visits_controller.dart';
@@ -30,10 +31,8 @@ Widget createVisitsApp({
   overrides: overrides,
   providers: [
     KortexProvider<InMemoryClientStore>(
-      create: (_) => InMemoryClientStore(
-        seedDemo: seedDemo,
-        seedPreview: seedPreview,
-      ),
+      create: (_) =>
+          InMemoryClientStore(seedDemo: seedDemo, seedPreview: seedPreview),
     ),
     KortexProvider<InMemoryVisitStore>(
       create: (_) => InMemoryVisitStore(seedDemo: seedPreview),

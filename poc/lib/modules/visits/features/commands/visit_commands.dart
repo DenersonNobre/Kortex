@@ -9,7 +9,7 @@ library;
 
 import '../../../../core/result.dart';
 import '../../../clients/domain/.index.dart';
-import '../../../session/.index.dart';
+import '../../../session/session.dart';
 import '../../domain/.index.dart';
 
 /// Agenda uma visita para um cliente existente, atribuida ao usuario da sessao.

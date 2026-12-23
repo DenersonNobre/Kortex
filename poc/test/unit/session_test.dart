@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:poc/core/result.dart';
-import 'package:poc/modules/session/.index.dart';
+import 'package:poc/modules/session/data/session_provider.dart';
+import 'package:poc/modules/session/session.dart';
+import 'package:poc/modules/session/session_failures.dart';
 
 /// Desembrulha um `Ok` (falha o teste se for `Fail`).
 T _ok<T>(AppResult<T> result) {
