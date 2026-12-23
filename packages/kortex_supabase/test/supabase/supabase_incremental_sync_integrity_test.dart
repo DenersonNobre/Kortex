@@ -8,9 +8,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 final class _FakeRequest {
   String? since;
+  String? orFilter;
   final List<String> orderColumns = <String>[];
   int? rangeStart;
   int? rangeEnd;
+  int? limit;
 }
 
 final class _FakePostgrestServer {
@@ -23,6 +25,21 @@ final class _FakePostgrestServer {
   final int maxRows;
   final List<_FakeRequest> requests = <_FakeRequest>[];
 
+  ({String updatedAt, String id})? _parseKeyset(String? filter) {
+    if (filter == null) return null;
+    final match = RegExp(
+      r'''^(.+)\.gt\.(.+),and\((.+)\.eq\.(.+),(.+)\.gt\."?(.+?)"?\)$''',
+    ).firstMatch(filter);
+    if (match == null) return null;
+    return (updatedAt: match.group(4)!, id: match.group(6)!);
+  }
+
+  int _compare(String updatedAtA, String idA, String updatedAtB, String idB) {
+    final ts = DateTime.parse(updatedAtA).compareTo(DateTime.parse(updatedAtB));
+    if (ts != 0) return ts;
+    return idA.compareTo(idB);
+  }
+
   PostgrestList respond(_FakeRequest request) {
     var selected = rows.where((row) {
       final since = request.since;
@@ -31,12 +48,21 @@ final class _FakePostgrestServer {
       return !updatedAt.isBefore(DateTime.parse(since));
     }).toList();
 
+    final keyset = _parseKeyset(request.orFilter);
+    if (keyset != null) {
+      selected = selected.where((row) {
+        final updatedAt = row['updated_at'] as String;
+        final id = row['id'].toString();
+        return _compare(updatedAt, id, keyset.updatedAt, keyset.id) > 0;
+      }).toList();
+    }
+
     if (request.orderColumns.isNotEmpty) {
       selected.sort((left, right) {
         for (final column in request.orderColumns) {
           final comparison = column == 'updated_at'
               ? DateTime.parse(left[column] as String)
-                    .compareTo(DateTime.parse(right[column] as String))
+                  .compareTo(DateTime.parse(right[column] as String))
               : left[column].toString().compareTo(right[column].toString());
           if (comparison != 0) return comparison;
         }
@@ -44,14 +70,21 @@ final class _FakePostgrestServer {
       });
     }
 
+    final limit = request.limit ?? ((request.rangeEnd != null && request.rangeStart != null)
+        ? (request.rangeEnd! - request.rangeStart! + 1)
+        : maxRows);
+    final effectiveLimit = math.min(limit, maxRows);
+
     final start = request.rangeStart;
-    if (start != null) {
+    if (start != null && request.orFilter == null) {
       if (start >= selected.length) return <Map<String, dynamic>>[];
-      final end = math.min(request.rangeEnd! + 1, selected.length);
+      final end = math.min(start + effectiveLimit, selected.length);
       selected = selected.sublist(start, end);
+    } else {
+      selected = selected.take(effectiveLimit).toList(growable: false);
     }
 
-    return selected.take(maxRows).toList(growable: false);
+    return selected.take(effectiveLimit).toList(growable: false);
   }
 }
 
@@ -70,6 +103,15 @@ final class _FakePostgrestTransformBuilder extends Fake
     String? referencedTable,
   }) {
     _request.orderColumns.add(column);
+    return this;
+  }
+
+  @override
+  PostgrestTransformBuilder<PostgrestList> limit(
+    int count, {
+    String? referencedTable,
+  }) {
+    _request.limit = count;
     return this;
   }
 
@@ -104,6 +146,15 @@ final class _FakePostgrestFilterBuilder extends Fake
   @override
   PostgrestFilterBuilder<PostgrestList> gte(String column, Object value) {
     _request.since = value.toString();
+    return this;
+  }
+
+  @override
+  PostgrestFilterBuilder<PostgrestList> or(
+    String filters, {
+    String? referencedTable,
+  }) {
+    _request.orFilter = filters;
     return this;
   }
 
@@ -171,8 +222,8 @@ void main() {
   group('Supabase incremental pull integrity', () {
     test('adapter reads every range with deterministic ordering', () async {
       // The server caps every response at 2 rows while the adapter asks for
-      // 1000-row ranges, so each range starts right after the last row that
-      // was actually returned instead of advancing by the page size.
+      // 1000-row pages, so each keyset page starts after the last row that
+      // was actually returned instead of advancing by a fixed offset.
       final server = _FakePostgrestServer(
         rows: [
           _row('3', '2026-01-01T03:00:00.000Z'),
@@ -196,22 +247,15 @@ void main() {
       expect(rows.map((row) => row['id']), ['1', '2', '3', '4', '5']);
       // 2 + 2 + 1 rows, then the empty page that ends the pull.
       expect(server.requests, hasLength(4));
-      expect(server.requests.map((request) => request.rangeStart), [
-        0,
-        2,
-        4,
-        5,
-      ]);
-      // `range(from, to)` is inclusive, so every request asks for 1000 rows.
-      expect(server.requests.map((request) => request.rangeEnd), [
-        999,
-        1001,
-        1003,
-        1004,
-      ]);
       for (final request in server.requests) {
         expect(request.orderColumns, ['updated_at', 'id']);
+        expect(request.limit, SupabasePostgrestAdapter.defaultPageSize);
       }
+      // First page has no keyset cursor; subsequent pages do.
+      expect(server.requests.first.orFilter, isNull);
+      expect(server.requests[1].orFilter, isNotNull);
+      expect(server.requests[2].orFilter, isNotNull);
+      expect(server.requests[3].orFilter, isNotNull);
     });
 
     test('pull applies all rows from every page', () async {
@@ -332,5 +376,42 @@ void main() {
       expect(secondReport.pulledCount, 0);
       expect(secondReport.newCursor, DateTime.utc(2026, 1, 1, 2));
     });
+
+    test(
+      'keyset pagination keeps rows when a row is deleted between pages (offset drift)',
+      () async {
+        const t1 = '2026-01-01T01:00:00.000Z';
+        const t2 = '2026-01-01T02:00:00.000Z';
+        const t3 = '2026-01-01T03:00:00.000Z';
+        final server = _FakePostgrestServer(
+          rows: [
+            _row('a', t1),
+            _row('b', t1), // tie on updated_at
+            _row('c', t2),
+            _row('d', t2), // tie on updated_at
+            _row('e', t3),
+          ],
+          maxRows: 2,
+        );
+        final store = InMemorySupabaseSyncCursorStore();
+        final sync = _sync(server, store);
+        final delivered = <String>[];
+
+        final result = await sync.pull(
+          table: 'tasks',
+          onRows: (rows) async {
+            delivered.addAll(rows.map((row) => row['id'] as String));
+            // Simulate deletion between pages: remove 'a' after first page.
+            if (rows.any((row) => row['id'] == 'a')) {
+              server.rows.removeWhere((row) => row['id'] == 'a');
+            }
+          },
+        );
+
+        expect(result, isA<k.Success<SupabaseSyncReport, k.IFailure>>());
+        expect(delivered, ['a', 'b', 'c', 'd', 'e']);
+        expect(await store.readCursor('tasks'), DateTime.parse(t3));
+      },
+    );
   });
 }

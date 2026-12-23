@@ -51,17 +51,20 @@ final class _FakePostgrestTransformBuilder<T> extends Fake
   }
 }
 
-/// Minimal paged builder: records no ordering but slices by the inclusive range
-/// so the adapter's pagination loop terminates on an empty page.
+/// Minimal paged builder: records no ordering but slices by range/limit so the
+/// adapter's pagination loop terminates on an empty page.
 // ignore: must_be_immutable
 final class _FakePostgrestPagedListBuilder extends Fake
     implements PostgrestTransformBuilder<PostgrestList> {
-  _FakePostgrestPagedListBuilder(this._rows, this._error);
+  _FakePostgrestPagedListBuilder(this._rows, this._error, {this.orFilter});
 
   final List<Map<String, dynamic>> _rows;
   final Object? _error;
+  final String? orFilter;
   int _from = 0;
+  int? _limit;
   int _to = -1;
+  bool _rangeSet = false;
 
   @override
   PostgrestTransformBuilder<PostgrestList> order(
@@ -74,6 +77,15 @@ final class _FakePostgrestPagedListBuilder extends Fake
   }
 
   @override
+  PostgrestTransformBuilder<PostgrestList> limit(
+    int count, {
+    String? referencedTable,
+  }) {
+    _limit = count;
+    return this;
+  }
+
+  @override
   PostgrestTransformBuilder<PostgrestList> range(
     int from,
     int to, {
@@ -81,6 +93,7 @@ final class _FakePostgrestPagedListBuilder extends Fake
   }) {
     _from = from;
     _to = to;
+    _rangeSet = true;
     return this;
   }
 
@@ -93,8 +106,16 @@ final class _FakePostgrestPagedListBuilder extends Fake
     if (error != null) {
       return Future<PostgrestList>.error(error).then(onValue, onError: onError);
     }
+    // Keyset follow-up page: this minimal fake has no row-level keyset filter,
+    // so return empty to terminate pagination after the first delivered page.
+    if (orFilter != null) {
+      return Future<PostgrestList>.value(const <Map<String, dynamic>>[])
+          .then(onValue, onError: onError);
+    }
     final start = _from.clamp(0, _rows.length);
-    final endExclusive = (_to + 1).clamp(start, _rows.length);
+    final endExclusive = _rangeSet
+        ? (_to + 1).clamp(start, _rows.length)
+        : (start + (_limit ?? _rows.length)).clamp(start, _rows.length);
     final page = _rows.sublist(start, endExclusive);
     return Future<PostgrestList>.value(page).then(onValue, onError: onError);
   }
@@ -113,10 +134,17 @@ final class _FakePostgrestFilterBuilder<T> extends Fake
   final Map<String, dynamic>? _singleResult;
   final Object? _error;
   final void Function(String column, Object value)? _onGte;
+  String? _orFilter;
 
   @override
   PostgrestFilterBuilder<T> gte(String column, Object value) {
     _onGte?.call(column, value);
+    return this;
+  }
+
+  @override
+  PostgrestFilterBuilder<T> or(String filters, {String? referencedTable}) {
+    _orFilter = filters;
     return this;
   }
 
@@ -130,6 +158,7 @@ final class _FakePostgrestFilterBuilder<T> extends Fake
     return _FakePostgrestPagedListBuilder(
       List<Map<String, dynamic>>.from((_listResult as List?) ?? const []),
       _error,
+      orFilter: _orFilter,
     ) as PostgrestTransformBuilder<T>;
   }
 

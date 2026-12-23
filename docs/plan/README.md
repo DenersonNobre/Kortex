@@ -62,7 +62,7 @@ flowchart LR
 | `EPIC14` | `kortex_router` (Adaptador `go_router`) | `EPIC13` | Alta | `Concluído` | [epic-14-kortex-router.md](epics/epic-14-kortex-router.md) |
 | `EPIC15` | Gate de Qualidade do Workspace | `EPIC14` | Crítica | `Concluído` | [epic-15-gate-qualidade.md](epics/epic-15-gate-qualidade.md) |
 | `EPIC16` | Compliance BR & Segurança do CLI | `EPIC15` | Crítica | `Concluído` | [epic-16-compliance-seguranca.md](epics/epic-16-compliance-seguranca.md) |
-| `EPIC17` | Integridade de Dados — Correções Imediatas | `EPIC15` | Crítica | `Concluído (17.01–17.04; 17.05–17.06 pendentes)` | [epic-17-integridade-dados.md](epics/epic-17-integridade-dados.md) |
+| `EPIC17` | Integridade de Dados — Correções Imediatas | `EPIC15` | Crítica | `Concluído (17.01–17.05; 17.06 pendente)` | [epic-17-integridade-dados.md](epics/epic-17-integridade-dados.md) |
 | `EPIC18` | Contratos de Dados — DIP nas Bordas | `EPIC15`, `EPIC17` | Alta | `Concluído` | [epic-18-contratos-dados.md](epics/epic-18-contratos-dados.md) |
 | `EPIC19` | Robustez do Núcleo Reativo | `EPIC15` | Alta | `Concluído` | [epic-19-nucleo-reativo-robusto.md](epics/epic-19-nucleo-reativo-robusto.md) |
 | `EPIC20` | Documentação Canônica & Governança de API | `EPIC15`, `EPIC17`, `EPIC18` | Média-Alta | `Concluído` | [epic-20-docs-governanca-api.md](epics/epic-20-docs-governanca-api.md) |

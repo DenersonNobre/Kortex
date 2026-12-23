@@ -8,7 +8,7 @@
 | **Dependências Diretas** | `EPIC15` |
 | **Prioridade** | Crítica (risco de perda de dados silenciosa e cache consistente) |
 | **Fonte** | D-10, D-06, D-08 · auditoria de gaps (P0-4, P1-6, P1-7, P2-4, P2-5, doc divergente do build) |
-| **Status Atual** | `Concluído (escopo 17.01–17.04)` |
+| **Status Atual** | `Concluído (17.01–17.05; 17.06 pendente)` |
 
 ---
 
@@ -27,7 +27,7 @@ Corrigir bugs concretos de corretude nos adapters **antes** do redesenho de cont
 | **UC-17.02** | `AsyncCache`: geração monotônica — `invalidate()` anula carga em andamento; política single-flight documentada | `EPIC15` | D-06 | `Concluído` |
 | **UC-17.03** | Firestore: repassar `IResult` sem `Failure→throw→rewrap`; `ArgumentError`→`ValidationFailure`; `readAll` com `where`/`limit`/`startAfter` nativos | `EPIC15` | P0-4, P1-6, E4 | `Concluído` |
 | **UC-17.04** | REST: `Uri.encodeComponent(resource)` (ou allowlist), `FailureCode.timeout`/circuito aberto, body malformado ≠ `Success(null)`, docstring do `ClientStack` = `build()` | `EPIC15` | P1-7, P2-4, P2-5, P2-3 | `Concluído` |
-| **UC-17.05** | Keyset pagination no sync do Supabase: eliminar o *offset drift* (linha alterada/excluída durante o pull desloca o offset e uma linha pode ser pulada, ficando antes do cursor salvo) | `UC-17.01` | Risco descoberto na validação do UC-17.01 | `Pendente` |
+| **UC-17.05** | Keyset pagination no sync do Supabase: eliminar o *offset drift* (linha alterada/excluída durante o pull desloca o offset e uma linha pode ser pulada, ficando antes do cursor salvo) | `UC-17.01` | Risco descoberto na validação do UC-17.01 | `Concluído` |
 | **UC-17.06** | Paginação por cursor no Firestore + extensão do `Paginate` no core (skip/take + cursor para `startAfter`) | `UC-17.03` | Limite do SDK (sem `offset`) + contrato atual do `Paginate` | `Pendente` |
 
 ### Riscos known e semântica adiada (registrados, não corrigidos neste épico)
@@ -42,4 +42,4 @@ Corrigir bugs concretos de corretude nos adapters **antes** do redesenho de cont
 - [x] Teste de corrida: carga antiga concluída após `invalidate()` não repõe o valor; próximo acesso recarrega. (UC-17.02, `32d1f5b`)
 - [x] Nenhum caminho do Firestore degrada `Failure` para exceção e de volta; stack original preservado. (UC-17.03, `34966af`)
 - [x] Resource com `/` ou `..` é rejeitado/encodado; timeout e circuito aberto distinguíveis no `FailureCode`. (UC-17.04, `15877f6`)
-- [x] A limitação de *offset drift* está declarada com precisão no CHANGELOG do pacote (sem superestimar a garantia) e a keyset pagination está fatiada em `UC-17.05`. (CHANGELOG supabase + UC-17.05)
+- [x] Pull usa keyset pagination por `(updated_at, id)` (sem offset); teste RED reproduz offset drift (deleção entre páginas + empate de `updated_at`) e GREEN confirma nenhuma linha pulada. (UC-17.05, `puro flutter test`/`analyze` verdes no v3-47-6)

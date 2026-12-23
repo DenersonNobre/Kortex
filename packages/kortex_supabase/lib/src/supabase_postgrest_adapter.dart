@@ -95,10 +95,11 @@ final class SupabasePostgrestAdapter {
 
   /// Fetches all pages, invoking [onPage] once for each non-empty page.
   ///
-  /// Ranges advance by the number of rows actually returned, so a server-side
-  /// row cap smaller than [pageSize] cannot skip records. An empty page ends
-  /// the pull rather than treating a short page as complete. An exception
-  /// thrown by [onPage] is returned as a failure, never rethrown.
+  /// Uses keyset pagination by `(updatedAtColumn, idColumn)` to avoid offset
+  /// drift when rows are mutated/deleted between pages. The first page is
+  /// bounded by [since] (`>=`); subsequent pages use a keyset predicate after
+  /// the last row returned. An empty page ends the pull. An exception thrown by
+  /// [onPage] is returned as a failure, never rethrown.
   Future<k.IResult<int, k.IFailure>> fetchUpdatedSincePages({
     required String table,
     required DateTime since,
@@ -115,21 +116,46 @@ final class SupabasePostgrestAdapter {
     }
 
     return _guard(table, () async {
-      var offset = 0;
       var fetchedCount = 0;
+      String? lastUpdatedAt;
+      String? lastId;
+      final sinceIso = since.toUtc().toIso8601String();
       while (true) {
-        final rows = await _client
+        var query = _client
             .from(table)
             .select(columns)
-            .gte(updatedAtColumn, since.toUtc().toIso8601String())
+            .gte(updatedAtColumn, sinceIso);
+        final cursorTs = lastUpdatedAt;
+        final cursorId = lastId;
+        if (cursorTs != null && cursorId != null) {
+          final escapedId = cursorId.replaceAll('"', r'\"');
+          query = query.or(
+            '$updatedAtColumn.gt.$cursorTs,'
+            'and($updatedAtColumn.eq.$cursorTs,$idColumn.gt."$escapedId")',
+          );
+        }
+        final rows = await query
             .order(updatedAtColumn, ascending: true)
             .order(idColumn, ascending: true)
-            .range(offset, offset + pageSize - 1);
+            .limit(pageSize);
         if (rows.isEmpty) return fetchedCount;
 
         await onPage(rows);
         fetchedCount += rows.length;
-        offset += rows.length;
+        final lastRow = rows.last;
+        final rawUpdatedAt = lastRow[updatedAtColumn];
+        final rawId = lastRow[idColumn];
+        if (rawId == null) {
+          throw const FormatException('Sync rows require a valid id value');
+        }
+        lastUpdatedAt = switch (rawUpdatedAt) {
+          DateTime value => value.toUtc().toIso8601String(),
+          String value => DateTime.parse(value).toUtc().toIso8601String(),
+          _ => throw FormatException(
+            'Sync rows require a valid $updatedAtColumn value',
+          ),
+        };
+        lastId = rawId.toString();
       }
     });
   }
