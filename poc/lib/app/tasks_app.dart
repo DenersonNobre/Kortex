@@ -15,6 +15,7 @@ import '../modules/tasks/data/task_store.dart';
 import '../modules/tasks/features/tasks_features.dart';
 import '../modules/tasks/ui/tasks_controller.dart';
 import '../modules/tasks/ui/tasks_page.dart';
+import 'themes/app_theme.dart';
 
 /// Monta o app da POC com o escopo raiz.
 Widget createTasksApp() => KortexScope(
@@ -33,7 +34,7 @@ Widget createTasksApp() => KortexScope(
         ..refresh(),
     ),
   ],
-  child: const MaterialApp(home: TasksPage()),
+  child: MaterialApp(theme: AppTheme.light, home: const TasksPage()),
 );
 
 /// Entrada do app da POC.

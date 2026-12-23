@@ -18,6 +18,7 @@ import '../modules/visits/data/visit_store.dart';
 import '../modules/visits/features/visits_features.dart';
 import '../modules/visits/ui/visits_controller.dart';
 import 'app_shell.dart';
+import 'themes/app_theme.dart';
 
 /// Monta o app de visitas com o escopo raiz.
 ///
@@ -57,7 +58,7 @@ Widget createVisitsApp({
         ..refresh(),
     ),
   ],
-  child: const MaterialApp(home: AppShell()),
+  child: MaterialApp(theme: AppTheme.light, home: const AppShell()),
 );
 
 /// Entrada do app de visitas.
