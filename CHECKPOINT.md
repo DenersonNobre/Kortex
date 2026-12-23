@@ -11,9 +11,9 @@
 Monorepo Dart Pub Workspace (`pubspec.yaml` raiz) com 15 pacotes + `poc/`. Versões vivem nos
 manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
-## Estado real (verificado em 2026-12-11)
+## Estado real (verificado em 2026-12-23)
 
-- `EPIC18`..`EPIC21` concluídos e sincronizados em `origin` (GitHub) e `gitea` (`eb061c9`).
+- `EPIC18`..`EPIC21` concluídos e sincronizados em `origin` (GitHub) e `gitea` (HEAD `899b47b`).
 - Todos os débitos `D-01`..`D-17` de `docs/notes/auditoria-debitos-mitigacao-2026-12-10.md` encerrados.
 
 ## Próximo passo acionável
