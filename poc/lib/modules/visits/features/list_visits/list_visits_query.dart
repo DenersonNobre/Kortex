@@ -7,7 +7,7 @@
 /// Dependencias: ports de visitas e clientes (puro).
 library;
 
-import '../../../clients/domain/.index.dart';
+import '../../../clients/domain/client_repository.dart';
 import '../../domain/.index.dart';
 import 'visit_row.dart';
 

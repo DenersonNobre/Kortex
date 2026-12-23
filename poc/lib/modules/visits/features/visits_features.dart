@@ -8,7 +8,8 @@
 library;
 
 import '../../../core/result.dart';
-import '../../clients/domain/.index.dart';
+import '../../clients/domain/client.dart';
+import '../../clients/domain/client_repository.dart';
 import '../../session/session.dart';
 import 'commands/visit_commands.dart';
 import '../domain/.index.dart';

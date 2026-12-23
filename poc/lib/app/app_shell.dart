@@ -10,7 +10,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 
-import '../modules/clients/features/.index.dart';
+import '../modules/clients/features/clients_features.dart';
 import '../modules/clients/ui/clients_controller.dart';
 import '../modules/clients/ui/clients_page.dart';
 import '../modules/visits/features/.index.dart';

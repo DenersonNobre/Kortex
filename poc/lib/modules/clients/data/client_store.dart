@@ -10,7 +10,8 @@ library;
 import 'dart:async';
 
 import '../../../core/result.dart';
-import '../domain/.index.dart';
+import '../domain/client.dart';
+import '../domain/client_repository.dart';
 
 /// Store volatil de clientes com latencia simulada.
 class InMemoryClientStore implements IClientRepository {

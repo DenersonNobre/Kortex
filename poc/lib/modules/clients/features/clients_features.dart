@@ -8,8 +8,9 @@
 library;
 
 import '../../../core/result.dart';
-import 'commands/.index.dart';
-import '../domain/.index.dart';
+import '../domain/client.dart';
+import '../domain/client_repository.dart';
+import 'commands/client_commands.dart';
 
 /// Contrato unico consumido pelo controller de clientes.
 abstract interface class IClientUseCases {

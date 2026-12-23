@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:poc/core/result.dart';
-import 'package:poc/modules/clients/data/.index.dart';
-import 'package:poc/modules/clients/domain/.index.dart';
+import 'package:poc/modules/clients/data/client_store.dart';
+import 'package:poc/modules/clients/domain/client.dart';
+import 'package:poc/modules/clients/domain/client_failures.dart';
 import 'package:poc/modules/session/data/session_provider.dart';
 import 'package:poc/modules/session/session.dart';
 import 'package:poc/modules/visits/data/.index.dart';

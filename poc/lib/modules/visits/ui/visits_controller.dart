@@ -15,7 +15,7 @@ import 'package:kortex_persist/kortex_persist.dart';
 
 import '../../../core/result.dart';
 import '../../../core/ui/error_feedback_mixin.dart';
-import '../../clients/domain/.index.dart';
+import '../../clients/domain/client.dart';
 import '../domain/.index.dart';
 import '../features/list_visits/visit_row.dart';
 import '../features/visits_features.dart';
@@ -122,9 +122,7 @@ class VisitsController extends IKortexController with KortexErrorMixin {
   List<ChecklistItem> _defaultChecklist() => [
     for (final label in _defaultChecklistLabels)
       if (ChecklistItem.create(description: label)
-          case Success<ChecklistItem, AppFailure>(
-            :final value,
-          ))
+          case Success<ChecklistItem, AppFailure>(:final value))
         value,
   ];
 

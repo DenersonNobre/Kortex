@@ -8,7 +8,8 @@
 library;
 
 import '../../../../core/result.dart';
-import '../../../clients/domain/.index.dart';
+import '../../../clients/domain/client_failures.dart';
+import '../../../clients/domain/client_repository.dart';
 import '../../../session/session.dart';
 import '../../domain/.index.dart';
 
@@ -79,10 +80,7 @@ class StartVisitCommand {
     final visit = await _visits.findVisitById(visitId);
     if (visit == null) {
       return const Failure(
-        AppFailure(
-          VisitFailureCodes.visitNotFound,
-          'Visita nao encontrada.',
-        ),
+        AppFailure(VisitFailureCodes.visitNotFound, 'Visita nao encontrada.'),
       );
     }
     if (!visit.status.canStart) {
@@ -111,10 +109,7 @@ class CompleteVisitCommand {
     final visit = await _visits.findVisitById(visitId);
     if (visit == null) {
       return const Failure(
-        AppFailure(
-          VisitFailureCodes.visitNotFound,
-          'Visita nao encontrada.',
-        ),
+        AppFailure(VisitFailureCodes.visitNotFound, 'Visita nao encontrada.'),
       );
     }
     if (!visit.status.canComplete) {
@@ -144,10 +139,7 @@ class ToggleChecklistItemCommand {
     final visit = await _visits.findVisitById(visitId);
     if (visit == null) {
       return const Failure(
-        AppFailure(
-          VisitFailureCodes.visitNotFound,
-          'Visita nao encontrada.',
-        ),
+        AppFailure(VisitFailureCodes.visitNotFound, 'Visita nao encontrada.'),
       );
     }
     return Success(await _visits.saveVisit(visit.toggleChecklist(index)));

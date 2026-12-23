@@ -7,7 +7,9 @@
 library;
 
 import '../../../../core/result.dart';
-import '../../domain/.index.dart';
+import '../../domain/client.dart';
+import '../../domain/client_failures.dart';
+import '../../domain/client_repository.dart';
 
 /// Cria um cliente validado.
 class CreateClientCommand {

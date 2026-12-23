@@ -10,8 +10,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 
-import '../modules/clients/data/.index.dart';
-import '../modules/clients/features/.index.dart';
+import '../modules/clients/data/client_store.dart';
+import '../modules/clients/features/clients_features.dart';
 import '../modules/session/data/session_provider.dart';
 import '../modules/session/session.dart';
 import '../modules/visits/data/.index.dart';
