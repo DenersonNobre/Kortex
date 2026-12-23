@@ -105,8 +105,7 @@ class CreateAppCommand implements IKortexCliCommand {
     if (args.isEmpty) {
       throw const KortexUsageError('Missing <app_name> for "create".');
     }
-    final opts =
-        options ?? KortexCliOptions(positional: args, force: force);
+    final opts = options ?? KortexCliOptions(positional: args, force: force);
     final effectiveForce = force || opts.force;
     final appName = _guard.requireValidName(args.first, field: 'app name');
     final root = Directory(
@@ -194,11 +193,10 @@ class CreateAppCommand implements IKortexCliCommand {
   }
 
   void _runFlutterPubGet(Directory root) {
-    final result = processRunner.run(
-      'flutter',
-      const ['pub', 'get'],
-      workingDirectory: root.path,
-    );
+    final result = processRunner.run('flutter', const [
+      'pub',
+      'get',
+    ], workingDirectory: root.path);
     if (result.exitCode != 0) {
       throw KortexIoError(
         'flutter pub get failed (exit ${result.exitCode}): '

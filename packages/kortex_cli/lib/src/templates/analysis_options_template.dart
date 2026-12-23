@@ -1,6 +1,7 @@
 import 'pubspec_template.dart';
 
-String analysisOptionsTemplate() => '''
+String analysisOptionsTemplate() =>
+    '''
 include: package:flutter_lints/flutter.yaml
 
 plugins:

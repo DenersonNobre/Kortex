@@ -43,7 +43,10 @@ KortexCliOptions parseKortexCliArgs(List<String> args) {
     } else if (arg == '--no-pub') {
       runPubGet = false;
     } else if (arg.startsWith('--platforms=')) {
-      platforms = _requireValue(arg.substring('--platforms='.length), '--platforms');
+      platforms = _requireValue(
+        arg.substring('--platforms='.length),
+        '--platforms',
+      );
     } else if (arg == '--platforms') {
       platforms = _consumeNext(args, ++i, '--platforms');
     } else if (arg.startsWith('--org=')) {

@@ -92,10 +92,20 @@ void _printUsage(Iterable<IKortexCliCommand> commands) {
   stdout.writeln('  kortex help                          Exibe esta ajuda');
   stdout.writeln('');
   stdout.writeln('Opcoes:');
-  stdout.writeln('  --force               Sobrescreve arquivos gerados existentes');
-  stdout.writeln('  --dry-run             Exibe os arquivos sem gravar em disco');
-  stdout.writeln('  --platforms=<lista>   Plataformas passadas ao `flutter create`');
-  stdout.writeln('  --org=<org>           Organizacao passada ao `flutter create`');
-  stdout.writeln('  --no-flutter-create   Pula `flutter create` no comando `create`');
+  stdout.writeln(
+    '  --force               Sobrescreve arquivos gerados existentes',
+  );
+  stdout.writeln(
+    '  --dry-run             Exibe os arquivos sem gravar em disco',
+  );
+  stdout.writeln(
+    '  --platforms=<lista>   Plataformas passadas ao `flutter create`',
+  );
+  stdout.writeln(
+    '  --org=<org>           Organizacao passada ao `flutter create`',
+  );
+  stdout.writeln(
+    '  --no-flutter-create   Pula `flutter create` no comando `create`',
+  );
   stdout.writeln('  --no-pub              Pula `flutter pub get` ao final');
 }

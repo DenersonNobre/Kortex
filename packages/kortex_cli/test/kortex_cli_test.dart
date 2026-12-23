@@ -26,7 +26,9 @@ class _FakeProcessRunner implements ICliProcessRunner {
         arguments.first == 'create' &&
         workingDirectory != null) {
       final appName = arguments.last;
-      final appDir = Directory('$workingDirectory${Platform.pathSeparator}$appName');
+      final appDir = Directory(
+        '$workingDirectory${Platform.pathSeparator}$appName',
+      );
       appDir.createSync(recursive: true);
       File('${appDir.path}${Platform.pathSeparator}analysis_options.yaml')
           .writeAsStringSync('include: package:flutter_lints/flutter.yaml\n');
@@ -47,13 +49,18 @@ void main() {
     addTearDown(() => dir.deleteSync(recursive: true));
 
     expect(
-      runKortexCli(
-        ['create', 'meu_app', '--no-flutter-create', '--no-pub'],
-        dir,
-      ),
+      runKortexCli([
+        'create',
+        'meu_app',
+        '--no-flutter-create',
+        '--no-pub',
+      ], dir),
       0,
     );
-    expect(File('${dir.path}/meu_app/analysis_options.yaml').existsSync(), isTrue);
+    expect(
+      File('${dir.path}/meu_app/analysis_options.yaml').existsSync(),
+      isTrue,
+    );
     expect(File('${dir.path}/meu_app/lib/main.dart').existsSync(), isTrue);
     expect(File('${dir.path}/meu_app/lib/app/app.dart').existsSync(), isTrue);
     expect(
@@ -123,12 +130,7 @@ void main() {
     final runner = _FakeProcessRunner();
 
     final code = runKortexCli(
-      [
-        'create',
-        'meu_app',
-        '--platforms=windows,web',
-        '--org=com.acme',
-      ],
+      ['create', 'meu_app', '--platforms=windows,web', '--org=com.acme'],
       dir,
       processRunner: runner,
     );

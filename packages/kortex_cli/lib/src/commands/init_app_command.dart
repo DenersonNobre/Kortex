@@ -36,8 +36,7 @@ class InitAppCommand implements IKortexCliCommand {
     bool force = false,
     KortexCliOptions? options,
   }) {
-    final opts =
-        options ?? KortexCliOptions(positional: args, force: force);
+    final opts = options ?? KortexCliOptions(positional: args, force: force);
     final effectiveForce = force || opts.force;
     final rawName = args.isEmpty
         ? workingDirectory.uri.pathSegments.where((s) => s.isNotEmpty).last
@@ -86,14 +85,18 @@ class InitAppCommand implements IKortexCliCommand {
       );
     }
 
-    writeAppScaffoldFiles(_writer, workingDirectory, files, force: effectiveForce);
+    writeAppScaffoldFiles(
+      _writer,
+      workingDirectory,
+      files,
+      force: effectiveForce,
+    );
 
     if (opts.runPubGet && hasExistingPubspec) {
-      final result = processRunner.run(
-        'flutter',
-        const ['pub', 'get'],
-        workingDirectory: workingDirectory.path,
-      );
+      final result = processRunner.run('flutter', const [
+        'pub',
+        'get',
+      ], workingDirectory: workingDirectory.path);
       if (result.exitCode != 0) {
         throw KortexIoError(
           'flutter pub get failed (exit ${result.exitCode}): '
