@@ -1,6 +1,8 @@
 import 'package:poc/core/result.dart';
-import 'package:poc/modules/tasks/data/.index.dart';
-import 'package:poc/modules/tasks/domain/.index.dart';
+import 'package:poc/modules/tasks/data/task_store.dart';
+import 'package:poc/modules/tasks/domain/task.dart';
+import 'package:poc/modules/tasks/domain/task_failures.dart';
+import 'package:poc/modules/tasks/domain/task_title.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Desembrulha um `Ok` (falha o teste se for `Fail`).

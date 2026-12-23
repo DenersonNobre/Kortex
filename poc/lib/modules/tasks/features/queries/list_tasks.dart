@@ -7,7 +7,9 @@
 /// Dependências: ports dos dois agregados (puro).
 library;
 
-import '../../domain/.index.dart';
+import '../../domain/category_repository.dart';
+import '../../domain/task.dart';
+import '../../domain/task_repository.dart';
 import 'task_row.dart';
 
 /// Query de listagem (`all`) e filtro por categoria (`byCategory`).

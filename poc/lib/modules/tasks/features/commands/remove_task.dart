@@ -8,7 +8,9 @@
 library;
 
 import '../../../../core/result.dart';
-import '../../domain/.index.dart';
+import '../../domain/task.dart';
+import '../../domain/task_failures.dart';
+import '../../domain/task_repository.dart';
 
 /// Remove por `id` e devolve a removida.
 class RemoveTaskCommand {

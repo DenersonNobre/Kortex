@@ -11,9 +11,10 @@ import 'package:kortex/kortex.dart';
 
 import '../../../core/result.dart';
 import '../../../core/ui/error_feedback_mixin.dart';
-import '../domain/.index.dart';
-import '../features/tasks_features.dart';
+import '../domain/category.dart';
+import '../domain/task.dart';
 import '../features/queries/task_row.dart';
+import '../features/tasks_features.dart';
 import 'task_draft.dart';
 
 /// Controller da `TasksPage`.

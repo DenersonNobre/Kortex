@@ -8,7 +8,10 @@
 library;
 
 import '../../../../core/result.dart';
-import '../../domain/.index.dart';
+import '../../domain/category.dart';
+import '../../domain/category_failures.dart';
+import '../../domain/category_repository.dart';
+import '../../domain/task_repository.dart';
 
 /// Exclui categoria livre, devolvendo a excluída.
 class DeleteCategoryCommand {
@@ -23,18 +26,12 @@ class DeleteCategoryCommand {
     final category = _categories.findById(id);
     if (category == null) {
       return const Failure(
-        AppFailure(
-          CategoryFailureCodes.notFound,
-          'Categoria inexistente.',
-        ),
+        AppFailure(CategoryFailureCodes.notFound, 'Categoria inexistente.'),
       );
     }
     if (_inUse(id)) {
       return const Failure(
-        AppFailure(
-          CategoryFailureCodes.inUse,
-          'Categoria em uso por tasks.',
-        ),
+        AppFailure(CategoryFailureCodes.inUse, 'Categoria em uso por tasks.'),
       );
     }
     _categories.deleteById(id);

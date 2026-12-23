@@ -1,6 +1,8 @@
 import 'package:poc/core/result.dart';
-import 'package:poc/modules/tasks/data/.index.dart';
-import 'package:poc/modules/tasks/domain/.index.dart';
+import 'package:poc/modules/tasks/data/category_store.dart';
+import 'package:poc/modules/tasks/data/task_store.dart';
+import 'package:poc/modules/tasks/domain/category_failures.dart';
+import 'package:poc/modules/tasks/domain/task_failures.dart';
 import 'package:poc/modules/tasks/features/tasks_features.dart';
 import 'package:flutter_test/flutter_test.dart';
 

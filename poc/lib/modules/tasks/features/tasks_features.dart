@@ -5,13 +5,23 @@
 /// commands/queries) nem I/O.
 ///
 /// Patterns: Facade de UseCases (CQRS sem Mediator).
-/// Dependências: commands e queries via barrels (puro, sem UI).
+/// Dependências: commands e queries (puro, sem UI).
 library;
 
 import '../../../core/result.dart';
-import 'commands/.index.dart';
-import 'queries/.index.dart';
-import '../domain/.index.dart';
+import '../domain/category.dart';
+import '../domain/category_repository.dart';
+import '../domain/task.dart';
+import '../domain/task_repository.dart';
+import 'commands/assign_task_category.dart';
+import 'commands/create_category.dart';
+import 'commands/create_task.dart';
+import 'commands/delete_category.dart';
+import 'commands/remove_task.dart';
+import 'commands/toggle_task.dart';
+import 'queries/list_categories.dart';
+import 'queries/list_tasks.dart';
+import 'queries/task_row.dart';
 
 /// Contrato único consumido pelo controller (1 dependência).
 abstract interface class ITaskUseCases {

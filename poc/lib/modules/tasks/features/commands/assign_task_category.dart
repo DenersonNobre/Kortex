@@ -8,7 +8,11 @@
 library;
 
 import '../../../../core/result.dart';
-import '../../domain/.index.dart';
+import '../../domain/category_failures.dart';
+import '../../domain/category_repository.dart';
+import '../../domain/task.dart';
+import '../../domain/task_failures.dart';
+import '../../domain/task_repository.dart';
 
 /// Vincula/desvincula preservando os demais campos da task.
 class AssignTaskCategoryCommand {
@@ -28,10 +32,7 @@ class AssignTaskCategoryCommand {
     }
     if (categoryId != null && _categories.findById(categoryId) == null) {
       return const Failure(
-        AppFailure(
-          CategoryFailureCodes.notFound,
-          'Categoria inexistente.',
-        ),
+        AppFailure(CategoryFailureCodes.notFound, 'Categoria inexistente.'),
       );
     }
     return Success(

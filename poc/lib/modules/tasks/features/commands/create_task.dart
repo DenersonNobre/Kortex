@@ -8,7 +8,10 @@
 library;
 
 import '../../../../core/result.dart';
-import '../../domain/.index.dart';
+import '../../domain/category_failures.dart';
+import '../../domain/category_repository.dart';
+import '../../domain/task.dart';
+import '../../domain/task_repository.dart';
 
 /// Cria task (com categoria opcional previamente existente).
 class CreateTaskCommand {
@@ -22,10 +25,7 @@ class CreateTaskCommand {
   AppResult<Task> call(String rawTitle, {int? categoryId}) {
     if (categoryId != null && _categories.findById(categoryId) == null) {
       return const Failure(
-        AppFailure(
-          CategoryFailureCodes.notFound,
-          'Categoria inexistente.',
-        ),
+        AppFailure(CategoryFailureCodes.notFound, 'Categoria inexistente.'),
       );
     }
     final draft = Task.draft(rawTitle, categoryId: categoryId);

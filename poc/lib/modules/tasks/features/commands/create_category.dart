@@ -5,7 +5,8 @@
 library;
 
 import '../../../../core/result.dart';
-import '../../domain/.index.dart';
+import '../../domain/category.dart';
+import '../../domain/category_repository.dart';
 
 /// Cria categorias com VOs validados.
 class CreateCategoryCommand {
