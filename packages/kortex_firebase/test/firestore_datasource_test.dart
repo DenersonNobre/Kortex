@@ -125,11 +125,15 @@ final class _FakeQuery implements cf.Query<Map<String, dynamic>> {
     this._store, [
     List<bool Function(String, Map<String, dynamic>)>? predicates,
     this._limit,
+    this._orderByField,
+    this._startAfterValues,
   ]) : _predicates = predicates ?? const [];
 
   final Map<String, Map<String, dynamic>> _store;
   final List<bool Function(String, Map<String, dynamic>)> _predicates;
   final int? _limit;
+  final Object? _orderByField;
+  final List<Object?>? _startAfterValues;
 
   @override
   cf.Query<Map<String, dynamic>> where(
@@ -152,21 +156,62 @@ final class _FakeQuery implements cf.Query<Map<String, dynamic>> {
       return data[field.toString()] == isEqualTo;
     }
 
-    return _FakeQuery(_store, [..._predicates, predicate], _limit);
+    return _FakeQuery(
+      _store,
+      [..._predicates, predicate],
+      _limit,
+      _orderByField,
+      _startAfterValues,
+    );
+  }
+
+  @override
+  cf.Query<Map<String, dynamic>> orderBy(
+    Object field, {
+    bool descending = false,
+    Object? startAfter,
+    Object? startAt,
+    Object? endBefore,
+    Object? endAt,
+  }) {
+    return _FakeQuery(_store, _predicates, _limit, field, _startAfterValues);
+  }
+
+  @override
+  cf.Query<Map<String, dynamic>> startAfter(Iterable<Object?> values) {
+    return _FakeQuery(
+      _store,
+      _predicates,
+      _limit,
+      _orderByField,
+      values.toList(growable: false),
+    );
   }
 
   @override
   cf.Query<Map<String, dynamic>> limit(int limit) =>
-      _FakeQuery(_store, _predicates, limit);
+      _FakeQuery(_store, _predicates, limit, _orderByField, _startAfterValues);
 
   @override
   Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
     var entries = _store.entries.where(
       (e) => _predicates.every((p) => p(e.key, e.value)),
     );
+    final ordered = entries.toList();
+    if (_orderByField == FieldPath.documentId) {
+      ordered.sort((a, b) => a.key.compareTo(b.key));
+    }
+    var filtered = ordered;
+    final startAfter = _startAfterValues;
+    if (startAfter != null && startAfter.isNotEmpty) {
+      final afterId = startAfter.first?.toString();
+      if (afterId != null) {
+        filtered = ordered.where((e) => e.key.compareTo(afterId) > 0).toList();
+      }
+    }
     final limit = _limit;
-    if (limit != null) entries = entries.take(limit);
-    final docs = entries
+    final limited = limit != null ? filtered.take(limit) : filtered;
+    final docs = limited
         .map((e) => _FakeQueryDocumentSnapshot(e.key, e.value))
         .toList(growable: false);
     return _FakeQuerySnapshot(docs);
@@ -295,6 +340,43 @@ void main() {
         expect(result.isFailure, isTrue);
       },
     );
+
+    test('readAll uses opaque cursor for startAfter pagination', () async {
+      await dataSource.create({'id': 'u1', 'name': 'Alice'});
+      await dataSource.create({'id': 'u2', 'name': 'Bob'});
+      await dataSource.create({'id': 'u3', 'name': 'Carol'});
+
+      final page = await dataSource.readAll(
+        const Query(paginate: Paginate(take: 1, cursor: 'u1')),
+      );
+
+      expect(page.isSuccess, isTrue);
+      expect(page.getOrNull()?.map((row) => row['id']), ['u2']);
+    });
+
+    test('readAll rejects unsupported cursor type', () async {
+      await dataSource.create({'id': 'u1', 'name': 'Alice'});
+      await dataSource.create({'id': 'u2', 'name': 'Bob'});
+
+      final page = await dataSource.readAll(
+        const Query(paginate: Paginate(take: 1, skip: 1, cursor: '')),
+      );
+
+      expect(page.isFailure, isTrue);
+    });
+
+    test('readAll ignores skip when cursor is active', () async {
+      await dataSource.create({'id': 'u1', 'name': 'Alice'});
+      await dataSource.create({'id': 'u2', 'name': 'Bob'});
+      await dataSource.create({'id': 'u3', 'name': 'Carol'});
+
+      final page = await dataSource.readAll(
+        const Query(paginate: Paginate(take: 1, skip: 5, cursor: 'u1')),
+      );
+
+      expect(page.isSuccess, isTrue);
+      expect(page.getOrNull()?.map((row) => row['id']), ['u2']);
+    });
   });
 
   group('FirebaseAuthAdapter.onAuthStateChanged', () {

@@ -29,8 +29,8 @@ final class FirestoreAdapter {
     );
   }
 
-  /// Fetches the rows of [collection], letting Firestore apply [where] and
-  /// [limit] before any document is transmitted.
+  /// Fetches the rows of [collection], letting Firestore apply [where],
+  /// [startAfter] and [limit] before any document is transmitted.
   ///
   /// [where] holds `field -> value` equality filters combined with AND. A
   /// `null` value selects the documents whose field is null. A [String] value
@@ -38,11 +38,16 @@ final class FirestoreAdapter {
   /// store the field are found as well; every other value is sent as given and
   /// must be of a type Firestore supports.
   ///
+  /// [startAfter] is an opaque cursor: a `String` is treated as a document id
+  /// (`orderBy(documentId).startAfter([id])`); a `List<Object?>` is forwarded
+  /// as `startAfter(values)`.
+  ///
   /// [limit] caps how many documents are read. Zero returns an empty list
   /// without reading, and a negative value is rejected.
   Future<k.IResult<List<Map<String, dynamic>>, k.IFailure>> fetchAll({
     required String collection,
     Map<String, Object?>? where,
+    Object? startAfter,
     int? limit,
   }) async {
     if (limit != null && limit < 0) {
@@ -55,6 +60,11 @@ final class FirestoreAdapter {
     }
     return _guard(collection, () async {
       var query = _filtered(_firestore.collection(collection), where);
+      if (startAfter is String && startAfter.isNotEmpty) {
+        query = query.orderBy(FieldPath.documentId).startAfter([startAfter]);
+      } else if (startAfter is List<Object?>) {
+        query = query.startAfter(startAfter);
+      }
       if (limit != null) {
         query = query.limit(limit);
       }

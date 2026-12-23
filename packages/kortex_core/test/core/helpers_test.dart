@@ -36,6 +36,24 @@ void main() {
 
       expect(map[const Paginate(take: 10, skip: 20)], equals('pagina'));
     });
+
+    test('preserva cursor opaco e mantém compatibilidade sem cursor', () {
+      const withCursor = Paginate(take: 10, skip: 0, cursor: 'doc-42');
+      const sameCursor = Paginate(take: 10, skip: 0, cursor: 'doc-42');
+      const otherCursor = Paginate(take: 10, skip: 0, cursor: 'doc-99');
+      const noCursor = Paginate(take: 10, skip: 0);
+
+      expect(withCursor, equals(sameCursor));
+      expect(withCursor, isNot(equals(otherCursor)));
+      expect(withCursor, isNot(equals(noCursor)));
+      expect(withCursor.cursor, 'doc-42');
+      expect(noCursor.cursor, isNull);
+
+      final restored = Paginate.fromMap(withCursor.toMap());
+      expect(restored.cursor, 'doc-42');
+      expect(restored.take, 10);
+      expect(restored.skip, 0);
+    });
   });
 
   group('Query', () {

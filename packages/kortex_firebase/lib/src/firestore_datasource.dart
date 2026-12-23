@@ -90,12 +90,31 @@ mixin FirestoreReadAllResource on IFirestoreDataSource
       return Future.value(const Success(<Map<String, dynamic>>[]));
     }
     final effectiveTake = (take != null && take > 0) ? take : null;
-    final limit = effectiveTake != null ? skip + effectiveTake : null;
+    final cursor = paginate?.cursor;
+    final hasCursor = switch (cursor) {
+      null => false,
+      String value => value.isNotEmpty,
+      List<Object?>() => true,
+      _ => false,
+    };
+    if (cursor != null && !hasCursor) {
+      return Future.value(
+        const Failure(
+          ValidationFailure(
+            'paginate.cursor must be a non-empty String or List<Object?>.',
+          ),
+        ),
+      );
+    }
+    final limit = effectiveTake != null
+        ? (hasCursor ? effectiveTake : skip + effectiveTake)
+        : null;
 
     return guard(() async {
       final result = await firestore.fetchAll(
         collection: resource,
         where: query?.filter?.fields,
+        startAfter: cursor,
         limit: limit,
       );
       var rows = switch (result) {
@@ -115,7 +134,7 @@ mixin FirestoreReadAllResource on IFirestoreDataSource
             .toList(growable: false);
       }
 
-      if (skip > 0) {
+      if (!hasCursor && skip > 0) {
         rows = rows.skip(skip).toList(growable: false);
       }
       if (effectiveTake != null) {
