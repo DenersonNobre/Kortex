@@ -1,5 +1,12 @@
 # Changelog — kortex_forms
 
+## [Unreleased]
+
+### Added
+- `KortexFieldExtension.kortexField()` on non-null values with `required`, `validators`, and `autoValidate` options (required is prepended for `String` fields).
+- `autoValidate` option on `KortexField` and the `kortexField` shortcut to revalidate on every value change without requiring `touched`.
+- Direct validation shortcuts (`kortexRequired`, `kortexEmail`, `kortexMin`, `kortexNotEmpty`, `kortexNotNull`, and others) returning `KortexValidator<T>` without calling `.build()`.
+
 ## [0.2.2] - 2026-12-11
 
 ### Changed
