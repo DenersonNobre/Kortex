@@ -10,7 +10,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../modules/clients/features/presentation/list_clients/clients_list_controller.dart';
+import '../modules/clients/clients_context.dart';
 import '../modules/clients/features/presentation/list_clients/clients_list_page.dart';
 import '../modules/clients/features/presentation/list_clients/clients_list_usecases.dart';
 import '../modules/visits/features/visits_features.dart';
@@ -130,11 +130,7 @@ class _ClientsScopeState extends State<ClientsScope> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final useCases = context.readKortex<ClientsListUseCases>();
-    _providers ??= [
-      KortexProvider<ClientsListController>(
-        create: (_) => ClientsListController(useCases)..refresh(),
-      ),
-    ];
+    _providers ??= ClientsContext.listProviders(useCases: useCases);
   }
 
   @override

@@ -1,25 +1,23 @@
-/// Pagina de Clientes da POC (`StatelessWidget`).
+/// Clients page of the POC (`StatelessWidget`).
 ///
-/// SRP: listar/buscar clientes e abrir o dialog de cadastro.
-/// NAO faz: estado de negocio (papel do controller).
+/// SRP: list/search clients and open the creation dialog.
+/// Does NOT: own business state (controller's role).
 ///
-/// Patterns: `IKortexPage` + `KortexWatch` + `KortexListener` (erro).
-/// Dependencias: Flutter + `kortex`.
+/// Patterns: `IKortexPage` + `KortexPageShell` (resource state + search +
+/// SnackBar error).
+/// Dependencies: Flutter + `kortex`.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
-import 'package:poc/core/core.dart';
-
 import '../../../domain/client.dart';
-
-import 'clients_list_controller.dart';
 import '../edit_client/client_edit_dialog.dart';
+import 'clients_list_controller.dart';
 
-/// Tela de clientes (site atendido).
+/// Clients screen (served site).
 class ClientsListPage extends IKortexPage<ClientsListController> {
-  /// Cria a pagina de clientes.
+  /// Creates the clients page.
   const ClientsListPage({super.key});
 
   @override
@@ -27,86 +25,53 @@ class ClientsListPage extends IKortexPage<ClientsListController> {
     BuildContext context,
     ClientsListController controller,
   ) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Clientes')),
+    return KortexPageShell<List<Client>>(
+      resource: controller.clients,
+      error: controller.error,
+      useScaffold: true,
+      title: 'Clientes',
+      searchHint: 'Buscar por nome',
+      onSearchChanged: (value) {
+        controller.search.value = value;
+        controller.refresh();
+      },
+      isEmpty: (clients) => clients.isEmpty,
+      emptyTitle: 'Nenhum cliente',
+      errorBuilder: (context, error, stackTrace) {
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Falha ao carregar os clientes'),
+              TextButton(
+                key: const Key('clients-retry'),
+                onPressed: controller.refresh,
+                child: const Text('Tentar de novo'),
+              ),
+            ],
+          ),
+        );
+      },
+      dataBuilder: (context, clients) {
+        return ListView.builder(
+          itemCount: clients.length,
+          itemBuilder: (context, index) {
+            final client = clients[index];
+            return ListTile(
+              key: Key('client-${client.id}'),
+              leading: const Icon(Icons.business),
+              title: Text(client.name),
+              subtitle: Text(client.phone),
+            );
+          },
+        );
+      },
       floatingActionButton: FloatingActionButton(
         key: const Key('clients-new'),
         tooltip: 'Novo cliente',
         onPressed: () => showNewClientDialog(context),
         child: const Icon(Icons.add),
       ),
-      body: KortexErrorSnackBarListener(
-        error: controller.error,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: TextField(
-                key: const Key('clients-search'),
-                decoration: const InputDecoration(
-                  labelText: 'Buscar por nome',
-                  prefixIcon: Icon(Icons.search),
-                ),
-                onChanged: (value) {
-                  controller.search.value = value;
-                  controller.refresh();
-                },
-              ),
-            ),
-            Expanded(child: _ClientsBody(controller: controller)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Corpo com os tres estados de `IKortexAsyncState`.
-class _ClientsBody extends StatelessWidget {
-  const _ClientsBody({required this.controller});
-
-  final ClientsListController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return KortexWatch(
-      builder: (context, child) {
-        final state = controller.clients.state.value;
-        return switch (state) {
-          KortexAsyncLoading<List<Client>>() => const Center(
-            child: CircularProgressIndicator(),
-          ),
-          KortexAsyncError<List<Client>>() => Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Falha ao carregar os clientes'),
-                TextButton(
-                  key: const Key('clients-retry'),
-                  onPressed: controller.refresh,
-                  child: const Text('Tentar de novo'),
-                ),
-              ],
-            ),
-          ),
-          KortexAsyncData<List<Client>>(value: final clients) =>
-            clients.isEmpty
-                ? const Center(child: Text('Nenhum cliente'))
-                : ListView.builder(
-                    itemCount: clients.length,
-                    itemBuilder: (context, index) {
-                      final client = clients[index];
-                      return ListTile(
-                        key: Key('client-${client.id}'),
-                        leading: const Icon(Icons.business),
-                        title: Text(client.name),
-                        subtitle: Text(client.phone),
-                      );
-                    },
-                  ),
-        };
-      },
     );
   }
 }

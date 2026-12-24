@@ -1,10 +1,10 @@
-/// Controller reativo da area de clientes.
+/// Reactive controller for the clients area.
 ///
-/// SRP: expor a lista de clientes (com busca por nome), carregar e cadastrar,
-/// delegando regra ao `ClientsListUseCases`. NAO faz: UI nem persistencia.
+/// SRP: expose the clients list (with name search), load and create clients,
+/// delegating rules to `ClientsListUseCases`. Does NOT: own UI or persistence.
 ///
-/// Patterns: `IKortexController` + `KortexResource` (carga) + sinal de busca.
-/// Dependencias: `kortex` + camada `features` do modulo de clientes.
+/// Patterns: `IKortexController` + `KortexResource` (loading) + search signal.
+/// Dependencies: `kortex` + clients module feature layer.
 library;
 
 import 'package:kortex_lib/kortex_lib.dart';
@@ -14,9 +14,9 @@ import 'package:poc/core/core.dart';
 import '../../../domain/client.dart';
 import 'clients_list_usecases.dart';
 
-/// Controller da tela de Clientes.
+/// Controller for the Clients screen.
 class ClientsListController extends IKortexController with KortexErrorMixin {
-  /// Registra resource e sinais no `disposeBag`.
+  /// Registers the resource and signals in the `disposeBag`.
   ClientsListController(this._useCases) {
     LogManager.scope('Lifecycle').debug('$runtimeType criado');
     clients = autoDispose(
@@ -28,33 +28,25 @@ class ClientsListController extends IKortexController with KortexErrorMixin {
 
   final ClientsListUseCases _useCases;
 
-  /// Campo reativo de nome validado via `kortex_forms`.
-  final nameField = kortexField<String>(
-    '',
-    validators: [
-      kortexValidator<String>().required('Nome obrigatório').build(),
-    ],
-  );
+  /// Reactive name field validated via `kortex_forms`.
+  final nameField = ''.kortexField().required('Nome obrigatório');
 
-  /// Campo reativo de telefone validado via `kortex_lib` (`PhoneBrValidator`).
-  final phoneField = kortexField<String>(
-    '',
-    validators: [PhoneBrValidator.validate],
-  );
+  /// Reactive phone field validated via `kortex_lib` (`PhoneBrValidator`).
+  final phoneField = ''.kortexField().add(PhoneBrValidator.validate);
 
-  /// Formulario reativo de cadastro de cliente.
+  /// Reactive form for client creation.
   late final KortexForm form = kortexForm([nameField, phoneField]);
 
-  /// Lista de clientes filtrada por [search].
+  /// Clients list filtered by [search].
   late final KortexResource<List<Client>> clients;
 
-  /// Termo de busca por nome (`''` = todos).
+  /// Name search term (`''` = all).
   final KortexSignal<String> search = KortexSignal('');
 
-  /// Recarrega a lista aplicando a busca ativa.
+  /// Reloads the list applying the active search.
   Future<void> refresh() => clients.refresh();
 
-  /// Cadastra um cliente; devolve `true` em caso de sucesso.
+  /// Creates a client; returns `true` on success.
   Future<bool> createClient(String name, String phone) async {
     final result = await _useCases.createClient(
       name: name,
@@ -73,7 +65,7 @@ class ClientsListController extends IKortexController with KortexErrorMixin {
     return true;
   }
 
-  /// Limpa a mensagem de erro (apos exibida em `SnackBar`).
+  /// Loads clients using the current search term.
   Future<List<Client>> _load() => _useCases.listClients(
     search: search.peek(),
   );
