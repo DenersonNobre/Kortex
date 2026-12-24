@@ -11,9 +11,9 @@ aplicável — `session/` é enxuto):
   falha esperada;
 - Ports (`ITaskRepository`, `ICategoryRepository`, `IVisitRepository`,
   `IClientRepository`, `ISessionProvider`) + adapters em memória;
-- Casos de uso em commands/queries/usecases, agregados pelas fachadas
-  `*_features.dart` (`tasks_features.dart`, `visits_features.dart`) e por
-  `clients_list_usecases.dart` (clientes);
+- Casos de uso em commands/queries/usecases, agregados por fachadas de
+  presentation: `tasks_features.dart` (tasks), `VisitsListUseCases` /
+  `AgendaUseCases` (visits) e `ClientsListUseCases` (clientes);
 - Páginas `StatelessWidget` (`IKortexPage`) com `KortexWatch`, `KortexListener`
   e estados assíncronos (`IKortexAsyncState` / `KortexResource`); controllers
   `IKortexController` (com `KortexErrorMixin` em `ClientsListController`,
@@ -64,9 +64,11 @@ poc/lib/
 ### Módulos
 
 - `session/`: `SessionUser`, `ISessionProvider` e adapter em memória;
-- `clients/`: domínio, `data/`, `features/` (`usecases/` e `views/list/`);
-- `visits/`: domínio, `data/`, `features/` (`visits_features.dart`,
-  `commands/`, `list_visits/` com Visitas e `agenda/` com Agenda);
+- `clients/`: domínio, `data/`, `features/` (`usecases/` e
+  `presentation/list_clients/`); sem `.index.dart` (imports concretos);
+- `visits/`: domínio, `data/`, `visits_context.dart` (composition root de
+  providers) e `features/` com `usecases/*` e `presentation/`
+  (`list_visits/*` com Visitas e `agenda/*` com Agenda);
 - `tasks/`: domínio, `data/`, `features/` (`tasks_features.dart`, `commands/`,
   `queries/`) e `ui/` (Tasks, controller e widgets).
 
@@ -75,11 +77,11 @@ poc/lib/
 O único barrel interno é `core/core.dart`. Os pacotes externos do workspace
 são consumidos pelos seus entrypoints públicos (`package:kortex/kortex.dart`,
 `package:kortex_lib/kortex_lib.dart`, `package:kortex_router/kortex_router.dart`
-e `package:kortex_persist/kortex_persist.dart`). Dentro de cada módulo, a
-fachada `*_features.dart` (`tasks_features.dart`, `visits_features.dart`) e
-`clients_list_usecases.dart` (em `clients/features/views/list/`) é o ponto de
-entrada dos casos de uso. Os demais imports são diretos entre arquivos, sem
-barrels por pasta.
+e `package:kortex_persist/kortex_persist.dart`). Dentro de cada módulo, as
+fachadas `tasks_features.dart` (tasks), `VisitsListUseCases`/`AgendaUseCases`
+(visits, em `features/presentation/*`) e `ClientsListUseCases` (clientes, em
+`features/presentation/list_clients/`) são o ponto de entrada dos casos de uso
+para a UI. Os demais imports são diretos entre arquivos, sem barrels por pasta.
 
 ## Comandos
 

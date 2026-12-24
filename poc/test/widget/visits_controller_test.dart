@@ -5,8 +5,8 @@ import 'package:poc/modules/clients/data/client_store.dart';
 import 'package:poc/modules/clients/domain/client.dart';
 import 'package:poc/modules/session/data/session_provider.dart';
 import 'package:poc/modules/visits/data/visit_store.dart';
-import 'package:poc/modules/visits/features/visits_features.dart';
-import 'package:poc/modules/visits/features/list_visits/visits_controller.dart';
+import 'package:poc/modules/visits/features/presentation/list_visits/visits_controller.dart';
+import 'package:poc/modules/visits/features/presentation/list_visits/visits_list_usecases.dart';
 
 import '../support/controller_lifecycle.dart';
 
@@ -17,10 +17,10 @@ T _ok<T>(AppResult<T> result) {
 }
 
 /// Fachada sobre stores em memoria (sem latencia, para teste).
-IVisitUseCases _useCases({
+VisitsListUseCases _useCases({
   InMemoryVisitStore? visits,
   InMemoryClientStore? clients,
-}) => DefaultVisitUseCases(
+}) => VisitsListUseCases(
   visits: visits ?? InMemoryVisitStore(latency: Duration.zero),
   clients: clients ?? InMemoryClientStore(latency: Duration.zero),
   session: InMemorySessionProvider.demo(),

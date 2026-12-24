@@ -13,10 +13,10 @@ import 'package:kortex_lib/kortex_lib.dart';
 import '../modules/clients/clients_context.dart';
 import '../modules/clients/features/presentation/list_clients/clients_list_page.dart';
 import '../modules/clients/features/presentation/list_clients/clients_list_usecases.dart';
-import '../modules/visits/features/visits_features.dart';
-import '../modules/visits/features/agenda/agenda_controller.dart';
-import '../modules/visits/features/agenda/agenda_page.dart';
-import '../modules/visits/features/list_visits/visits_page.dart';
+import '../modules/visits/features/presentation/agenda/agenda_page.dart';
+import '../modules/visits/features/presentation/agenda/agenda_usecases.dart';
+import '../modules/visits/features/presentation/list_visits/visits_page.dart';
+import '../modules/visits/visits_context.dart';
 
 /// Shell com as tres areas do app.
 class AppShell extends StatelessWidget {
@@ -95,12 +95,8 @@ class _AgendaScopeState extends State<AgendaScope> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final useCases = context.readKortex<IVisitUseCases>();
-    _providers ??= [
-      KortexProvider<AgendaController>(
-        create: (_) => AgendaController(useCases)..refresh(),
-      ),
-    ];
+    final useCases = context.readKortex<AgendaUseCases>();
+    _providers ??= VisitsContext.agendaProviders(useCases: useCases);
   }
 
   @override

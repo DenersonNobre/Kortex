@@ -1,35 +1,41 @@
-/// Query de listagem de visitas com join de cliente (`ListVisitsQuery`).
+/// Use case for listing visits with client join.
 ///
-/// SRP: ler as visitas e resolver nome do cliente e progresso.
-/// NAO faz: mutar estado nem validar entrada.
+/// SRP: read visits and resolve client name and progress.
+/// Does NOT: mutate state or validate input.
 ///
-/// Patterns: Query de CQRS leve (leitura com join, sem entidades pesadas).
-/// Dependencias: ports de visitas e clientes (puro).
+/// Patterns: `IUseCase` (query with join, no heavy entities).
+/// Dependencies: visit and client ports (pure).
 library;
+
+import 'package:kortex_lib/kortex_lib.dart';
 
 import '../../../clients/domain/client_repository.dart';
 import '../../domain/visit_repository.dart';
 import '../../domain/visit_status.dart';
-import 'visit_row.dart';
+import '../presentation/list_visits/visit_row.dart';
 
-/// Query de listagem, opcionalmente filtrada por [status] e por [day].
-class ListVisitsQuery {
-  /// Cria a query sobre os repositorios [visits] e [clients].
-  const ListVisitsQuery(this._visits, this._clients);
+/// Input for listing visits: optional [status] and [day] filters.
+typedef ListVisitsInput = ({EVisitStatus? status, DateTime? day});
+
+/// Lists visits resolving client names; optional filters by status and day.
+class ListVisitsUseCase implements IUseCase<ListVisitsInput, List<VisitRow>> {
+  /// Creates the use case over [visits] and [clients].
+  const ListVisitsUseCase(this._visits, this._clients);
 
   final IVisitRepository _visits;
   final IClientRepository _clients;
 
-  /// Lista as visitas resolvendo os nomes; [status] e [day] filtram quando
-  /// informados, e o resultado sai ordenado por data agendada.
-  Future<List<VisitRow>> call({EVisitStatus? status, DateTime? day}) async {
+  @override
+  Future<List<VisitRow>> call(ListVisitsInput input) async {
     final visits = await _visits.listVisits();
     final clients = await _clients.getAll();
     final clientNames = {for (final client in clients) client.id: client.name};
     final filtered = [
       for (final visit in visits)
-        if (status == null || visit.status == status)
-          if (day == null || _sameDay(visit.scheduledAt.value, day)) visit,
+        if (input.status == null || visit.status == input.status)
+          if (input.day == null ||
+              _sameDay(visit.scheduledAt.value, input.day!))
+            visit,
     ];
     filtered.sort((a, b) => a.scheduledAt.value.compareTo(b.scheduledAt.value));
     return [

@@ -1,0 +1,28 @@
+/// Facade of use cases consumed by the agenda screen.
+///
+/// SRP: expose visit listing for the agenda calendar (by day and full month).
+/// Does NOT: own business rules (use cases) nor I/O.
+///
+/// Patterns: Use-case facade (CQRS without mediator).
+/// Dependencies: use case + ports (pure).
+library;
+
+import '../../../../clients/domain/client_repository.dart';
+import '../../../domain/visit_repository.dart';
+import '../../usecases/list_visits_usecase.dart';
+import '../list_visits/visit_row.dart';
+
+/// Visit read operations consumed by the agenda controller.
+class AgendaUseCases {
+  /// Builds the facade over [visits] and [clients].
+  AgendaUseCases({
+    required IVisitRepository visits,
+    required IClientRepository clients,
+  }) : _listVisits = ListVisitsUseCase(visits, clients);
+
+  final ListVisitsUseCase _listVisits;
+
+  /// Lists visits; when [day] is provided, returns only that day's visits.
+  Future<List<VisitRow>> listVisits({DateTime? day}) =>
+      _listVisits((status: null, day: day));
+}

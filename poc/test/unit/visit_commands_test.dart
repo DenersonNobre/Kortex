@@ -9,7 +9,7 @@ import 'package:poc/modules/visits/data/visit_store.dart';
 import 'package:poc/modules/visits/domain/checklist_item.dart';
 import 'package:poc/modules/visits/domain/visit_failures.dart';
 import 'package:poc/modules/visits/domain/visit_status.dart';
-import 'package:poc/modules/visits/features/visits_features.dart';
+import 'package:poc/modules/visits/features/presentation/list_visits/visits_list_usecases.dart';
 
 /// Desembrulha um `Ok` (falha o teste se for `Fail`).
 T _ok<T>(AppResult<T> result) {
@@ -28,11 +28,11 @@ SessionUser _user(String name) =>
     _ok(SessionUser.create(name: name, specialty: 'Rede'));
 
 /// Monta a fachada sobre stores em memoria (sem latencia).
-IVisitUseCases _useCases({
+VisitsListUseCases _useCases({
   InMemoryVisitStore? visits,
   InMemoryClientStore? clients,
   SessionUser? user,
-}) => DefaultVisitUseCases(
+}) => VisitsListUseCases(
   now: () => DateTime(2026, 11, 20, 9, 0),
   visits: visits ?? InMemoryVisitStore(latency: Duration.zero),
   clients: clients ?? InMemoryClientStore(latency: Duration.zero),

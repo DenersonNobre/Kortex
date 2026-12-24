@@ -9,7 +9,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../domain/visit_status.dart';
+import '../../../domain/visit_status.dart';
 import 'visit_row.dart';
 import 'visits_controller.dart';
 

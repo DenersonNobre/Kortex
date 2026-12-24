@@ -13,12 +13,12 @@ import 'package:kortex_lib/kortex_lib.dart';
 
 import 'package:poc/core/core.dart';
 
-import '../../../clients/domain/client.dart';
-import '../../domain/checklist_item.dart';
-import '../../domain/visit.dart';
-import '../../domain/visit_status.dart';
-import '../visits_features.dart';
+import '../../../../clients/domain/client.dart';
+import '../../../domain/checklist_item.dart';
+import '../../../domain/visit.dart';
+import '../../../domain/visit_status.dart';
 import 'visit_row.dart';
+import 'visits_list_usecases.dart';
 
 /// Controller da lista e das acoes de visita.
 class VisitsController extends IKortexController with KortexErrorMixin {
@@ -39,7 +39,7 @@ class VisitsController extends IKortexController with KortexErrorMixin {
     autoDispose(showNewVisitDialog);
   }
 
-  final IVisitUseCases _useCases;
+  final VisitsListUseCases _useCases;
 
   /// Lista de visitas com cliente, tecnico e progresso.
   late final KortexResource<List<VisitRow>> visits;

@@ -9,8 +9,11 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import '../../../domain/.index.dart';
-import '../../usecases/.index.dart';
+import '../../../domain/client.dart';
+import '../../../domain/client_repository.dart';
+import '../../usecases/client_create_usecase.dart';
+import '../../usecases/client_update_usecase.dart';
+import '../../usecases/clients_read_usecase.dart';
 
 /// Operacoes de clientes consumidas pelo controller da lista.
 class ClientsListUseCases {

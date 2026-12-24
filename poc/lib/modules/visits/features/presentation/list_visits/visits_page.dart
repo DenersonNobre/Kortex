@@ -3,14 +3,13 @@
 /// SRP: compor filtro de status, lista e acoes, reagindo ao controller.
 /// NAO faz: estado de negocio (papel do controller).
 ///
-/// Patterns: `IKortexPage` + `KortexWatch` + `KortexListener` (erro).
+/// Patterns: `IKortexPage` + `KortexWatch` + `KortexPageShell`.
 /// Dependencias: Flutter + `kortex`.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../../../../core/ui/error_snackbar_listener.dart';
 import 'new_visit_dialog.dart';
 import 'visit_row.dart';
 import 'visits_controller.dart';
@@ -41,56 +40,39 @@ class VisitsPage extends IKortexPage<VisitsController> {
         onPressed: () => showNewVisitDialog(context),
         child: const Icon(Icons.add),
       ),
-      body: KortexErrorSnackBarListener(
-        error: controller.error,
-        child: Column(
-          // Stretch: os filhos ocupam a largura toda, independentemente do
-          // estado do corpo (sem isso a linha de filtros centraliza enquanto
-          // carrega e "salta" para a esquerda quando os dados chegam).
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _StatusFilter(controller: controller),
-            Expanded(child: _VisitsBody(controller: controller)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Corpo com os tres estados de `IKortexAsyncState`.
-class _VisitsBody extends StatelessWidget {
-  const _VisitsBody({required this.controller});
-
-  final VisitsController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return KortexWatch(
-      builder: (context, child) {
-        final state = controller.visits.state.value;
-        return switch (state) {
-          KortexAsyncLoading<List<VisitRow>>() => const Center(
-            child: CircularProgressIndicator(),
-          ),
-          KortexAsyncError<List<VisitRow>>() => Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Falha ao carregar as visitas'),
-                TextButton(
-                  key: const Key('visits-retry'),
-                  onPressed: controller.refresh,
-                  child: const Text('Tentar de novo'),
+      body: Column(
+        // Stretch: os filhos ocupam a largura toda, independentemente do
+        // estado do corpo (sem isso a linha de filtros centraliza enquanto
+        // carrega e "salta" para a esquerda quando os dados chegam).
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _StatusFilter(controller: controller),
+          Expanded(
+            child: KortexPageShell<List<VisitRow>>(
+              useScaffold: false,
+              resource: controller.visits,
+              error: controller.error,
+              isEmpty: (rows) => rows.isEmpty,
+              emptyTitle: 'Nenhuma visita',
+              errorBuilder: (context, error, stackTrace) => Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Falha ao carregar as visitas'),
+                    TextButton(
+                      key: const Key('visits-retry'),
+                      onPressed: controller.refresh,
+                      child: const Text('Tentar de novo'),
+                    ),
+                  ],
                 ),
-              ],
+              ),
+              dataBuilder: (context, rows) =>
+                  VisitsList(controller: controller),
             ),
           ),
-          KortexAsyncData<List<VisitRow>>() => VisitsList(
-            controller: controller,
-          ),
-        };
-      },
+        ],
+      ),
     );
   }
 }

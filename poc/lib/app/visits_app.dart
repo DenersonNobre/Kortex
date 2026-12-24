@@ -15,8 +15,7 @@ import '../modules/clients/data/client_store.dart';
 import '../modules/session/data/session_provider.dart';
 import '../modules/session/session.dart';
 import '../modules/visits/data/visit_store.dart';
-import '../modules/visits/features/visits_features.dart';
-import '../modules/visits/features/list_visits/visits_controller.dart';
+import '../modules/visits/visits_context.dart';
 import 'app_shell.dart';
 import 'themes/app_theme.dart';
 
@@ -41,19 +40,8 @@ Widget createVisitsApp({
     KortexProvider<ISessionProvider>(
       create: (_) => InMemorySessionProvider.demo(),
     ),
-    KortexProvider<IVisitUseCases>(
-      create: (scope) => DefaultVisitUseCases(
-        visits: scope.read<InMemoryVisitStore>(),
-        clients: scope.read<InMemoryClientStore>(),
-        session: scope.read<ISessionProvider>(),
-      ),
-    ),
     ...ClientsContext.rootProviders(),
-    KortexProvider<VisitsController>(
-      create: (scope) => VisitsController(scope.read<IVisitUseCases>())
-        ..loadClients()
-        ..refresh(),
-    ),
+    ...VisitsContext.rootProviders(),
   ],
   child: MaterialApp(theme: AppTheme.light, home: const AppShell()),
 );

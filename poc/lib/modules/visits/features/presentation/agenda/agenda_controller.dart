@@ -11,7 +11,7 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 
 import '../list_visits/visit_row.dart';
-import '../visits_features.dart';
+import 'agenda_usecases.dart';
 
 /// Controller da tela de Agenda.
 class AgendaController extends IKortexController {
@@ -43,7 +43,7 @@ class AgendaController extends IKortexController {
     autoDispose(showingDayDetail);
   }
 
-  final IVisitUseCases _useCases;
+  final AgendaUseCases _useCases;
   final DateTime _today;
 
   /// Dia de referencia ("hoje").
