@@ -10,10 +10,10 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 
-import '../../../core/ui/error_snackbar_listener.dart';
-import '../domain/client.dart';
+import '../../../../core/ui/error_snackbar_listener.dart';
+import '../../domain/client.dart';
 import 'clients_controller.dart';
-import 'widgets/new_client_dialog.dart';
+import 'new_client_dialog.dart';
 
 /// Tela de clientes (site atendido).
 class ClientsPage extends IKortexPage<ClientsController> {

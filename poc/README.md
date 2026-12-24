@@ -64,8 +64,8 @@ poc/lib/
 ### Módulos
 
 - `session/`: `SessionUser`, `ISessionProvider` e adapter em memória;
-- `clients/`: domínio, `data/`, `features/` (`clients_features.dart` +
-  `commands/`) e `ui/`;
+- `clients/`: domínio, `data/`, `features/` (`clients_features.dart`,
+  `commands/`, `list/`);
 - `visits/`: domínio, `data/`, `features/` (`visits_features.dart`,
   `commands/`, `list_visits/`) e `ui/` (Visitas e Agenda);
 - `tasks/`: domínio, `data/`, `features/` (`tasks_features.dart`, `commands/`,

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:poc/app/visits_app.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
 import 'package:poc/modules/clients/features/clients_features.dart';
-import 'package:poc/modules/clients/ui/clients_controller.dart';
+import 'package:poc/modules/clients/features/list/clients_controller.dart';
 
 import '../support/controller_lifecycle.dart';
 

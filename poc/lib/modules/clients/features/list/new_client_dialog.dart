@@ -10,7 +10,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 
-import '../clients_controller.dart';
+import 'clients_controller.dart';
 
 /// Abre o dialog de novo cliente herdando o escopo da tela.
 Future<void> showNewClientDialog(BuildContext context) {

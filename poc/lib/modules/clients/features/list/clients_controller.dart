@@ -10,9 +10,9 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 
 import '../../../../core/result.dart';
-import '../../../core/ui/error_feedback_mixin.dart';
-import '../domain/client.dart';
-import '../features/clients_features.dart';
+import '../../../../core/ui/error_feedback_mixin.dart';
+import '../../domain/client.dart';
+import '../clients_features.dart';
 
 /// Controller da tela de Clientes.
 class ClientsController extends IKortexController with KortexErrorMixin {
