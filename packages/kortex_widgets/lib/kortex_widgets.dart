@@ -28,6 +28,7 @@ export 'src/widgets/email_field.dart';
 export 'src/widgets/error_boundary.dart';
 export 'src/widgets/filter_panel.dart';
 export 'src/widgets/form_error_summary.dart';
+export 'src/widgets/kortex_page_shell.dart';
 export 'src/widgets/labels.dart';
 export 'src/widgets/modals.dart';
 export 'src/widgets/module_page_shell.dart';

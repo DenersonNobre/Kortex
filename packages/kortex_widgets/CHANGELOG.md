@@ -1,5 +1,10 @@
 # Changelog — kortex_widgets
 
+## [Unreleased]
+
+### Added
+- `KortexPageShell<T>` (optional Scaffold with title/actions/FAB, SnackBar via error signal, `BusyOverlay`, optional search bar, and loading/error+retry/empty/data states with overrides).
+
 ## [0.2.3] - 2026-12-11
 
 ### Added
