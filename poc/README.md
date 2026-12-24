@@ -2,16 +2,86 @@
 
 App de demonstração do pacote `kortex` usando apenas a API pública
 (`package:kortex/kortex.dart`), organizado no layout VSA do Oráculo
-(`app/`, `core/`, `modules/<contexto>/{commands,data,domain,ui}` com
-barrels `.index.dart`):
+(`app/`, `core/`, `modules/<contexto>/{data,domain,features,ui}` quando
+aplicável — `session/` é enxuto):
 
-- Domínio puro em Dart: `Task`/`Category` imutáveis, VOs validados
-  (`TaskTitle`, `CategoryName`, `CategoryColor`) e `Result<T>` selado —
-  nenhuma exceção para falha esperada;
-- Ports (`TaskRepository`, `CategoryRepository`) + adapters em memória;
-- 9 commands/queries + fachada `TaskUseCases` (1 dependência no controller);
-- `TasksPage` (`IKortexPage`, `StatelessWidget`) com `KortexWatch`,
-  `KortexSelector` e `KortexListener` (`SnackBar` de erro/sucesso).
+- Domínio puro em Dart: `Task`/`Category`, `Visit`, `Client` e `SessionUser`,
+  com VOs validados (`TaskTitle`, `CategoryName`, `CategoryColor`,
+  `VisitTitle`, `ScheduledAt`) e `AppResult<T>` selado — nenhuma exceção para
+  falha esperada;
+- Ports (`ITaskRepository`, `ICategoryRepository`, `IVisitRepository`,
+  `IClientRepository`, `ISessionProvider`) + adapters em memória;
+- Casos de uso em commands/queries, agregados pelas fachadas
+  `*_features.dart` (`tasks_features.dart`, `visits_features.dart`,
+  `clients_features.dart`);
+- Páginas `StatelessWidget` (`IKortexPage`) com `KortexWatch`, `KortexListener`
+  e estados assíncronos (`IKortexAsyncState` / `KortexResource`); controllers
+  `IKortexController` (com `KortexErrorMixin` em `ClientsController`,
+  `TasksController` e `VisitsController`) e `KortexCommand` em
+  `VisitsController` para travar ações de duplo clique.
+
+## Estrutura
+
+```text
+poc/lib/
+├── main.dart                 # entrada fina: delega a AppBootstrap.run()
+├── app/                      # bootstrap, shell, composition roots, rotas e tema
+│   ├── app_bootstrap.dart
+│   ├── app_shell.dart
+│   ├── tasks_app.dart
+│   ├── visits_app.dart
+│   ├── routes/
+│   └── themes/
+├── core/
+│   ├── core.dart             # barrel estratégico do core
+│   ├── result.dart
+│   └── ui/
+└── modules/
+    ├── session/
+    ├── clients/
+    ├── visits/
+    └── tasks/
+```
+
+### `app/`
+
+- `app_bootstrap.dart`: composition root e sequência de inicialização
+  (logging, tratamento de erros e `runApp`); `main.dart` apenas chama
+  `AppBootstrap.run()`;
+- `app_shell.dart`: shell com `NavigationBar` + `IndexedStack` nas áreas
+  Visitas, Agenda e Clientes;
+- `visits_app.dart` e `tasks_app.dart`: montam o `KortexScope` de cada app
+  (stores em memória, fachadas de casos de uso e controllers);
+- `routes/`: `AppRouter`/`AppRoutes` com `KortexRouter` e as rotas nomeadas;
+- `themes/`: `AppTheme` centralizado.
+
+### `core/`
+
+- `core.dart`: barrel estratégico expondo `result.dart` e os helpers de UI de
+  erro (`error_feedback_mixin.dart`, `error_snackbar_listener.dart`);
+- `result.dart`: `AppResult<T>` (baseado em `IResult`) e `AppFailure`.
+
+### Módulos
+
+- `session/`: `SessionUser`, `ISessionProvider` e adapter em memória;
+- `clients/`: domínio, `data/`, `features/` (`clients_features.dart` +
+  `commands/`) e `ui/`;
+- `visits/`: domínio, `data/`, `features/` (`visits_features.dart`,
+  `commands/`, `list_visits/`) e `ui/` (Visitas e Agenda);
+- `tasks/`: domínio, `data/`, `features/` (`tasks_features.dart`, `commands/`,
+  `queries/`) e `ui/` (Tasks, controller e widgets).
+
+### Imports e fronteiras
+
+O único barrel interno é `core/core.dart`. Os pacotes externos do workspace
+são consumidos pelos seus entrypoints públicos (`package:kortex/kortex.dart`,
+`package:kortex_lib/kortex_lib.dart`, `package:kortex_router/kortex_router.dart`
+e `package:kortex_persist/kortex_persist.dart`). Dentro de cada módulo, a
+fachada `*_features.dart` (`tasks_features.dart`, `visits_features.dart`,
+`clients_features.dart`) é o ponto de entrada dos casos de uso. Os demais
+imports são diretos entre arquivos, sem barrels por pasta.
+
+## Comandos
 
 ```sh
 flutter pub get
