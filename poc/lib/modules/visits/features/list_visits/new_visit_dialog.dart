@@ -10,7 +10,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 
-import '../visits_controller.dart';
+import 'visits_controller.dart';
 
 /// Abre o dialog de nova visita herdando o escopo da tela.
 Future<void> showNewVisitDialog(BuildContext context) {

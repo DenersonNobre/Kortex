@@ -6,7 +6,7 @@ import 'package:poc/modules/clients/domain/client.dart';
 import 'package:poc/modules/session/data/session_provider.dart';
 import 'package:poc/modules/visits/data/visit_store.dart';
 import 'package:poc/modules/visits/features/visits_features.dart';
-import 'package:poc/modules/visits/ui/visits_controller.dart';
+import 'package:poc/modules/visits/features/list_visits/visits_controller.dart';
 
 import '../support/controller_lifecycle.dart';
 

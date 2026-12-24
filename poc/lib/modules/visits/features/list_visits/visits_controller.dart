@@ -13,14 +13,14 @@ import 'package:kortex/kortex.dart';
 import 'package:kortex_lib/kortex_lib.dart' show LogManager;
 import 'package:kortex_persist/kortex_persist.dart';
 
-import '../../../core/result.dart';
-import '../../../core/ui/error_feedback_mixin.dart';
-import '../../clients/domain/client.dart';
-import '../domain/checklist_item.dart';
-import '../domain/visit.dart';
-import '../domain/visit_status.dart';
-import '../features/list_visits/visit_row.dart';
-import '../features/visits_features.dart';
+import '../../../../core/result.dart';
+import '../../../../core/ui/error_feedback_mixin.dart';
+import '../../../clients/domain/client.dart';
+import '../../domain/checklist_item.dart';
+import '../../domain/visit.dart';
+import '../../domain/visit_status.dart';
+import '../visits_features.dart';
+import 'visit_row.dart';
 
 /// Controller da lista e das acoes de visita.
 class VisitsController extends IKortexController with KortexErrorMixin {

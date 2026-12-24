@@ -10,8 +10,8 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../domain/visit_status.dart';
-import '../../features/list_visits/visit_row.dart';
-import '../visits_controller.dart';
+import 'visit_row.dart';
+import 'visits_controller.dart';
 
 /// Lista de visitas da POC.
 class VisitsList extends StatelessWidget {

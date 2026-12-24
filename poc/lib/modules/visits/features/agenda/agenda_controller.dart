@@ -11,8 +11,8 @@ library;
 import 'package:kortex/kortex.dart';
 import 'package:kortex_lib/kortex_lib.dart' show LogManager;
 
-import '../features/list_visits/visit_row.dart';
-import '../features/visits_features.dart';
+import '../list_visits/visit_row.dart';
+import '../visits_features.dart';
 
 /// Controller da tela de Agenda.
 class AgendaController extends IKortexController {

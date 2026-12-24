@@ -16,7 +16,7 @@ import '../modules/session/data/session_provider.dart';
 import '../modules/session/session.dart';
 import '../modules/visits/data/visit_store.dart';
 import '../modules/visits/features/visits_features.dart';
-import '../modules/visits/ui/visits_controller.dart';
+import '../modules/visits/features/list_visits/visits_controller.dart';
 import 'app_shell.dart';
 import 'themes/app_theme.dart';
 

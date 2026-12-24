@@ -10,11 +10,11 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 
-import '../../../core/ui/error_snackbar_listener.dart';
-import '../features/list_visits/visit_row.dart';
+import '../../../../core/ui/error_snackbar_listener.dart';
+import 'new_visit_dialog.dart';
+import 'visit_row.dart';
 import 'visits_controller.dart';
-import 'widgets/new_visit_dialog.dart';
-import 'widgets/visits_list.dart';
+import 'visits_list.dart';
 
 /// Tela principal do app de visitas.
 class VisitsPage extends IKortexPage<VisitsController> {

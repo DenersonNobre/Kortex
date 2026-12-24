@@ -11,7 +11,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 
-import '../features/list_visits/visit_row.dart';
+import '../list_visits/visit_row.dart';
 import 'agenda_controller.dart';
 
 /// Tela de agenda mensal com detalhe diario.
@@ -263,9 +263,9 @@ class _DayScheduleCard extends StatelessWidget {
                                       row.title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.labelSmall,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall,
                                     ),
                                   ),
                                 ],

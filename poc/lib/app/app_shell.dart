@@ -14,9 +14,9 @@ import '../modules/clients/features/clients_features.dart';
 import '../modules/clients/features/list/clients_controller.dart';
 import '../modules/clients/features/list/clients_page.dart';
 import '../modules/visits/features/visits_features.dart';
-import '../modules/visits/ui/agenda_controller.dart';
-import '../modules/visits/ui/agenda_page.dart';
-import '../modules/visits/ui/visits_page.dart';
+import '../modules/visits/features/agenda/agenda_controller.dart';
+import '../modules/visits/features/agenda/agenda_page.dart';
+import '../modules/visits/features/list_visits/visits_page.dart';
 
 /// Shell com as tres areas do app.
 class AppShell extends StatelessWidget {
