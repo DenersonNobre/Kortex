@@ -1,29 +1,37 @@
-/// Lista de visitas com status, cliente, tecnico e progresso.
+/// Visit list with status, client, technician and progress.
 ///
-/// SRP: renderizar cada linha e disparar as acoes da visita.
-/// NAO faz: carregar dados nem manter estado proprio.
+/// SRP: render each row and dispatch visit actions.
+/// Does NOT: load data, own state, or apply business rules.
 ///
-/// Patterns: `StatelessWidget` puro (a observacao vive na pagina).
-/// Dependencias: Flutter + `kortex`.
+/// Patterns: pure `StatelessWidget` (observation lives in the page).
+/// Dependencies: Flutter + `kortex`.
 library;
 
 import 'package:flutter/material.dart';
 
 import '../../../domain/visit_status.dart';
+import '../edit_visits/visit_edit_controller.dart';
 import 'visit_row.dart';
 import 'visits_controller.dart';
 
-/// Lista de visitas da POC.
+/// Visit list for the POC.
 class VisitsList extends StatelessWidget {
-  /// Cria a lista ligada ao [controller].
-  const VisitsList({super.key, required this.controller});
+  /// Creates the list bound to [listController] and [editController].
+  const VisitsList({
+    super.key,
+    required this.listController,
+    required this.editController,
+  });
 
-  /// Controller dono das acoes.
-  final VisitsController controller;
+  /// Controller that owns the list state.
+  final VisitsController listController;
+
+  /// Controller that owns visit mutations.
+  final VisitEditController editController;
 
   @override
   Widget build(BuildContext context) {
-    final rows = controller.visits.state.value.valueOrNull ?? const [];
+    final rows = listController.visits.state.value.valueOrNull ?? const [];
     if (rows.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(24),
@@ -33,16 +41,16 @@ class VisitsList extends StatelessWidget {
     return ListView.builder(
       itemCount: rows.length,
       itemBuilder: (_, index) =>
-          _VisitTile(controller: controller, row: rows[index]),
+          _VisitTile(editController: editController, row: rows[index]),
     );
   }
 }
 
-/// Linha de uma visita com acoes por status.
+/// A single visit row with status actions.
 class _VisitTile extends StatelessWidget {
-  const _VisitTile({required this.controller, required this.row});
+  const _VisitTile({required this.editController, required this.row});
 
-  final VisitsController controller;
+  final VisitEditController editController;
   final VisitRow row;
 
   @override
@@ -61,14 +69,14 @@ class _VisitTile extends StatelessWidget {
               key: Key('visit-start-${row.id}'),
               tooltip: 'Iniciar',
               icon: const Icon(Icons.play_arrow),
-              onPressed: () => controller.startVisit(row.id),
+              onPressed: () => editController.startVisit(row.id),
             ),
           if (row.status == EVisitStatus.inProgress.wire)
             IconButton(
               key: Key('visit-complete-${row.id}'),
               tooltip: 'Concluir',
               icon: const Icon(Icons.check),
-              onPressed: () => controller.completeVisit(row.id),
+              onPressed: () => editController.completeVisit(row.id),
             ),
         ],
       ),

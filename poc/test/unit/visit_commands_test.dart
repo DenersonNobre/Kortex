@@ -9,6 +9,7 @@ import 'package:poc/modules/visits/data/visit_store.dart';
 import 'package:poc/modules/visits/domain/checklist_item.dart';
 import 'package:poc/modules/visits/domain/visit_failures.dart';
 import 'package:poc/modules/visits/domain/visit_status.dart';
+import 'package:poc/modules/visits/features/presentation/edit_visits/visit_edit_usecases.dart';
 import 'package:poc/modules/visits/features/presentation/list_visits/visits_list_usecases.dart';
 
 /// Desembrulha um `Ok` (falha o teste se for `Fail`).
@@ -27,17 +28,25 @@ String _code<T>(AppResult<T> result) {
 SessionUser _user(String name) =>
     _ok(SessionUser.create(name: name, specialty: 'Rede'));
 
-/// Monta a fachada sobre stores em memoria (sem latencia).
-VisitsListUseCases _useCases({
+/// Monta as fachadas sobre stores em memoria (sem latencia).
+({VisitEditUseCases edit, VisitsListUseCases list}) _useCases({
   InMemoryVisitStore? visits,
   InMemoryClientStore? clients,
   SessionUser? user,
-}) => VisitsListUseCases(
-  now: () => DateTime(2026, 11, 20, 9, 0),
-  visits: visits ?? InMemoryVisitStore(latency: Duration.zero),
-  clients: clients ?? InMemoryClientStore(latency: Duration.zero),
-  session: InMemorySessionProvider(currentUser: user ?? _user('Ana')),
-);
+}) {
+  final visitStore = visits ?? InMemoryVisitStore(latency: Duration.zero);
+  final clientStore = clients ?? InMemoryClientStore(latency: Duration.zero);
+  final session = InMemorySessionProvider(currentUser: user ?? _user('Ana'));
+  return (
+    edit: VisitEditUseCases(
+      now: () => DateTime(2026, 11, 20, 9, 0),
+      visits: visitStore,
+      clients: clientStore,
+      session: session,
+    ),
+    list: VisitsListUseCases(visits: visitStore, clients: clientStore),
+  );
+}
 
 /// Cria um cliente valido.
 Future<Client> _client(InMemoryClientStore store) async =>
@@ -49,10 +58,10 @@ void main() {
       final visits = InMemoryVisitStore(latency: Duration.zero);
       final clients = InMemoryClientStore(latency: Duration.zero);
       final client = await _client(clients);
-      final useCases = _useCases(visits: visits, clients: clients);
+      final (:edit, :list) = _useCases(visits: visits, clients: clients);
 
       final visit = _ok(
-        await useCases.scheduleVisit(
+        await edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 10),
           title: 'Troca do roteador',
           clientId: client.id,
@@ -81,14 +90,14 @@ void main() {
       );
 
       final first = _ok(
-        await ana.scheduleVisit(
+        await ana.edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 10),
           title: 'Visita da Ana',
           clientId: client.id,
         ),
       );
       final second = _ok(
-        await bruno.scheduleVisit(
+        await bruno.edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 11),
           title: 'Visita do Bruno',
           clientId: client.id,
@@ -97,7 +106,7 @@ void main() {
 
       expect(first.technicianName, 'Ana');
       expect(second.technicianName, 'Bruno');
-      expect((await ana.listVisits()).map((row) => row.technicianName), [
+      expect((await ana.list.listVisits()).map((row) => row.technicianName), [
         'Ana',
         'Bruno',
       ]);
@@ -105,9 +114,9 @@ void main() {
 
     test('agenda com cliente inexistente falha sem criar visita', () async {
       final visits = InMemoryVisitStore(latency: Duration.zero);
-      final useCases = _useCases(visits: visits);
+      final (:edit, :list) = _useCases(visits: visits);
 
-      final result = await useCases.scheduleVisit(
+      final result = await edit.scheduleVisit(
         scheduledAt: DateTime(2026, 11, 21, 10),
         title: 'Troca',
         clientId: 99,
@@ -119,9 +128,9 @@ void main() {
 
     test('titulo vazio falha antes de tocar no repositorio', () async {
       final visits = InMemoryVisitStore(latency: Duration.zero);
-      final useCases = _useCases(visits: visits);
+      final (:edit, :list) = _useCases(visits: visits);
 
-      final result = await useCases.scheduleVisit(
+      final result = await edit.scheduleVisit(
         scheduledAt: DateTime(2026, 11, 21, 10),
         title: '   ',
         clientId: 1,
@@ -137,16 +146,16 @@ void main() {
       final visits = InMemoryVisitStore(latency: Duration.zero);
       final clients = InMemoryClientStore(latency: Duration.zero);
       final client = await _client(clients);
-      final useCases = _useCases(visits: visits, clients: clients);
+      final (:edit, :list) = _useCases(visits: visits, clients: clients);
       final visit = _ok(
-        await useCases.scheduleVisit(
+        await edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 10),
           title: 'Troca',
           clientId: client.id,
         ),
       );
 
-      final started = _ok(await useCases.startVisit(visit.id));
+      final started = _ok(await edit.startVisit(visit.id));
 
       expect(started.status, EVisitStatus.inProgress);
     });
@@ -155,17 +164,17 @@ void main() {
       final visits = InMemoryVisitStore(latency: Duration.zero);
       final clients = InMemoryClientStore(latency: Duration.zero);
       final client = await _client(clients);
-      final useCases = _useCases(visits: visits, clients: clients);
+      final (:edit, :list) = _useCases(visits: visits, clients: clients);
       final visit = _ok(
-        await useCases.scheduleVisit(
+        await edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 10),
           title: 'Troca',
           clientId: client.id,
         ),
       );
-      _ok(await useCases.startVisit(visit.id));
+      _ok(await edit.startVisit(visit.id));
 
-      final result = await useCases.startVisit(visit.id);
+      final result = await edit.startVisit(visit.id);
 
       expect(_code(result), VisitFailureCodes.visitAlreadyStarted);
       final stored = await visits.findVisitById(visit.id);
@@ -176,18 +185,18 @@ void main() {
       final visits = InMemoryVisitStore(latency: Duration.zero);
       final clients = InMemoryClientStore(latency: Duration.zero);
       final client = await _client(clients);
-      final useCases = _useCases(visits: visits, clients: clients);
+      final (:edit, :list) = _useCases(visits: visits, clients: clients);
       final visit = _ok(
-        await useCases.scheduleVisit(
+        await edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 10),
           title: 'Troca',
           clientId: client.id,
           checklist: [_ok(ChecklistItem.create(description: 'Testar sinal'))],
         ),
       );
-      _ok(await useCases.startVisit(visit.id));
+      _ok(await edit.startVisit(visit.id));
 
-      final completed = _ok(await useCases.completeVisit(visit.id));
+      final completed = _ok(await edit.completeVisit(visit.id));
 
       expect(completed.status, EVisitStatus.completed);
       expect(completed.checklist.every((item) => item.done), isTrue);
@@ -197,16 +206,16 @@ void main() {
       final visits = InMemoryVisitStore(latency: Duration.zero);
       final clients = InMemoryClientStore(latency: Duration.zero);
       final client = await _client(clients);
-      final useCases = _useCases(visits: visits, clients: clients);
+      final (:edit, :list) = _useCases(visits: visits, clients: clients);
       final visit = _ok(
-        await useCases.scheduleVisit(
+        await edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 10),
           title: 'Troca',
           clientId: client.id,
         ),
       );
 
-      final result = await useCases.completeVisit(visit.id);
+      final result = await edit.completeVisit(visit.id);
 
       expect(_code(result), VisitFailureCodes.visitNotInProgress);
       final stored = await visits.findVisitById(visit.id);
@@ -217,36 +226,36 @@ void main() {
       final visits = InMemoryVisitStore(latency: Duration.zero);
       final clients = InMemoryClientStore(latency: Duration.zero);
       final client = await _client(clients);
-      final useCases = _useCases(visits: visits, clients: clients);
+      final (:edit, :list) = _useCases(visits: visits, clients: clients);
       final visit = _ok(
-        await useCases.scheduleVisit(
+        await edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 10),
           title: 'Troca',
           clientId: client.id,
           checklist: [_ok(ChecklistItem.create(description: 'Testar sinal'))],
         ),
       );
-      _ok(await useCases.startVisit(visit.id));
+      _ok(await edit.startVisit(visit.id));
 
-      final toggled = _ok(await useCases.toggleChecklistItem(visit.id, 0));
+      final toggled = _ok(await edit.toggleChecklistItem(visit.id, 0));
 
       expect(toggled.checklist.first.done, isTrue);
       expect(toggled.progress, 1);
     });
 
     test('visita inexistente falha em qualquer comando', () async {
-      final useCases = _useCases();
+      final (:edit, :list) = _useCases();
 
       expect(
-        _code(await useCases.startVisit(99)),
+        _code(await edit.startVisit(99)),
         VisitFailureCodes.visitNotFound,
       );
       expect(
-        _code(await useCases.completeVisit(99)),
+        _code(await edit.completeVisit(99)),
         VisitFailureCodes.visitNotFound,
       );
       expect(
-        _code(await useCases.toggleChecklistItem(99, 0)),
+        _code(await edit.toggleChecklistItem(99, 0)),
         VisitFailureCodes.visitNotFound,
       );
     });
@@ -257,9 +266,9 @@ void main() {
       final visits = InMemoryVisitStore(latency: Duration.zero);
       final clients = InMemoryClientStore(latency: Duration.zero);
       final client = await _client(clients);
-      final useCases = _useCases(visits: visits, clients: clients);
+      final (:edit, :list) = _useCases(visits: visits, clients: clients);
       _ok(
-        await useCases.scheduleVisit(
+        await edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 10),
           title: 'Troca do roteador',
           clientId: client.id,
@@ -270,42 +279,40 @@ void main() {
         ),
       );
 
-      final list = await useCases.listVisits();
+      final rows = await list.listVisits();
 
-      expect(list, hasLength(1));
-      expect(list.single.clientName, 'Cliente');
-      expect(list.single.technicianName, 'Ana');
-      expect(list.single.title, 'Troca do roteador');
-      expect(list.single.progress, 0);
+      expect(rows, hasLength(1));
+      expect(rows.single.clientName, 'Cliente');
+      expect(rows.single.technicianName, 'Ana');
+      expect(rows.single.title, 'Troca do roteador');
+      expect(rows.single.progress, 0);
     });
 
     test('filtro por status devolve apenas as visitas do status', () async {
       final visits = InMemoryVisitStore(latency: Duration.zero);
       final clients = InMemoryClientStore(latency: Duration.zero);
       final client = await _client(clients);
-      final useCases = _useCases(visits: visits, clients: clients);
+      final (:edit, :list) = _useCases(visits: visits, clients: clients);
       final scheduled = _ok(
-        await useCases.scheduleVisit(
+        await edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 10),
           title: 'A',
           clientId: client.id,
         ),
       );
       _ok(
-        await useCases.scheduleVisit(
+        await edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 10),
           title: 'B',
           clientId: client.id,
         ),
       );
-      _ok(await useCases.startVisit(scheduled.id));
+      _ok(await edit.startVisit(scheduled.id));
 
-      final scheduledOnly = await useCases.listVisits(
+      final scheduledOnly = await list.listVisits(
         status: EVisitStatus.scheduled,
       );
-      final inProgress = await useCases.listVisits(
-        status: EVisitStatus.inProgress,
-      );
+      final inProgress = await list.listVisits(status: EVisitStatus.inProgress);
 
       expect(scheduledOnly.map((v) => v.title), ['B']);
       expect(inProgress.map((v) => v.title), ['A']);
@@ -315,33 +322,33 @@ void main() {
       final visits = InMemoryVisitStore(latency: Duration.zero);
       final clients = InMemoryClientStore(latency: Duration.zero);
       final client = await _client(clients);
-      final useCases = _useCases(visits: visits, clients: clients);
+      final (:edit, :list) = _useCases(visits: visits, clients: clients);
       _ok(
-        await useCases.scheduleVisit(
+        await edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 21, 10),
           title: 'Dia 21',
           clientId: client.id,
         ),
       );
       _ok(
-        await useCases.scheduleVisit(
+        await edit.scheduleVisit(
           scheduledAt: DateTime(2026, 11, 22, 10),
           title: 'Dia 22',
           clientId: client.id,
         ),
       );
 
-      final day = await useCases.listVisits(day: DateTime(2026, 11, 22));
+      final day = await list.listVisits(day: DateTime(2026, 11, 22));
 
       expect(day.map((v) => v.title), ['Dia 22']);
     });
 
     test('lista clientes para o formulario', () async {
       final clients = InMemoryClientStore(latency: Duration.zero);
-      final useCases = _useCases(clients: clients);
+      final (:edit, :list) = _useCases(clients: clients);
       await _client(clients);
 
-      expect((await useCases.listClients()).single.name, 'Cliente');
+      expect((await edit.listClients()).single.name, 'Cliente');
     });
   });
 }

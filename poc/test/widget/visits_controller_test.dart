@@ -5,6 +5,8 @@ import 'package:poc/modules/clients/data/client_store.dart';
 import 'package:poc/modules/clients/domain/client.dart';
 import 'package:poc/modules/session/data/session_provider.dart';
 import 'package:poc/modules/visits/data/visit_store.dart';
+import 'package:poc/modules/visits/features/presentation/edit_visits/visit_edit_controller.dart';
+import 'package:poc/modules/visits/features/presentation/edit_visits/visit_edit_usecases.dart';
 import 'package:poc/modules/visits/features/presentation/list_visits/visits_controller.dart';
 import 'package:poc/modules/visits/features/presentation/list_visits/visits_list_usecases.dart';
 
@@ -17,28 +19,43 @@ T _ok<T>(AppResult<T> result) {
 }
 
 /// Fachada sobre stores em memoria (sem latencia, para teste).
-VisitsListUseCases _useCases({
+VisitsListUseCases _listUseCases({
   InMemoryVisitStore? visits,
   InMemoryClientStore? clients,
 }) => VisitsListUseCases(
   visits: visits ?? InMemoryVisitStore(latency: Duration.zero),
   clients: clients ?? InMemoryClientStore(latency: Duration.zero),
+);
+
+VisitEditUseCases _editUseCases({
+  InMemoryVisitStore? visits,
+  InMemoryClientStore? clients,
+}) => VisitEditUseCases(
+  visits: visits ?? InMemoryVisitStore(latency: Duration.zero),
+  clients: clients ?? InMemoryClientStore(latency: Duration.zero),
   session: InMemorySessionProvider.demo(),
 );
 
-/// Controller com o cliente de demonstracao ja' cadastrado.
-VisitsController _controllerWithClient() => track(
-  VisitsController(
-    _useCases(
-      clients: InMemoryClientStore(latency: Duration.zero, seedDemo: true),
+/// Controllers com o cliente de demonstracao ja' cadastrado.
+({VisitsController list, VisitEditController edit}) _controllersWithClient() {
+  final clients = InMemoryClientStore(latency: Duration.zero, seedDemo: true);
+  final visits = InMemoryVisitStore(latency: Duration.zero);
+  final list = track(
+    VisitsController(_listUseCases(visits: visits, clients: clients)),
+  );
+  final edit = track(
+    VisitEditController(
+      _editUseCases(visits: visits, clients: clients),
+      onChanged: list.refresh,
     ),
-  ),
-);
+  );
+  return (list: list, edit: edit);
+}
 
 void main() {
   group('VisitsController', () {
     test('carrega a lista no refresh e expõe isLoading', () async {
-      final controller = track(VisitsController(_useCases()));
+      final controller = track(VisitsController(_listUseCases()));
 
       expect(controller.visits.state.value.isLoading, isTrue);
 
@@ -50,21 +67,22 @@ void main() {
     });
 
     test('agenda visita no nome do tecnico da sessao', () async {
-      final controller = _controllerWithClient();
-      expect(controller.clients.value, isEmpty);
+      final (:list, :edit) = _controllersWithClient();
+      expect(edit.clients.value, isEmpty);
 
-      await controller.loadClients();
-      expect(controller.clients.value, hasLength(1));
-      expect(controller.technicianName, 'Técnico Demo');
+      await edit.loadClients();
+      expect(edit.clients.value, hasLength(1));
+      expect(edit.technicianName, 'Técnico Demo');
 
-      final scheduled = await controller.scheduleVisit('Troca do roteador');
+      final scheduled = await edit.scheduleVisit('Troca do roteador');
       expect(scheduled, isTrue);
 
-      final rows = controller.visits.state.value.valueOrNull;
+      final rows = list.visits.state.value.valueOrNull;
       expect(rows, hasLength(1));
       expect(rows!.single.clientName, 'Cliente Demo');
       expect(rows.single.technicianName, 'Técnico Demo');
-      controller.dispose();
+      edit.dispose();
+      list.dispose();
     });
 
     test('agenda para o cliente escolhido', () async {
@@ -75,62 +93,85 @@ void main() {
       final extra = await clients.save(
         _ok(Client.create(name: 'Segundo', phone: '11977776666')),
       );
-      final controller = VisitsController(_useCases(clients: clients));
-      await controller.loadClients();
+      final visits = InMemoryVisitStore(latency: Duration.zero);
+      final list = track(
+        VisitsController(_listUseCases(visits: visits, clients: clients)),
+      );
+      final edit = track(
+        VisitEditController(
+          _editUseCases(visits: visits, clients: clients),
+          onChanged: list.refresh,
+        ),
+      );
+      await edit.loadClients();
 
-      final scheduled = await controller.scheduleVisit(
+      final scheduled = await edit.scheduleVisit(
         'Visita do segundo cliente',
         clientId: extra.id,
       );
 
       expect(scheduled, isTrue);
       expect(
-        controller.visits.state.value.valueOrNull!.single.clientName,
+        list.visits.state.value.valueOrNull!.single.clientName,
         'Segundo',
       );
-      controller.dispose();
+      edit.dispose();
+      list.dispose();
     });
 
     test('sem cliente cadastrado publica erro e nao agenda', () async {
-      final controller = track(VisitsController(_useCases()));
-      await controller.loadClients();
+      final clients = InMemoryClientStore(latency: Duration.zero);
+      final visits = InMemoryVisitStore(latency: Duration.zero);
+      final list = track(
+        VisitsController(_listUseCases(visits: visits, clients: clients)),
+      );
+      final edit = track(
+        VisitEditController(
+          _editUseCases(visits: visits, clients: clients),
+          onChanged: list.refresh,
+        ),
+      );
+      await edit.loadClients();
 
-      final scheduled = await controller.scheduleVisit('Troca');
+      final scheduled = await edit.scheduleVisit('Troca');
 
       expect(scheduled, isFalse);
-      expect(controller.error.value, isNotEmpty);
-      controller.dispose();
+      expect(edit.error.value, isNotEmpty);
+      list.dispose();
+      edit.dispose();
     });
 
     test('falha de negocio vira mensagem de erro', () async {
-      final controller = _controllerWithClient();
-      await controller.loadClients();
+      final (:list, :edit) = _controllersWithClient();
+      await edit.loadClients();
 
-      final created = await controller.scheduleVisit('   ');
+      final created = await edit.scheduleVisit('   ');
 
       expect(created, isFalse);
-      expect(controller.error.value, isNotEmpty);
-      controller.dispose();
+      expect(edit.error.value, isNotEmpty);
+      edit.dispose();
+      list.dispose();
     });
 
     test('inicia visita e atualiza o status na lista', () async {
-      final controller = _controllerWithClient();
-      await controller.loadClients();
-      await controller.scheduleVisit('Troca');
-      final visitId = controller.visits.state.value.valueOrNull!.single.id;
+      final (:list, :edit) = _controllersWithClient();
+      await edit.loadClients();
+      await edit.scheduleVisit('Troca');
+      final visitId = list.visits.state.value.valueOrNull!.single.id;
 
-      final started = await controller.startVisit(visitId);
+      final started = await edit.startVisit(visitId);
 
       expect(started, isTrue);
       expect(
-        controller.visits.state.value.valueOrNull!.single.status,
+        list.visits.state.value.valueOrNull!.single.status,
         'in_progress',
       );
-      controller.dispose();
+      edit.dispose();
+      list.dispose();
     });
 
     test('filtro por status recarrega a lista', () async {
-      final controller = track(VisitsController(_useCases()));
+      final controller = track(VisitsController(_listUseCases()));
       await controller.refresh();
 
       await controller.applyStatusFilter('in_progress');
@@ -143,7 +184,9 @@ void main() {
     test('erro de infraestrutura vira KortexAsyncError na lista', () async {
       final visits = InMemoryVisitStore(latency: Duration.zero)
         ..failNext = true;
-      final controller = track(VisitsController(_useCases(visits: visits)));
+      final controller = track(
+        VisitsController(_listUseCases(visits: visits)),
+      );
 
       await controller.refresh();
 

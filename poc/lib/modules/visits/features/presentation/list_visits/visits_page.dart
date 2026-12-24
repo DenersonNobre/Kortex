@@ -1,27 +1,29 @@
-/// Pagina de visitas da POC (`StatelessWidget`).
+/// Visits page of the POC (`StatelessWidget`).
 ///
-/// SRP: compor filtro de status, lista e acoes, reagindo ao controller.
-/// NAO faz: estado de negocio (papel do controller).
+/// SRP: compose status filter, list and actions, reacting to controllers.
+/// Does NOT: own business state (controllers' role).
 ///
 /// Patterns: `IKortexPage` + `KortexWatch` + `KortexPageShell`.
-/// Dependencias: Flutter + `kortex`.
+/// Dependencies: Flutter + `kortex`.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
-import 'new_visit_dialog.dart';
+import '../edit_visits/visit_edit_controller.dart';
+import '../edit_visits/visit_edit_dialog.dart';
 import 'visit_row.dart';
 import 'visits_controller.dart';
 import 'visits_list.dart';
 
-/// Tela principal do app de visitas.
+/// Main visits screen.
 class VisitsPage extends IKortexPage<VisitsController> {
-  /// Cria a pagina de visitas.
+  /// Creates the visits page.
   const VisitsPage({super.key});
 
   @override
   Widget buildPage(BuildContext context, VisitsController controller) {
+    final editController = context.readKortex<VisitEditController>();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Visitas técnicas'),
@@ -37,13 +39,13 @@ class VisitsPage extends IKortexPage<VisitsController> {
       floatingActionButton: FloatingActionButton(
         key: const Key('visits-new'),
         tooltip: 'Nova visita',
-        onPressed: () => showNewVisitDialog(context),
+        onPressed: () => showVisitEditDialog(context),
         child: const Icon(Icons.add),
       ),
       body: Column(
-        // Stretch: os filhos ocupam a largura toda, independentemente do
-        // estado do corpo (sem isso a linha de filtros centraliza enquanto
-        // carrega e "salta" para a esquerda quando os dados chegam).
+        // Stretch: children take the full width regardless of body state
+        // (without this the filter row centers while loading and "jumps" left
+        // when data arrives).
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _StatusFilter(controller: controller),
@@ -67,8 +69,10 @@ class VisitsPage extends IKortexPage<VisitsController> {
                   ],
                 ),
               ),
-              dataBuilder: (context, rows) =>
-                  VisitsList(controller: controller),
+              dataBuilder: (context, rows) => VisitsList(
+                listController: controller,
+                editController: editController,
+              ),
             ),
           ),
         ],
@@ -77,7 +81,7 @@ class VisitsPage extends IKortexPage<VisitsController> {
   }
 }
 
-/// Filtro por status da visita.
+/// Status filter for visits.
 class _StatusFilter extends StatelessWidget {
   const _StatusFilter({required this.controller});
 
@@ -100,8 +104,8 @@ class _StatusFilter extends StatelessWidget {
                     key: Key('visits-filter-${option.wire}'),
                     label: Text(option.label),
                     selected: active == option.wire,
-                    // Sem checkmark o chip selecionado mantem a largura,
-                    // evitando o reflow que desloca a linha ao filtrar.
+                    // No checkmark keeps selected chip width stable, avoiding
+                    // reflow that shifts the row when filtering.
                     showCheckmark: false,
                     onSelected: (_) =>
                         controller.applyStatusFilter(option.wire),

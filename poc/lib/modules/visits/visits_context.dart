@@ -14,18 +14,26 @@ import '../session/session.dart';
 import 'data/visit_store.dart';
 import 'features/presentation/agenda/agenda_controller.dart';
 import 'features/presentation/agenda/agenda_usecases.dart';
+import 'features/presentation/edit_visits/visit_edit_controller.dart';
+import 'features/presentation/edit_visits/visit_edit_usecases.dart';
 import 'features/presentation/list_visits/visits_controller.dart';
 import 'features/presentation/list_visits/visits_list_usecases.dart';
 
 /// Builds the provider wiring for the visits module.
 abstract final class VisitsContext {
-  /// Root-level providers that expose visits module use cases and the list controller.
+  /// Root-level providers that expose visits module use cases and controllers.
   ///
   /// Reads [InMemoryVisitStore], [InMemoryClientStore] and [ISessionProvider]
   /// from the parent scope.
   static List<KortexProvider<dynamic>> rootProviders() => [
     KortexProvider<VisitsListUseCases>(
       create: (scope) => VisitsListUseCases(
+        visits: scope.read<InMemoryVisitStore>(),
+        clients: scope.read<InMemoryClientStore>(),
+      ),
+    ),
+    KortexProvider<VisitEditUseCases>(
+      create: (scope) => VisitEditUseCases(
         visits: scope.read<InMemoryVisitStore>(),
         clients: scope.read<InMemoryClientStore>(),
         session: scope.read<ISessionProvider>(),
@@ -38,9 +46,14 @@ abstract final class VisitsContext {
       ),
     ),
     KortexProvider<VisitsController>(
-      create: (scope) => VisitsController(scope.read<VisitsListUseCases>())
-        ..loadClients()
-        ..refresh(),
+      create: (scope) =>
+          VisitsController(scope.read<VisitsListUseCases>())..refresh(),
+    ),
+    KortexProvider<VisitEditController>(
+      create: (scope) => VisitEditController(
+        scope.read<VisitEditUseCases>(),
+        onChanged: scope.read<VisitsController>().refresh,
+      )..loadClients(),
     ),
   ];
 
