@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kortex_router/kortex_router.dart';
+import 'package:kortex_lib/kortex_lib.dart';
 
 import '../visits_app.dart';
 import 'app_routes.dart';

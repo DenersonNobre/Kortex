@@ -8,10 +8,10 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_lib/kortex_lib.dart';
 
 import '../modules/clients/data/client_store.dart';
-import '../modules/clients/features/views/list/clients_list_usecases.dart';
+import '../modules/clients/features/presentation/list_clients/clients_list_usecases.dart';
 import '../modules/session/data/session_provider.dart';
 import '../modules/session/session.dart';
 import '../modules/visits/data/visit_store.dart';
@@ -49,8 +49,7 @@ Widget createVisitsApp({
       ),
     ),
     KortexProvider<ClientsListUseCases>(
-      create: (scope) =>
-          ClientsListUseCases(clients: scope.read<InMemoryClientStore>()),
+      create: (scope) => ClientsListUseCases(scope.read<InMemoryClientStore>()),
     ),
     KortexProvider<VisitsController>(
       create: (scope) => VisitsController(scope.read<IVisitUseCases>())

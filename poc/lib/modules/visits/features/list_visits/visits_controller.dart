@@ -9,12 +9,10 @@
 /// Dependencias: `kortex` + camada `features` do modulo de visitas.
 library;
 
-import 'package:kortex/kortex.dart';
-import 'package:kortex_lib/kortex_lib.dart' show LogManager;
-import 'package:kortex_persist/kortex_persist.dart';
+import 'package:kortex_lib/kortex_lib.dart';
 
-import '../../../../core/result.dart';
-import '../../../../core/ui/error_feedback_mixin.dart';
+import 'package:poc/core/core.dart';
+
 import '../../../clients/domain/client.dart';
 import '../../domain/checklist_item.dart';
 import '../../domain/visit.dart';

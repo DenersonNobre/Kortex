@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_lib/kortex_lib.dart';
 
 /// Exibe um [SnackBar] sempre que [error] emitir uma mensagem não vazia.
 class KortexErrorSnackBarListener extends StatelessWidget {

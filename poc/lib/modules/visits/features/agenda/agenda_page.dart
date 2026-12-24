@@ -9,7 +9,7 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_lib/kortex_lib.dart';
 
 import '../list_visits/visit_row.dart';
 import 'agenda_controller.dart';

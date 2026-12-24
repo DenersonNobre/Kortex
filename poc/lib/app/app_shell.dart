@@ -8,11 +8,11 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_lib/kortex_lib.dart';
 
-import '../modules/clients/features/views/list/clients_list_controller.dart';
-import '../modules/clients/features/views/list/clients_list_page.dart';
-import '../modules/clients/features/views/list/clients_list_usecases.dart';
+import '../modules/clients/features/presentation/list_clients/clients_list_controller.dart';
+import '../modules/clients/features/presentation/list_clients/clients_list_page.dart';
+import '../modules/clients/features/presentation/list_clients/clients_list_usecases.dart';
 import '../modules/visits/features/visits_features.dart';
 import '../modules/visits/features/agenda/agenda_controller.dart';
 import '../modules/visits/features/agenda/agenda_page.dart';

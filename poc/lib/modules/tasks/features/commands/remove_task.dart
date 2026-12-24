@@ -7,10 +7,11 @@
 /// Dependências: port de tasks + contrato de falha (puro).
 library;
 
-import '../../../../core/result.dart';
-import '../../domain/task.dart';
+import 'package:poc/core/core.dart';
+
 import '../../domain/task_failures.dart';
 import '../../domain/task_repository.dart';
+import '../../domain/task.dart';
 
 /// Remove por `id` e devolve a removida.
 class RemoveTaskCommand {

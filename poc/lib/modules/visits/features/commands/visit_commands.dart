@@ -7,16 +7,17 @@
 /// Dependencias: ports (visitas/clientes), sessao e dominio (puro).
 library;
 
-import '../../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import '../../../clients/domain/client_failures.dart';
 import '../../../clients/domain/client_repository.dart';
 import '../../../session/session.dart';
 import '../../domain/checklist_item.dart';
 import '../../domain/scheduled_at.dart';
-import '../../domain/visit.dart';
 import '../../domain/visit_failures.dart';
 import '../../domain/visit_repository.dart';
 import '../../domain/visit_status.dart';
+import '../../domain/visit.dart';
 
 /// Agenda uma visita para um cliente existente, atribuida ao usuario da sessao.
 class ScheduleVisitCommand {
@@ -62,7 +63,7 @@ class ScheduleVisitCommand {
     if (draft is Failure<Visit, AppFailure>) {
       return draft;
     }
-    if (await _clients.findClientById(clientId) == null) {
+    if (await _clients.getById(clientId) == null) {
       return const Failure(
         AppFailure(ClientFailureCodes.notFound, 'Cliente nao encontrado.'),
       );

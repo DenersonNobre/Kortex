@@ -8,7 +8,8 @@
 /// Dependencias: `core/result.dart` (puro).
 library;
 
-import '../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import 'session_failures.dart';
 
 /// Usuario sempre valido (construcao so via `create`).

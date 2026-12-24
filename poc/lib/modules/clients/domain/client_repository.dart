@@ -12,11 +12,11 @@ import 'client.dart';
 /// Contrato de persistencia usado pelo modulo de clientes e por `visits`.
 abstract interface class IClientRepository {
   /// Lista todos os clientes ordenados por `id`.
-  Future<List<Client>> listClients();
+  Future<List<Client>> getAll();
 
   /// Busca por [id] ou `null` quando ausente.
-  Future<Client?> findClientById(int id);
+  Future<Client?> getById(int id);
 
   /// Insere (gera `id` quando `0`) ou substitui pelo `id`.
-  Future<Client> saveClient(Client client);
+  Future<Client> save(Client client);
 }

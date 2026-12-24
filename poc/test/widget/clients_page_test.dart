@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:poc/app/visits_app.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
-import 'package:poc/modules/clients/features/views/list/clients_list_controller.dart';
-import 'package:poc/modules/clients/features/views/list/clients_list_usecases.dart';
+import 'package:poc/modules/clients/features/presentation/list_clients/clients_list_controller.dart';
+import 'package:poc/modules/clients/features/presentation/list_clients/clients_list_usecases.dart';
 
 import '../support/controller_lifecycle.dart';
 
 /// Fachada sobre store em memoria (sem latencia).
 ClientsListUseCases _useCases([InMemoryClientStore? store]) =>
     ClientsListUseCases(
-      clients: store ?? InMemoryClientStore(latency: Duration.zero),
+      store ?? InMemoryClientStore(latency: Duration.zero),
     );
 
 void main() {

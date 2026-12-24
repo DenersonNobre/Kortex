@@ -7,7 +7,7 @@
 /// Dependencias: commands, queries, ports e sessao (puro).
 library;
 
-import '../../../core/result.dart';
+import '../../../core/types/types.dart';
 import '../../clients/domain/client.dart';
 import '../../clients/domain/client_repository.dart';
 import '../../session/session.dart';
@@ -106,5 +106,5 @@ class DefaultVisitUseCases implements IVisitUseCases {
       _listQuery(status: status, day: day);
 
   @override
-  Future<List<Client>> listClients() => _clients.listClients();
+  Future<List<Client>> listClients() => _clients.getAll();
 }

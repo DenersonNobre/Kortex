@@ -8,7 +8,8 @@
 /// Dependências: `shared/result.dart` + domínio (puro).
 library;
 
-import '../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import 'task_title.dart';
 
 /// Task com `id` (`0` = transiente, ainda não persistida).

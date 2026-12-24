@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_testing/leak_tracker_testing.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
-import 'package:poc/modules/clients/features/views/list/clients_list_controller.dart';
-import 'package:poc/modules/clients/features/views/list/clients_list_usecases.dart';
+import 'package:poc/modules/clients/features/presentation/list_clients/clients_list_controller.dart';
+import 'package:poc/modules/clients/features/presentation/list_clients/clients_list_usecases.dart';
 
 import '../support/controller_lifecycle.dart';
 
 /// Controller de clientes sobre store vazio e sem latencia.
 ClientsListController _controller() => ClientsListController(
-  ClientsListUseCases(clients: InMemoryClientStore(latency: Duration.zero)),
+  ClientsListUseCases(InMemoryClientStore(latency: Duration.zero)),
 );
 
 /// Prova negativa dos DOIS gates da POC.

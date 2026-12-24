@@ -1,4 +1,4 @@
-import 'package:poc/core/result.dart';
+import 'package:poc/core/core.dart';
 
 import '../support/fixtures.dart';
 

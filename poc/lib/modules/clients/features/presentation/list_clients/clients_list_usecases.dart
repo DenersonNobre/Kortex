@@ -7,24 +7,20 @@
 /// Dependencias: use cases + porta (puro).
 library;
 
-import '../../../../../core/result.dart';
-import '../../../domain/client.dart';
-import '../../../domain/client_repository.dart';
-import '../../usecases/create_client_usecase.dart';
-import '../../usecases/list_clients_usecase.dart';
-import '../../usecases/update_client_usecase.dart';
+import 'package:poc/core/core.dart';
+
+import '../../../domain/.index.dart';
+import '../../usecases/.index.dart';
 
 /// Operacoes de clientes consumidas pelo controller da lista.
 class ClientsListUseCases {
-  /// Monta a fachada sobre o repositorio [clients].
-  ClientsListUseCases({required IClientRepository clients})
-    : _list = ListClientsUseCase(clients),
-      _create = CreateClientUseCase(clients),
-      _update = UpdateClientUseCase(clients);
+  /// Monta a fachada sobre o repositorio [_clients].
+  final IClientRepository _clients;
+  ClientsListUseCases(this._clients);
 
-  final ListClientsUseCase _list;
-  final CreateClientUseCase _create;
-  final UpdateClientUseCase _update;
+  late final ClientsListUseCase _list = ClientsListUseCase(_clients);
+  late final ClientCreateUseCase _create = ClientCreateUseCase(_clients);
+  late final ClientUpdateUseCase _update = ClientUpdateUseCase(_clients);
 
   /// Lista clientes; [search] filtra por nome (sem diferenciar caixa).
   Future<List<Client>> listClients({String search = ''}) =>
@@ -35,7 +31,11 @@ class ClientsListUseCases {
     required String name,
     required String phone,
     String address = '',
-  }) => _create((name: name, phone: phone, address: address));
+  }) => _create((
+    name: name,
+    phone: phone,
+    address: address,
+  ));
 
   /// Edita um cliente existente.
   Future<AppResult<Client>> updateClient(
@@ -43,5 +43,10 @@ class ClientsListUseCases {
     String? name,
     String? phone,
     String? address,
-  }) => _update((id: id, name: name, phone: phone, address: address));
+  }) => _update((
+    id: id,
+    name: name,
+    phone: phone,
+    address: address,
+  ));
 }

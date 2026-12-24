@@ -4,7 +4,8 @@
 /// Dependências: port de categorias (puro).
 library;
 
-import '../../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import '../../domain/category.dart';
 import '../../domain/category_repository.dart';
 

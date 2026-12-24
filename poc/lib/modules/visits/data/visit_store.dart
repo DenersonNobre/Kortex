@@ -9,10 +9,11 @@ library;
 
 import 'dart:async';
 
-import '../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import '../domain/scheduled_at.dart';
-import '../domain/visit.dart';
 import '../domain/visit_repository.dart';
+import '../domain/visit.dart';
 
 /// Store volatil de visitas com latencia simulada.
 class InMemoryVisitStore implements IVisitRepository {

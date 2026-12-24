@@ -8,16 +8,18 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_lib/kortex_lib.dart';
 
-import '../clients_list_controller.dart';
+import '../list_clients/clients_list_controller.dart';
 
 /// Abre o dialog de novo cliente herdando o escopo da tela.
 Future<void> showNewClientDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
-    builder: (_) =>
-        KortexScope.capture(context: context, child: const NewClientDialog()),
+    builder: (_) => KortexScope.capture(
+      context: context,
+      child: const NewClientDialog(),
+    ),
   );
 }
 

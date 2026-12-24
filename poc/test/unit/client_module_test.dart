@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:poc/core/result.dart';
+import 'package:poc/core/core.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
 import 'package:poc/modules/clients/domain/client.dart';
 import 'package:poc/modules/clients/domain/client_failures.dart';
-import 'package:poc/modules/clients/features/views/list/clients_list_usecases.dart';
+import 'package:poc/modules/clients/features/presentation/list_clients/clients_list_usecases.dart';
 
 /// Desembrulha um `Ok` (falha o teste se for `Fail`).
 T _ok<T>(AppResult<T> result) {
@@ -20,7 +20,7 @@ String _code<T>(AppResult<T> result) {
 /// Fachada sobre store em memoria (sem latencia).
 ClientsListUseCases _useCases([InMemoryClientStore? store]) =>
     ClientsListUseCases(
-      clients: store ?? InMemoryClientStore(latency: Duration.zero),
+      store ?? InMemoryClientStore(latency: Duration.zero),
     );
 
 void main() {
@@ -148,19 +148,19 @@ void main() {
     test('save gera id e listClients devolve o cliente', () async {
       final store = InMemoryClientStore(latency: Duration.zero);
 
-      final saved = await store.saveClient(
+      final saved = await store.save(
         _ok(Client.create(name: 'Cliente', phone: '11988887777')),
       );
 
       expect(saved.id, 1);
-      expect((await store.listClients()).single.name, 'Cliente');
-      expect(await store.findClientById(saved.id), isNotNull);
+      expect((await store.getAll()).single.name, 'Cliente');
+      expect(await store.getById(saved.id), isNotNull);
     });
 
     test('findClientById ausente devolve null', () async {
       final store = InMemoryClientStore(latency: Duration.zero);
 
-      expect(await store.findClientById(99), isNull);
+      expect(await store.getById(99), isNull);
     });
   });
 }

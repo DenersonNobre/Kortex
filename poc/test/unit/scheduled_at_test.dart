@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:poc/core/result.dart';
+import 'package:poc/core/core.dart';
 import 'package:poc/modules/visits/domain/scheduled_at.dart';
 import 'package:poc/modules/visits/domain/visit.dart';
 import 'package:poc/modules/visits/domain/visit_failures.dart';

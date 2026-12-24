@@ -8,24 +8,26 @@ library;
 
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../../domain/client.dart';
 import '../../domain/client_repository.dart';
+import '../../domain/client.dart';
 
 /// Entrada da listagem: [search] filtra por nome (sem diferenciar caixa).
-typedef ListClientsInput = ({String search});
+typedef ClientsListInput = ({String search});
 
 /// Lista clientes, filtrando por nome quando [input] traz termo nao vazio.
-class ListClientsUseCase implements IUseCase<ListClientsInput, List<Client>> {
+class ClientsListUseCase implements IUseCase<ClientsListInput, List<Client>> {
   /// Cria o caso de uso sobre [clients].
-  const ListClientsUseCase(this._clients);
+  const ClientsListUseCase(this._clients);
 
   final IClientRepository _clients;
 
   @override
-  Future<List<Client>> call(ListClientsInput input) async {
-    final all = await _clients.listClients();
+  Future<List<Client>> call(ClientsListInput input) async {
+    final all = await _clients.getAll();
     final term = input.search.trim().toLowerCase();
+
     if (term.isEmpty) return all;
+
     return [
       for (final client in all)
         if (client.name.toLowerCase().contains(term)) client,

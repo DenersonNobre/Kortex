@@ -7,7 +7,8 @@
 /// Dependencias: `core/result.dart` + codigos (puro).
 library;
 
-import '../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import 'visit_failures.dart';
 
 /// Situacao possivel de uma visita tecnica.

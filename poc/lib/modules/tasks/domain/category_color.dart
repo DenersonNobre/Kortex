@@ -7,7 +7,8 @@
 /// Dependências: `shared/result.dart` + códigos (puro).
 library;
 
-import '../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import 'category_failures.dart';
 
 /// Cor sempre no formato `#RRGGBB` (construção só via `create`).

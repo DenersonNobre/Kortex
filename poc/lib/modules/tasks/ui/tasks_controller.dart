@@ -7,14 +7,15 @@
 /// construtor. Dependencias: `kortex` + camada `features` da POC.
 library;
 
-import 'package:kortex/kortex.dart';
+import 'package:kortex_lib/kortex_lib.dart';
 
-import '../../../core/result.dart';
-import '../../../core/ui/error_feedback_mixin.dart';
-import '../domain/category.dart';
-import '../domain/task.dart';
+import 'package:poc/core/core.dart';
+
 import '../features/queries/task_row.dart';
 import '../features/tasks_features.dart';
+import '../domain/category.dart';
+import '../domain/task.dart';
+
 import 'task_draft.dart';
 
 /// Controller da `TasksPage`.

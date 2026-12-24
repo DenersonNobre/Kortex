@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kortex/kortex.dart';
-import 'package:poc/core/result.dart';
+import 'package:kortex_lib/kortex_lib.dart';
+import 'package:poc/core/core.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
 import 'package:poc/modules/clients/domain/client.dart';
 import 'package:poc/modules/session/data/session_provider.dart';
@@ -55,7 +55,7 @@ void main() {
 
       await controller.loadClients();
       expect(controller.clients.value, hasLength(1));
-      expect(controller.technicianName, 'Tecnico Demo');
+      expect(controller.technicianName, 'Técnico Demo');
 
       final scheduled = await controller.scheduleVisit('Troca do roteador');
       expect(scheduled, isTrue);
@@ -63,7 +63,7 @@ void main() {
       final rows = controller.visits.state.value.valueOrNull;
       expect(rows, hasLength(1));
       expect(rows!.single.clientName, 'Cliente Demo');
-      expect(rows.single.technicianName, 'Tecnico Demo');
+      expect(rows.single.technicianName, 'Técnico Demo');
       controller.dispose();
     });
 
@@ -72,7 +72,7 @@ void main() {
         latency: Duration.zero,
         seedDemo: true,
       );
-      final extra = await clients.saveClient(
+      final extra = await clients.save(
         _ok(Client.create(name: 'Segundo', phone: '11977776666')),
       );
       final controller = VisitsController(_useCases(clients: clients));

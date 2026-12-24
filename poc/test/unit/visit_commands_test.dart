@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:poc/core/result.dart';
+import 'package:poc/core/core.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
 import 'package:poc/modules/clients/domain/client.dart';
 import 'package:poc/modules/clients/domain/client_failures.dart';
@@ -41,7 +41,7 @@ IVisitUseCases _useCases({
 
 /// Cria um cliente valido.
 Future<Client> _client(InMemoryClientStore store) async =>
-    store.saveClient(_ok(Client.create(name: 'Cliente', phone: '11988887777')));
+    store.save(_ok(Client.create(name: 'Cliente', phone: '11988887777')));
 
 void main() {
   group('IVisitUseCases (agendamento)', () {

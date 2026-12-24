@@ -7,7 +7,8 @@
 /// Dependencias: `core/result.dart` + codigos (puro).
 library;
 
-import '../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import 'client_failures.dart';
 
 /// Telefone do cliente: apenas digitos, de 10 a 11.
@@ -41,12 +42,15 @@ final class Client {
     String address = '',
   }) {
     final trimmedName = name.trim();
+
     if (trimmedName.isEmpty) {
       return const Failure(
         AppFailure(ClientFailureCodes.nameEmpty, 'Cliente sem nome.'),
       );
     }
+
     final digits = phone.replaceAll(RegExp(r'\D'), '');
+
     if (!_phonePattern.hasMatch(digits)) {
       return const Failure(
         AppFailure(
@@ -55,6 +59,7 @@ final class Client {
         ),
       );
     }
+
     return Success(
       Client._(
         id: 0,
@@ -66,13 +71,17 @@ final class Client {
   }
 
   /// Devolve copia com os campos sobrescritos (unico ponto de reconstrucao).
-  Client copyWith({int? id, String? name, String? phone, String? address}) =>
-      Client._(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        phone: phone ?? this.phone,
-        address: address ?? this.address,
-      );
+  Client copyWith({
+    int? id,
+    String? name,
+    String? phone,
+    String? address,
+  }) => Client._(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    phone: phone ?? this.phone,
+    address: address ?? this.address,
+  );
 
   /// Devolve copia com o [id] aplicado (persistencia).
   Client withId(int id) => copyWith(id: id);

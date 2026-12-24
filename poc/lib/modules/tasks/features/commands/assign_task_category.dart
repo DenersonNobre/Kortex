@@ -7,7 +7,8 @@
 /// Dependências: ports dos dois agregados (puro).
 library;
 
-import '../../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import '../../domain/category_failures.dart';
 import '../../domain/category_repository.dart';
 import '../../domain/task.dart';

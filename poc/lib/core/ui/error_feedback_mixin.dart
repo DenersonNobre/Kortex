@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_lib/kortex_lib.dart';
 
 /// Mixin para padronizar canal reativo de erro em `IKortexController`.
 mixin KortexErrorMixin on IKortexController {

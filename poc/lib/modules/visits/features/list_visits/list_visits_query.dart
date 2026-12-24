@@ -24,7 +24,7 @@ class ListVisitsQuery {
   /// informados, e o resultado sai ordenado por data agendada.
   Future<List<VisitRow>> call({EVisitStatus? status, DateTime? day}) async {
     final visits = await _visits.listVisits();
-    final clients = await _clients.listClients();
+    final clients = await _clients.getAll();
     final clientNames = {for (final client in clients) client.id: client.name};
     final filtered = [
       for (final visit in visits)

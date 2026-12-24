@@ -7,7 +7,8 @@
 /// Dependências: VOs + `shared/result.dart` (puro).
 library;
 
-import '../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import 'category_color.dart';
 import 'category_name.dart';
 

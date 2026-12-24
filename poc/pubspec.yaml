@@ -11,14 +11,8 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  kortex:
-    path: ../packages/kortex_state
-  kortex_forms:
-  kortex_persist:
   kortex_lib:
-  kortex_br:
-  kortex_widgets:
-  kortex_router:
+    path: ../packages/kortex_lib
 
 dev_dependencies:
   flutter_test:
@@ -26,8 +20,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   kortex_lint:
   # Apenas teste: gate de vazamento de memoria (nao entra no app).
-  leak_tracker: ^11.0.2
   leak_tracker_testing: ^3.0.2
+  leak_tracker: ^11.0.2
 
 flutter:
   uses-material-design: true

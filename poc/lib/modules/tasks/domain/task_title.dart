@@ -7,7 +7,8 @@
 /// Dependências: `shared/result.dart` + `task_failures.dart` (puro).
 library;
 
-import '../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import 'task_failures.dart';
 
 /// Título de task sempre válido (construção só via `create`).

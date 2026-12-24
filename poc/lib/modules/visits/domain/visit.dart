@@ -9,7 +9,8 @@
 /// Dependencias: VOs + `core/result.dart` (puro).
 library;
 
-import '../../../core/result.dart';
+import 'package:poc/core/core.dart';
+
 import 'checklist_item.dart';
 import 'scheduled_at.dart';
 import 'visit_status.dart';

@@ -9,9 +9,10 @@ library;
 
 import 'dart:async';
 
-import '../../../core/result.dart';
-import '../domain/client.dart';
+import 'package:poc/core/core.dart';
+
 import '../domain/client_repository.dart';
+import '../domain/client.dart';
 
 /// Store volatil de clientes com latencia simulada.
 class InMemoryClientStore implements IClientRepository {
@@ -56,7 +57,7 @@ class InMemoryClientStore implements IClientRepository {
   var _sequence = 0;
 
   @override
-  Future<List<Client>> listClients() async {
+  Future<List<Client>> getAll() async {
     await _delay();
     final clients = List.of(_store.values);
     clients.sort((a, b) => a.id.compareTo(b.id));
@@ -64,13 +65,13 @@ class InMemoryClientStore implements IClientRepository {
   }
 
   @override
-  Future<Client?> findClientById(int id) async {
+  Future<Client?> getById(int id) async {
     await _delay();
     return _store[id];
   }
 
   @override
-  Future<Client> saveClient(Client client) async {
+  Future<Client> save(Client client) async {
     await _delay();
     if (client.id != 0) {
       _store[client.id] = client;

@@ -6,8 +6,6 @@ library;
 
 import 'package:kortex_lib/kortex_lib.dart';
 
-export 'package:kortex_lib/kortex_lib.dart' show Failure, IResult, Success;
-
 /// Falha esperada de negocio com [code] e [message].
 final class AppFailure {
   /// Cria a falha com [code] e [message].
@@ -20,10 +18,6 @@ final class AppFailure {
   final String message;
 }
 
-/// Resultado padronizado da POC: `Success<T, AppFailure>` ou
-/// `Failure<T, AppFailure>`.
-typedef AppResult<T> = IResult<T, AppFailure>;
-
 /// Atalhos ergonomicos para ler [AppFailure.code] e [AppFailure.message]
 /// diretamente de `Failure<T, AppFailure>`.
 extension AppFailureResultExt<T> on Failure<T, AppFailure> {
@@ -33,3 +27,11 @@ extension AppFailureResultExt<T> on Failure<T, AppFailure> {
   /// Mensagem da falha.
   String get message => value.message;
 }
+
+/// Resultado padronizado da POC: `Success<T, AppFailure>` ou
+/// `Failure<T, AppFailure>`.
+typedef AppResult<T> = IResult<T, AppFailure>;
+
+/// Resultado padronizado da POC: `Future<Success<T, AppFailure>>` ou
+/// `Future<Failure<T, AppFailure>>`.
+typedef AppResultAsync<T> = Future<IResult<T, AppFailure>>;

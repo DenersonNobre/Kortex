@@ -1,4 +1,4 @@
-import 'package:poc/core/result.dart';
+import 'package:poc/core/core.dart';
 import 'package:poc/modules/tasks/data/task_store.dart';
 import 'package:poc/modules/tasks/domain/task.dart';
 import 'package:poc/modules/tasks/domain/task_failures.dart';

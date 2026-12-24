@@ -9,8 +9,8 @@ library;
 
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../../../../../core/result.dart';
-import '../../../../../core/ui/error_feedback_mixin.dart';
+import 'package:poc/core/core.dart';
+
 import '../../../domain/client.dart';
 import 'clients_list_usecases.dart';
 
@@ -29,15 +29,15 @@ class ClientsListController extends IKortexController with KortexErrorMixin {
   final ClientsListUseCases _useCases;
 
   /// Campo reativo de nome validado via `kortex_forms`.
-  final KortexField<String> nameField = kortexField<String>(
+  final nameField = kortexField<String>(
     '',
     validators: [
-      kortexValidator<String>().required('Nome obrigatorio').build(),
+      kortexValidator<String>().required('Nome obrigatório').build(),
     ],
   );
 
   /// Campo reativo de telefone validado via `kortex_lib` (`PhoneBrValidator`).
-  final KortexField<String> phoneField = kortexField<String>(
+  final phoneField = kortexField<String>(
     '',
     validators: [PhoneBrValidator.validate],
   );
@@ -56,16 +56,25 @@ class ClientsListController extends IKortexController with KortexErrorMixin {
 
   /// Cadastra um cliente; devolve `true` em caso de sucesso.
   Future<bool> createClient(String name, String phone) async {
-    final result = await _useCases.createClient(name: name, phone: phone);
+    final result = await _useCases.createClient(
+      name: name,
+      phone: phone,
+    );
+
     if (result is Failure<Client, AppFailure>) {
       publishError(result.message);
       return false;
     }
+
     error.value = '';
+
     await refresh();
+
     return true;
   }
 
   /// Limpa a mensagem de erro (apos exibida em `SnackBar`).
-  Future<List<Client>> _load() => _useCases.listClients(search: search.peek());
+  Future<List<Client>> _load() => _useCases.listClients(
+    search: search.peek(),
+  );
 }

@@ -8,7 +8,7 @@
 /// Dependências: commands e queries (puro, sem UI).
 library;
 
-import '../../../core/result.dart';
+import '../../../core/types/types.dart';
 import '../domain/category.dart';
 import '../domain/category_repository.dart';
 import '../domain/task.dart';

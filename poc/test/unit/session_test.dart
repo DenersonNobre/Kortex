@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:poc/core/result.dart';
+import 'package:poc/core/core.dart';
 import 'package:poc/modules/session/data/session_provider.dart';
 import 'package:poc/modules/session/session.dart';
 import 'package:poc/modules/session/session_failures.dart';
@@ -44,7 +44,7 @@ void main() {
     test('demo entrega o tecnico de demonstracao', () {
       final session = InMemorySessionProvider.demo();
 
-      expect(session.currentUser.name, 'Tecnico Demo');
+      expect(session.currentUser.name, 'Técnico Demo');
       expect(session.currentUser.specialty, 'Rede');
     });
 
