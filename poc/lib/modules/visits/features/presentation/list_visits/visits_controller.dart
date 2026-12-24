@@ -1,28 +1,22 @@
-/// Controller reativo do app de visitas.
+/// Reactive controller for the visits list.
 ///
-/// SRP: expor a lista de visitas (assincrona, com `KortexAsyncState`), o
-/// filtro por status, os clientes do formulario e as acoes do ciclo da visita.
-/// NAO faz: UI, navegacao nem regra de negocio (vive nos commands).
+/// SRP: expose the visits list (async, with `KortexAsyncState`) and the status
+/// filter. Does NOT: own UI, navigation, business rules, or visit mutations.
 ///
-/// Patterns: `IKortexController` + `KortexResource` (carga concorrente) e
-/// `KortexCommand` (trava de duplo clique nas acoes).
-/// Dependencias: `kortex` + camada `features` do modulo de visitas.
+/// Patterns: `IKortexController` + `KortexResource` (concurrent load).
+/// Dependencies: `kortex` + visits feature layer.
 library;
 
 import 'package:kortex_lib/kortex_lib.dart';
-
 import 'package:poc/core/core.dart';
 
-import '../../../../clients/domain/.index.dart';
-import '../../../domain/checklist_item.dart';
-import '../../../domain/visit.dart';
 import '../../../domain/visit_status.dart';
 import 'dtos/visit_row.dart';
 import 'visits_list_usecases.dart';
 
-/// Controller da lista e das acoes de visita.
+/// Controller for the visits list and filter.
 class VisitsController extends IKortexController with KortexErrorMixin {
-  /// Registra resource, sinais e commands no `disposeBag`.
+  /// Registers the resource and signals in the `disposeBag`.
   VisitsController(this._useCases) {
     LogManager.scope('Lifecycle').debug('$runtimeType criado');
     visits = autoDispose(
@@ -32,22 +26,15 @@ class VisitsController extends IKortexController with KortexErrorMixin {
         immediate: false,
       ),
     );
-    startCommand = autoDispose(
-      kortexCommand<int, AppResult<Visit>>(_useCases.startVisit),
-    );
     autoDispose(statusFilter);
-    autoDispose(showNewVisitDialog);
   }
 
   final VisitsListUseCases _useCases;
 
-  /// Lista de visitas com cliente, tecnico e progresso.
+  /// Visits list with client, technician and progress.
   late final KortexResource<List<VisitRow>> visits;
 
-  /// Comando de inicio de visita (trava de duplo clique).
-  late final KortexCommand<int, AppResult<Visit>> startCommand;
-
-  /// Status ativo do filtro (`''` = todos), hidratado via `kortex_persist`.
+  /// Active status filter (`''` = all), hydrated via `kortex_persist`.
   final KortexPersistedSignal<String> statusFilter =
       kortexPersistedSignal<String>(
         key: 'visits_status_filter',
@@ -57,127 +44,16 @@ class VisitsController extends IKortexController with KortexErrorMixin {
         decode: (raw) => raw,
       );
 
-  /// Exibe o dialog de nova visita.
-  final KortexSignal<bool> showNewVisitDialog = KortexSignal(false);
-
-  /// Clientes cadastrados (para o formulario de agendamento).
-  final KortexSignal<List<Client>> clients = KortexSignal(const []);
-
-  /// Nome do tecnico logado: toda visita criada nasce no nome dele.
-  String get technicianName => _useCases.currentUser.name;
-
-  /// Recarrega a lista de visitas.
+  /// Reloads the visits list.
   Future<void> refresh() => visits.refresh();
 
-  /// Recarrega os clientes do formulario de agendamento.
-  Future<void> loadClients() async {
-    try {
-      clients.value = await _useCases.listClients();
-    } catch (_) {
-      // A lista principal ja' publica o erro de infraestrutura em
-      // `visits.state` (KortexAsyncError); o formulario nao duplica o aviso.
-    }
-  }
-
-  /// Aplica o filtro de status e recarrega.
+  /// Applies the status [wire] filter and reloads.
   Future<void> applyStatusFilter(String wire) async {
     statusFilter.value = wire;
     await refresh();
   }
 
-  /// Agenda visita para [clientId] (ou o primeiro cliente cadastrado).
-  ///
-  /// O tecnico responsavel e' o usuario da sessao.
-  Future<bool> scheduleVisit(
-    String title, {
-    int? clientId,
-    DateTime? scheduledAt,
-  }) async {
-    final targetClient = clientId ?? _firstClientId();
-    if (targetClient == null) {
-      publishError('Cadastre um cliente antes de agendar.');
-      return false;
-    }
-    final result = await _useCases.scheduleVisit(
-      title: title,
-      clientId: targetClient,
-      scheduledAt: scheduledAt ?? DateTime.now().add(const Duration(days: 1)),
-      checklist: _defaultChecklist(),
-    );
-    if (result is Failure<Visit, AppFailure>) {
-      publishError(result.message);
-      return false;
-    }
-    error.value = '';
-    await refresh();
-    return true;
-  }
-
-  int? _firstClientId() {
-    final current = clients.peek();
-    return current.isEmpty ? null : current.first.id;
-  }
-
-  /// Checklist padrao aplicado a toda visita nova (POC).
-  List<ChecklistItem> _defaultChecklist() => [
-    for (final label in _defaultChecklistLabels)
-      if (ChecklistItem.create(description: label)
-          case Success<ChecklistItem, AppFailure>(:final value))
-        value,
-  ];
-
-  static const _defaultChecklistLabels = [
-    'Conferir equipamento',
-    'Testar conexao',
-    'Registrar atendimento',
-  ];
-
-  /// Inicia a visita [visitId] via `KortexCommand`.
-  Future<bool> startVisit(int visitId) async {
-    final result = await startCommand.execute(visitId);
-    if (result == null) {
-      publishError('Nao foi possivel iniciar a visita.');
-      return false;
-    }
-    if (result is Failure<Visit, AppFailure>) {
-      publishError(result.message);
-      return false;
-    }
-    error.value = '';
-    await refresh();
-    return true;
-  }
-
-  /// Conclui a visita [visitId].
-  Future<bool> completeVisit(int visitId) async {
-    final result = await _useCases.completeVisit(visitId);
-    if (result is Failure<Visit, AppFailure>) {
-      publishError(result.message);
-      return false;
-    }
-    error.value = '';
-    await refresh();
-    return true;
-  }
-
-  /// Marca/desmarca o item [index] do checklist da visita [visitId].
-  Future<bool> toggleChecklistItem(int visitId, int index) async {
-    final result = await _useCases.toggleChecklistItem(visitId, index);
-    if (result is Failure<Visit, AppFailure>) {
-      publishError(result.message);
-      return false;
-    }
-    error.value = '';
-    await refresh();
-    return true;
-  }
-
-  /// Alterna a exibicao do dialog de nova visita.
-  void toggleNewVisitDialog() {
-    showNewVisitDialog.value = !showNewVisitDialog.peek();
-  }
-
-  /// Limpa a mensagem de erro (apos exibida em `SnackBar`).
+  /// Clears the error message (after showing it in a `SnackBar`).
   void clearError() {
     error.value = '';
   }

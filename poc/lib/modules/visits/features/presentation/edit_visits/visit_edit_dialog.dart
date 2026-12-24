@@ -1,38 +1,36 @@
-/// Dialog de nova visita (usa `KortexScope.capture` do `Overlay`).
+/// Dialog for creating a new visit (captures the overlay scope).
 ///
-/// SRP: coletar titulo e cliente e agendar no controller do escopo capturado.
-/// NAO faz: regra de negocio nem carga de dados.
+/// SRP: collect title and client and delegate scheduling to the edit
+/// controller from the captured scope. Does NOT: own business rules or data
+/// loading.
 ///
-/// Patterns: `StatefulWidget` de formulario + escopo capturado no dialog.
-/// Dependencias: Flutter + `kortex`.
+/// Patterns: captured-scope dialog + local form state.
+/// Dependencies: Flutter + `kortex`.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../list_visits/visits_controller.dart';
+import 'visit_edit_controller.dart';
 
-/// Abre o dialog de nova visita herdando o escopo da tela.
-Future<void> visitEditDialog(BuildContext context) {
+/// Opens the new-visit dialog inheriting the screen scope.
+Future<void> showVisitEditDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
-    builder: (_) => KortexScope.capture(
-      child: const VisitEditDialog(),
-      context: context,
-    ),
+    builder: (_) =>
+        KortexScope.capture(context: context, child: const VisitEditDialog()),
   );
 }
 
-/// Formulario de nova visita.
+/// Form dialog for scheduling a new visit.
 class VisitEditDialog extends StatelessWidget {
-  /// Cria o dialog.
+  /// Creates the dialog.
   const VisitEditDialog({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.readKortex<VisitEditController>();
     var title = '';
-    final controller = context.readKortex<VisitsController>();
-
     return KortexScope(
       providers: [
         KortexProvider<KortexSignal<int?>>(
@@ -55,7 +53,10 @@ class VisitEditDialog extends StatelessWidget {
                       key: const Key('new-visit-title'),
                       initialValue: '',
                       decoration: const InputDecoration(labelText: 'Título'),
-                      onChanged: (value) => title = value,
+                      onChanged: (value) {
+                        title = value;
+                        controller.titleField.value = value;
+                      },
                     ),
                     const SizedBox(height: 12),
                     if (clients.isEmpty)
@@ -104,7 +105,7 @@ class VisitEditDialog extends StatelessWidget {
 
   Future<void> _save(
     BuildContext context,
-    VisitsController controller,
+    VisitEditController controller,
     String title,
     int? clientId,
   ) async {
