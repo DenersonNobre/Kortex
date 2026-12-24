@@ -10,9 +10,9 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 
-import '../modules/clients/features/clients_features.dart';
-import '../modules/clients/features/list/clients_controller.dart';
-import '../modules/clients/features/list/clients_page.dart';
+import '../modules/clients/features/views/list/clients_list_controller.dart';
+import '../modules/clients/features/views/list/clients_list_page.dart';
+import '../modules/clients/features/views/list/clients_list_usecases.dart';
 import '../modules/visits/features/visits_features.dart';
 import '../modules/visits/features/agenda/agenda_controller.dart';
 import '../modules/visits/features/agenda/agenda_page.dart';
@@ -41,7 +41,7 @@ class AppShell extends StatelessWidget {
                   children: [
                     const VisitsPage(),
                     AgendaScope(child: const AgendaPage()),
-                    ClientsScope(child: const ClientsPage()),
+                    ClientsScope(child: const ClientsListPage()),
                   ],
                 ),
                 bottomNavigationBar: NavigationBar(
@@ -129,10 +129,10 @@ class _ClientsScopeState extends State<ClientsScope> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final useCases = context.readKortex<IClientUseCases>();
+    final useCases = context.readKortex<ClientsListUseCases>();
     _providers ??= [
-      KortexProvider<ClientsController>(
-        create: (_) => ClientsController(useCases)..refresh(),
+      KortexProvider<ClientsListController>(
+        create: (_) => ClientsListController(useCases)..refresh(),
       ),
     ];
   }

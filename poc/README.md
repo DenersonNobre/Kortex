@@ -11,12 +11,12 @@ aplicável — `session/` é enxuto):
   falha esperada;
 - Ports (`ITaskRepository`, `ICategoryRepository`, `IVisitRepository`,
   `IClientRepository`, `ISessionProvider`) + adapters em memória;
-- Casos de uso em commands/queries, agregados pelas fachadas
-  `*_features.dart` (`tasks_features.dart`, `visits_features.dart`,
-  `clients_features.dart`);
+- Casos de uso em commands/queries/usecases, agregados pelas fachadas
+  `*_features.dart` (`tasks_features.dart`, `visits_features.dart`) e por
+  `clients_list_usecases.dart` (clientes);
 - Páginas `StatelessWidget` (`IKortexPage`) com `KortexWatch`, `KortexListener`
   e estados assíncronos (`IKortexAsyncState` / `KortexResource`); controllers
-  `IKortexController` (com `KortexErrorMixin` em `ClientsController`,
+  `IKortexController` (com `KortexErrorMixin` em `ClientsListController`,
   `TasksController` e `VisitsController`) e `KortexCommand` em
   `VisitsController` para travar ações de duplo clique.
 
@@ -64,8 +64,7 @@ poc/lib/
 ### Módulos
 
 - `session/`: `SessionUser`, `ISessionProvider` e adapter em memória;
-- `clients/`: domínio, `data/`, `features/` (`clients_features.dart`,
-  `commands/`, `list/`);
+- `clients/`: domínio, `data/`, `features/` (`usecases/` e `views/list/`);
 - `visits/`: domínio, `data/`, `features/` (`visits_features.dart`,
   `commands/`, `list_visits/` com Visitas e `agenda/` com Agenda);
 - `tasks/`: domínio, `data/`, `features/` (`tasks_features.dart`, `commands/`,
@@ -77,9 +76,10 @@ O único barrel interno é `core/core.dart`. Os pacotes externos do workspace
 são consumidos pelos seus entrypoints públicos (`package:kortex/kortex.dart`,
 `package:kortex_lib/kortex_lib.dart`, `package:kortex_router/kortex_router.dart`
 e `package:kortex_persist/kortex_persist.dart`). Dentro de cada módulo, a
-fachada `*_features.dart` (`tasks_features.dart`, `visits_features.dart`,
-`clients_features.dart`) é o ponto de entrada dos casos de uso. Os demais
-imports são diretos entre arquivos, sem barrels por pasta.
+fachada `*_features.dart` (`tasks_features.dart`, `visits_features.dart`) e
+`clients_list_usecases.dart` (em `clients/features/views/list/`) é o ponto de
+entrada dos casos de uso. Os demais imports são diretos entre arquivos, sem
+barrels por pasta.
 
 ## Comandos
 

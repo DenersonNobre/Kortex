@@ -10,18 +10,21 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 
-import '../../../../core/ui/error_snackbar_listener.dart';
-import '../../domain/client.dart';
-import 'clients_controller.dart';
-import 'new_client_dialog.dart';
+import '../../../../../core/ui/error_snackbar_listener.dart';
+import '../../../domain/client.dart';
+import 'clients_list_controller.dart';
+import 'widgets/new_client_dialog.dart';
 
 /// Tela de clientes (site atendido).
-class ClientsPage extends IKortexPage<ClientsController> {
+class ClientsListPage extends IKortexPage<ClientsListController> {
   /// Cria a pagina de clientes.
-  const ClientsPage({super.key});
+  const ClientsListPage({super.key});
 
   @override
-  Widget buildPage(BuildContext context, ClientsController controller) {
+  Widget buildPage(
+    BuildContext context,
+    ClientsListController controller,
+  ) {
     return Scaffold(
       appBar: AppBar(title: const Text('Clientes')),
       floatingActionButton: FloatingActionButton(
@@ -61,7 +64,7 @@ class ClientsPage extends IKortexPage<ClientsController> {
 class _ClientsBody extends StatelessWidget {
   const _ClientsBody({required this.controller});
 
-  final ClientsController controller;
+  final ClientsListController controller;
 
   @override
   Widget build(BuildContext context) {

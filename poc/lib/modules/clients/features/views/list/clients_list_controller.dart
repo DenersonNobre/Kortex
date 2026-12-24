@@ -1,7 +1,7 @@
 /// Controller reativo da area de clientes.
 ///
 /// SRP: expor a lista de clientes (com busca por nome), carregar e cadastrar,
-/// delegando regra ao `IClientUseCases`. NAO faz: UI nem persistencia direta.
+/// delegando regra ao `ClientsListUseCases`. NAO faz: UI nem persistencia.
 ///
 /// Patterns: `IKortexController` + `KortexResource` (carga) + sinal de busca.
 /// Dependencias: `kortex` + camada `features` do modulo de clientes.
@@ -9,15 +9,15 @@ library;
 
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../../../../core/result.dart';
-import '../../../../core/ui/error_feedback_mixin.dart';
-import '../../domain/client.dart';
-import '../clients_features.dart';
+import '../../../../../core/result.dart';
+import '../../../../../core/ui/error_feedback_mixin.dart';
+import '../../../domain/client.dart';
+import 'clients_list_usecases.dart';
 
 /// Controller da tela de Clientes.
-class ClientsController extends IKortexController with KortexErrorMixin {
+class ClientsListController extends IKortexController with KortexErrorMixin {
   /// Registra resource e sinais no `disposeBag`.
-  ClientsController(this._useCases) {
+  ClientsListController(this._useCases) {
     LogManager.scope('Lifecycle').debug('$runtimeType criado');
     clients = autoDispose(
       kortexResource<List<Client>>(() => _load(), immediate: false),
@@ -26,7 +26,7 @@ class ClientsController extends IKortexController with KortexErrorMixin {
     autoDispose(form);
   }
 
-  final IClientUseCases _useCases;
+  final ClientsListUseCases _useCases;
 
   /// Campo reativo de nome validado via `kortex_forms`.
   final KortexField<String> nameField = kortexField<String>(

@@ -3,7 +3,7 @@ import 'package:poc/core/result.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
 import 'package:poc/modules/clients/domain/client.dart';
 import 'package:poc/modules/clients/domain/client_failures.dart';
-import 'package:poc/modules/clients/features/clients_features.dart';
+import 'package:poc/modules/clients/features/views/list/clients_list_usecases.dart';
 
 /// Desembrulha um `Ok` (falha o teste se for `Fail`).
 T _ok<T>(AppResult<T> result) {
@@ -18,13 +18,13 @@ String _code<T>(AppResult<T> result) {
 }
 
 /// Fachada sobre store em memoria (sem latencia).
-IClientUseCases _useCases([InMemoryClientStore? store]) =>
-    DefaultClientUseCases(
+ClientsListUseCases _useCases([InMemoryClientStore? store]) =>
+    ClientsListUseCases(
       clients: store ?? InMemoryClientStore(latency: Duration.zero),
     );
 
 void main() {
-  group('CreateClientCommand', () {
+  group('CreateClientUseCase', () {
     test('cria cliente valido com id gerado', () async {
       final useCases = _useCases();
 
@@ -47,7 +47,7 @@ void main() {
     });
   });
 
-  group('UpdateClientCommand', () {
+  group('UpdateClientUseCase', () {
     test('edita nome e telefone do cliente existente', () async {
       final useCases = _useCases();
       final created = _ok(
@@ -89,7 +89,7 @@ void main() {
     });
   });
 
-  group('IClientUseCases (listagem)', () {
+  group('ListClientsUseCase (listagem)', () {
     test('busca por nome filtra sem diferenciar caixa', () async {
       final useCases = _useCases();
       await useCases.createClient(name: 'Empresa Alfa', phone: '11988887777');

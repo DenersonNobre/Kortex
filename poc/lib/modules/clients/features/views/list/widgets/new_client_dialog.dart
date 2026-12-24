@@ -10,7 +10,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex/kortex.dart';
 
-import 'clients_controller.dart';
+import '../clients_list_controller.dart';
 
 /// Abre o dialog de novo cliente herdando o escopo da tela.
 Future<void> showNewClientDialog(BuildContext context) {
@@ -28,7 +28,7 @@ class NewClientDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.readKortex<ClientsController>();
+    final controller = context.readKortex<ClientsListController>();
     var name = '';
     var phone = '';
     return AlertDialog(
@@ -65,7 +65,7 @@ class NewClientDialog extends StatelessWidget {
 
   Future<void> _save(
     BuildContext context,
-    ClientsController controller,
+    ClientsListController controller,
     String name,
     String phone,
   ) async {

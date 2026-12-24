@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:poc/app/visits_app.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
-import 'package:poc/modules/clients/features/clients_features.dart';
-import 'package:poc/modules/clients/features/list/clients_controller.dart';
+import 'package:poc/modules/clients/features/views/list/clients_list_controller.dart';
+import 'package:poc/modules/clients/features/views/list/clients_list_usecases.dart';
 
 import '../support/controller_lifecycle.dart';
 
 /// Fachada sobre store em memoria (sem latencia).
-IClientUseCases _useCases([InMemoryClientStore? store]) =>
-    DefaultClientUseCases(
+ClientsListUseCases _useCases([InMemoryClientStore? store]) =>
+    ClientsListUseCases(
       clients: store ?? InMemoryClientStore(latency: Duration.zero),
     );
 
 void main() {
-  group('ClientsController', () {
+  group('ClientsListController', () {
     test('carrega a lista e cadastra cliente', () async {
-      final controller = track(ClientsController(_useCases()));
+      final controller = track(ClientsListController(_useCases()));
 
       await controller.refresh();
       expect(controller.clients.state.value.valueOrNull, isEmpty);
@@ -33,7 +33,7 @@ void main() {
     });
 
     test('telefone invalido publica erro e nao cadastra', () async {
-      final controller = track(ClientsController(_useCases()));
+      final controller = track(ClientsListController(_useCases()));
       await controller.refresh();
 
       final created = await controller.createClient('Empresa X', '1');
@@ -45,7 +45,7 @@ void main() {
     });
 
     test('busca por nome filtra a lista', () async {
-      final controller = track(ClientsController(_useCases()));
+      final controller = track(ClientsListController(_useCases()));
       await controller.refresh();
       await controller.createClient('Empresa Alfa', '11988887777');
       await controller.createClient('Beta Ltda', '11977776666');
@@ -62,7 +62,7 @@ void main() {
     });
   });
 
-  group('ClientsPage', () {
+  group('ClientsListPage', () {
     testWidgets('lista vazia mostra estado explicito', (tester) async {
       await tester.pumpWidget(createVisitsApp(seedDemo: false));
       await tester.pump(const Duration(seconds: 2));
