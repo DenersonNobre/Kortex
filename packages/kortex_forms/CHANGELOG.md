@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Optional fluent chaining directly on `KortexField<T>` via `add()` and typed extensions (`String`, `num`, `List<E>`, generic `equals`, and `notNull` on nullable fields).
 - `KortexFieldExtension.kortexField()` on non-null values with `required`, `validators`, and `autoValidate` options (required is prepended for `String` fields).
 - `autoValidate` option on `KortexField` and the `kortexField` shortcut to revalidate on every value change without requiring `touched`.
 - Direct validation shortcuts (`kortexRequired`, `kortexEmail`, `kortexMin`, `kortexNotEmpty`, `kortexNotNull`, and others) returning `KortexValidator<T>` without calling `.build()`.

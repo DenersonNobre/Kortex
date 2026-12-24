@@ -19,7 +19,7 @@ class KortexField<T> implements IKortexDisposable {
     KortexEquals<T>? equals,
     this.autoValidate = false,
   }) : _initialValue = initialValue,
-       _validators = List.unmodifiable(validators),
+       _validators = List.of(validators),
        _value = KortexSignal<T>(initialValue, equals: equals),
        _touched = KortexSignal<bool>(false),
        _dirty = KortexSignal<bool>(false),
@@ -49,6 +49,17 @@ class KortexField<T> implements IKortexDisposable {
 
   /// Current field value (tracked when read inside `KortexWatch`/`KortexComputed`).
   T get value => _value.value;
+
+  /// Appends [validator] to the end of the validation chain and returns this
+  /// field.
+  ///
+  /// The added validator is not executed immediately: like validators passed
+  /// to the constructor, it runs on the next [validate] call, `isValid` check,
+  /// or value change (when `touched` or [autoValidate] applies).
+  KortexField<T> add(KortexValidator<T> validator) {
+    _validators.add(validator);
+    return this;
+  }
 
   /// Updates the field value, marks it `dirty`, and re-validates if `touched`
   /// or when [autoValidate] is `true`.
