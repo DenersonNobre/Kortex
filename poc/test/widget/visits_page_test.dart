@@ -13,7 +13,7 @@ void main() {
 
       await tester.pump(const Duration(seconds: 2));
 
-      expect(find.text('Nenhuma visita'), findsOneWidget);
+      expect(find.text('Nenhuma visita encontrada'), findsOneWidget);
     });
 
     testWidgets('dialog herda o escopo via capture e agenda visita', (
@@ -87,7 +87,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
 
       expect(find.text('Troca'), findsNothing);
-      expect(find.text('Nenhuma visita'), findsOneWidget);
+      expect(find.text('Nenhuma visita encontrada'), findsOneWidget);
     });
 
     testWidgets('falha de infraestrutura mostra retry e recupera', (
@@ -108,7 +108,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
 
-      expect(find.text('Nenhuma visita'), findsOneWidget);
+      expect(find.text('Nenhuma visita encontrada'), findsOneWidget);
     });
   });
 }

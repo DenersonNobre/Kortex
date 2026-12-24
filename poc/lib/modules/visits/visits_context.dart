@@ -11,11 +11,9 @@ import 'package:kortex_lib/kortex_lib.dart';
 
 import '../clients/data/client_store.dart';
 import '../session/session.dart';
+
 import 'data/visit_store.dart';
-import 'features/presentation/agenda/agenda_controller.dart';
-import 'features/presentation/agenda/agenda_usecases.dart';
-import 'features/presentation/list_visits/visits_controller.dart';
-import 'features/presentation/list_visits/visits_list_usecases.dart';
+import 'features/.index.dart';
 
 /// Builds the provider wiring for the visits module.
 abstract final class VisitsContext {

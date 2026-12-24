@@ -10,26 +10,29 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
-import 'visits_controller.dart';
+import '../list_visits/visits_controller.dart';
 
 /// Abre o dialog de nova visita herdando o escopo da tela.
-Future<void> showNewVisitDialog(BuildContext context) {
+Future<void> visitEditDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
-    builder: (_) =>
-        KortexScope.capture(context: context, child: const NewVisitDialog()),
+    builder: (_) => KortexScope.capture(
+      child: const VisitEditDialog(),
+      context: context,
+    ),
   );
 }
 
 /// Formulario de nova visita.
-class NewVisitDialog extends StatelessWidget {
+class VisitEditDialog extends StatelessWidget {
   /// Cria o dialog.
-  const NewVisitDialog({super.key});
+  const VisitEditDialog({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.readKortex<VisitsController>();
     var title = '';
+    final controller = context.readKortex<VisitsController>();
+
     return KortexScope(
       providers: [
         KortexProvider<KortexSignal<int?>>(

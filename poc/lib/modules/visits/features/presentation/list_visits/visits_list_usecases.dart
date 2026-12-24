@@ -11,19 +11,12 @@ library;
 import 'package:poc/core/core.dart';
 
 import '../../../../session/session.dart';
-import '../../../../clients/domain/client.dart';
-import '../../../../clients/domain/client_repository.dart';
-import '../../../domain/checklist_item.dart';
-import '../../../domain/visit.dart';
-import '../../../domain/visit_repository.dart';
-import '../../../domain/visit_status.dart';
-import '../../usecases/complete_visit_usecase.dart';
-import '../../usecases/list_available_clients_usecase.dart';
-import '../../usecases/list_visits_usecase.dart';
-import '../../usecases/schedule_visit_usecase.dart';
-import '../../usecases/start_visit_usecase.dart';
-import '../../usecases/toggle_checklist_item_usecase.dart';
-import 'visit_row.dart';
+import '../../../../clients/domain/.index.dart';
+
+import '../../../domain/.index.dart';
+import '../../usecases/.index.dart';
+
+import 'dtos/visit_row.dart';
 
 /// Visit operations consumed by the visits list controller.
 class VisitsListUseCases {

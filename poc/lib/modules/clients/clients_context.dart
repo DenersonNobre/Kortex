@@ -10,8 +10,7 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 
 import 'data/client_store.dart';
-import 'features/presentation/list_clients/clients_list_controller.dart';
-import 'features/presentation/list_clients/clients_list_usecases.dart';
+import 'features/.index.dart';
 
 /// Builds the provider wiring for the clients module.
 abstract final class ClientsContext {
@@ -20,7 +19,9 @@ abstract final class ClientsContext {
   /// Reads [InMemoryClientStore] from the parent scope.
   static List<KortexProvider<dynamic>> rootProviders() => [
     KortexProvider<ClientsListUseCases>(
-      create: (scope) => ClientsListUseCases(scope.read<InMemoryClientStore>()),
+      create: (scope) => ClientsListUseCases(
+        scope.read<InMemoryClientStore>(),
+      ),
     ),
   ];
 

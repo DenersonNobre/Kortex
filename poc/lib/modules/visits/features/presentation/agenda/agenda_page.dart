@@ -11,7 +11,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../list_visits/visit_row.dart';
+import '../list_visits/dtos/visit_row.dart';
 import 'agenda_controller.dart';
 
 /// Tela de agenda mensal com detalhe diario.

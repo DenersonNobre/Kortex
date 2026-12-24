@@ -21,10 +21,15 @@ class InMemorySessionProvider implements ISessionProvider {
 
   /// Sessao de demonstracao usada no primeiro run da POC.
   factory InMemorySessionProvider.demo() {
-    final user = SessionUser.create(name: 'Técnico Demo', specialty: 'Rede');
+    final user = SessionUser.create(
+      name: 'Técnico Demo',
+      specialty: 'Rede',
+    );
+
     if (user is Success<SessionUser, AppFailure>) {
       return InMemorySessionProvider(currentUser: user.value);
     }
+
     throw StateError('Usuário de demonstração inválido.');
   }
 }

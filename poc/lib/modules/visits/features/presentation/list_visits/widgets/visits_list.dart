@@ -9,9 +9,9 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../../domain/visit_status.dart';
-import 'visit_row.dart';
-import 'visits_controller.dart';
+import '../../../../domain/visit_status.dart';
+import '../visits_controller.dart';
+import '../dtos/visit_row.dart';
 
 /// Lista de visitas da POC.
 class VisitsList extends StatelessWidget {
@@ -22,7 +22,7 @@ class VisitsList extends StatelessWidget {
   final VisitsController controller;
 
   @override
-  Widget build(BuildContext context) {
+  build(context) {
     final rows = controller.visits.state.value.valueOrNull ?? const [];
     if (rows.isEmpty) {
       return const Padding(
@@ -32,15 +32,20 @@ class VisitsList extends StatelessWidget {
     }
     return ListView.builder(
       itemCount: rows.length,
-      itemBuilder: (_, index) =>
-          _VisitTile(controller: controller, row: rows[index]),
+      itemBuilder: (_, index) => _VisitTile(
+        controller: controller,
+        row: rows[index],
+      ),
     );
   }
 }
 
 /// Linha de uma visita com acoes por status.
 class _VisitTile extends StatelessWidget {
-  const _VisitTile({required this.controller, required this.row});
+  const _VisitTile({
+    required this.controller,
+    required this.row,
+  });
 
   final VisitsController controller;
   final VisitRow row;
@@ -58,15 +63,15 @@ class _VisitTile extends StatelessWidget {
           const SizedBox(width: 8),
           if (row.status == EVisitStatus.scheduled.wire)
             IconButton(
-              key: Key('visit-start-${row.id}'),
               tooltip: 'Iniciar',
+              key: Key('visit-start-${row.id}'),
               icon: const Icon(Icons.play_arrow),
               onPressed: () => controller.startVisit(row.id),
             ),
           if (row.status == EVisitStatus.inProgress.wire)
             IconButton(
-              key: Key('visit-complete-${row.id}'),
               tooltip: 'Concluir',
+              key: Key('visit-complete-${row.id}'),
               icon: const Icon(Icons.check),
               onPressed: () => controller.completeVisit(row.id),
             ),

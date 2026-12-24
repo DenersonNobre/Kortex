@@ -10,7 +10,7 @@ library;
 
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../list_visits/visit_row.dart';
+import '../list_visits/dtos/visit_row.dart';
 import 'agenda_usecases.dart';
 
 /// Controller da tela de Agenda.
