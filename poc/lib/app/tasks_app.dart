@@ -1,34 +1,17 @@
-/// Composition root da POC de tasks.
-///
-/// SRP: montar o `KortexScope` ligando stores, fachada de casos de uso e
-/// controller. NAO faz: regra de negocio nem UI.
-///
-/// Patterns: Scoped Service Locator (sempre via `BuildContext`).
-/// Dependencias: Flutter + `kortex` + camada `features` da POC.
+/// Entry point composition for the tasks demo app.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../modules/tasks/data/category_store.dart';
-import '../modules/tasks/data/task_store.dart';
-import '../modules/tasks/features/presentation/tasks_usecases.dart';
-import '../modules/tasks/features/presentation/tasks_controller.dart';
-import '../modules/tasks/features/presentation/tasks_page.dart';
-
+import '../modules/tasks/features/.index.dart';
+import '../modules/tasks/tasks_context.dart';
 import 'themes/app_theme.dart';
 
-/// Monta o app da POC com o escopo raiz.
+/// Creates the tasks demo app.
 Widget createTasksApp() => KortexScope(
   providers: [
-    KortexProvider<CategoryStore>(create: (_) => CategoryStore()),
-    KortexProvider<TaskStore>(create: (_) => TaskStore()),
-    KortexProvider<ITaskUseCases>(
-      create: (scope) => TasksUseCases(
-        tasks: scope.read<TaskStore>(),
-        categories: scope.read<CategoryStore>(),
-      ),
-    ),
+    ...TasksModule().providers,
     KortexProvider<TasksController>(
       create: (scope) => TasksController(scope.read<ITaskUseCases>())
         ..refreshCategories()
@@ -37,6 +20,3 @@ Widget createTasksApp() => KortexScope(
   ],
   child: MaterialApp(theme: AppTheme.light, home: const TasksPage()),
 );
-
-/// Entrada do app da POC.
-void main() => runApp(createTasksApp());

@@ -7,10 +7,12 @@
 /// Dependências: apenas a entidade (puro, sem infra).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
+
 import '../entities/category.dart';
 
 /// Contrato de persistência usado pelos commands de categoria.
-abstract interface class ICategoryRepository {
+abstract interface class ICategoryRepository implements IKortexRepository {
   /// Lista todas ordenadas por `id`.
   List<Category> findAll();
 

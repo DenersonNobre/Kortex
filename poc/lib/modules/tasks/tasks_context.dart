@@ -1,10 +1,4 @@
 /// Composition root da POC de tasks.
-///
-/// SRP: montar o `KortexScope` ligando stores, fachada de casos de uso e
-/// controller. NAO faz: regra de negocio nem UI.
-///
-/// Patterns: Scoped Service Locator (sempre via `BuildContext`).
-/// Dependencias: Flutter + `kortex` + camada `features` da POC.
 library;
 
 import 'package:kortex_lib/kortex_lib.dart';
@@ -13,17 +7,17 @@ import 'data/.index.dart';
 import 'features/.index.dart';
 
 /// Composition root for the tasks module providers.
-abstract final class TasksContext {
-  /// Root-level providers that expose tasks stores and use cases.
-  static List<KortexProvider<dynamic>> rootProviders() => [
-    KortexProvider<CategoryStore>(
-      create: (_) => CategoryStore(),
-    ),
-    KortexProvider<TaskStore>(
-      create: (_) => TaskStore(),
-    ),
-    KortexProvider<ITaskUseCases>(
-      create: (scope) => TasksUseCases(
+class TasksModule extends IKortexModule {
+  @override
+  List<KortexProvider<dynamic>> get repositories => [
+    bindRepo<CategoryStore>((_) => CategoryStore()),
+    bindRepo<TaskStore>((_) => TaskStore()),
+  ];
+
+  @override
+  List<KortexProvider<dynamic>> get useCases => [
+    bindUseCase<ITaskUseCases>(
+      (scope) => TasksUseCases(
         categories: scope.read<CategoryStore>(),
         tasks: scope.read<TaskStore>(),
       ),
@@ -31,13 +25,33 @@ abstract final class TasksContext {
   ];
 
   /// Providers for the tasks list scope.
+  static IKortexModule list({required ITaskUseCases useCases}) =>
+      _TasksListModule(useCases);
+
+  /// Root-level providers that expose tasks stores and use cases.
+  static List<KortexProvider<dynamic>> rootProviders() =>
+      TasksModule().providers;
+
+  /// Providers for the tasks list scope.
   static List<KortexProvider<dynamic>> listProviders({
     required ITaskUseCases useCases,
-  }) => [
-    KortexProvider<TasksController>(
-      create: (_) => TasksController(useCases)
+  }) => _TasksListModule(useCases).providers;
+}
+
+class _TasksListModule extends IKortexModule {
+  _TasksListModule(this._useCases);
+
+  final ITaskUseCases _useCases;
+
+  @override
+  List<KortexProvider<dynamic>> get controllers => [
+    bindController<TasksController>(
+      (_) => TasksController(_useCases)
         ..refreshCategories()
         ..refresh(),
     ),
   ];
 }
+
+/// Backward-compatible alias for previous static context name.
+typedef TasksContext = TasksModule;

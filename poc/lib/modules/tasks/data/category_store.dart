@@ -7,11 +7,13 @@
 /// Dependências: domínio + `dart:core` (puro).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
+
 import '../domain/entities/category.dart';
 import '../domain/repositories/category_repository.dart';
 
 /// Repositório volátil com ids sequenciais a partir de 1.
-class CategoryStore implements ICategoryRepository {
+class CategoryStore implements ICategoryRepository, IKortexRepository {
   final Map<int, Category> _store = {};
   var _sequence = 0;
 

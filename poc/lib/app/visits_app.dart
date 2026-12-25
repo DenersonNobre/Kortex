@@ -1,10 +1,4 @@
-/// Composition root do app de visitas.
-///
-/// SRP: montar o `KortexScope` ligando stores, fachadas e controllers.
-/// NAO faz: regra de negocio nem UI.
-///
-/// Patterns: Scoped Service Locator (sempre via `BuildContext`).
-/// Dependencias: Flutter + `kortex` + camadas `features` dos modulos.
+/// Entry point composition for the visits demo app.
 library;
 
 import 'package:flutter/material.dart';
@@ -19,10 +13,7 @@ import '../modules/visits/visits_context.dart';
 import 'app_shell.dart';
 import 'themes/app_theme.dart';
 
-/// Monta o app de visitas com o escopo raiz.
-///
-/// [overrides] substitui providers do mesmo tipo (fakes em testes);
-/// [seedDemo] cria o cliente de demonstracao no "banco" em memoria.
+/// Creates the visits demo app with overridable providers.
 Widget createVisitsApp({
   List<KortexProvider<dynamic>> overrides = const [],
   bool seedDemo = true,
@@ -31,8 +22,10 @@ Widget createVisitsApp({
   overrides: overrides,
   providers: [
     KortexProvider<InMemoryClientStore>(
-      create: (_) =>
-          InMemoryClientStore(seedDemo: seedDemo, seedPreview: seedPreview),
+      create: (_) => InMemoryClientStore(
+        seedDemo: seedDemo,
+        seedPreview: seedPreview,
+      ),
     ),
     KortexProvider<InMemoryVisitStore>(
       create: (_) => InMemoryVisitStore(seedDemo: seedPreview),
@@ -40,11 +33,8 @@ Widget createVisitsApp({
     KortexProvider<ISessionProvider>(
       create: (_) => InMemorySessionProvider.demo(),
     ),
-    ...ClientsContext.rootProviders(),
-    ...VisitsContext.rootProviders(),
+    ...ClientsModule().providers,
+    ...VisitsModule().providers,
   ],
   child: MaterialApp(theme: AppTheme.light, home: const AppShell()),
 );
-
-/// Entrada do app de visitas.
-void main() => runApp(createVisitsApp());

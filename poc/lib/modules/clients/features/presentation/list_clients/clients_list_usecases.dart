@@ -7,6 +7,7 @@
 /// Dependencias: use cases + porta (puro).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
 import 'package:poc/core/core.dart';
 
 import '../../../domain/client.dart';
@@ -16,7 +17,7 @@ import '../../usecases/client_update_usecase.dart';
 import '../../usecases/clients_read_usecase.dart';
 
 /// Operacoes de clientes consumidas pelo controller da lista.
-class ClientsListUseCases {
+class ClientsListUseCases implements IKortexUseCases {
   /// Monta a fachada sobre o repositorio [_clients].
   final IClientRepository _clients;
   ClientsListUseCases(this._clients);

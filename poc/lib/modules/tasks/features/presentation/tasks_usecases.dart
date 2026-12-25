@@ -8,6 +8,7 @@
 /// Dependências: commands e queries (puro, sem UI).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
 import 'package:poc/core/core.dart';
 
 import '../../domain/.index.dart';
@@ -15,7 +16,7 @@ import '../usecases/.index.dart';
 import '../dtos/task_row.dart';
 
 /// Contrato único consumido pelo controller (1 dependência).
-abstract interface class ITaskUseCases {
+abstract interface class ITaskUseCases implements IKortexUseCases {
   /// Lista todas as tasks com categorias resolvidas.
   List<TaskRow> listAll();
 

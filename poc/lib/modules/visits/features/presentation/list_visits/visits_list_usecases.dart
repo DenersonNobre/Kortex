@@ -8,13 +8,15 @@
 /// Dependencies: use cases + ports (pure).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
+
 import '../../../../clients/domain/.index.dart';
 import '../../../domain/.index.dart';
 import '../../usecases/.index.dart';
 import '../../dtos/visit_row.dart';
 
 /// Visit read operations consumed by the visits list controller.
-class VisitsListUseCases {
+class VisitsListUseCases implements IKortexUseCases {
   /// Builds the facade over [visits] and [clients].
   VisitsListUseCases({
     required IVisitRepository visits,

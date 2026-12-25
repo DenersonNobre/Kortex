@@ -1,10 +1,4 @@
 /// Composition root for the visits module providers.
-///
-/// SRP: assemble and expose the provider wiring for the visits module.
-/// Does NOT: own business rules, UI, or persistence.
-///
-/// Patterns: static composition root (Scoped Service Locator via BuildContext).
-/// Dependencies: `kortex` + visits module layers.
 library;
 
 import 'package:kortex_lib/kortex_lib.dart';
@@ -16,38 +10,37 @@ import 'data/visit_store.dart';
 import 'features/.index.dart';
 
 /// Builds the provider wiring for the visits module.
-abstract final class VisitsContext {
-  /// Root-level providers that expose visits module use cases and controllers.
-  ///
-  /// Reads [InMemoryVisitStore], [InMemoryClientStore] and [ISessionProvider]
-  /// from the parent scope.
-  static List<KortexProvider<dynamic>> rootProviders() => [
-    KortexProvider<VisitsListUseCases>(
-      create: (scope) => VisitsListUseCases(
+class VisitsModule extends IKortexModule {
+  @override
+  List<KortexProvider<dynamic>> get useCases => [
+    bindUseCase<VisitsListUseCases>(
+      (scope) => VisitsListUseCases(
         visits: scope.read<InMemoryVisitStore>(),
         clients: scope.read<InMemoryClientStore>(),
       ),
     ),
-    KortexProvider<VisitEditUseCases>(
-      create: (scope) => VisitEditUseCases(
+    bindUseCase<VisitEditUseCases>(
+      (scope) => VisitEditUseCases(
         visits: scope.read<InMemoryVisitStore>(),
         clients: scope.read<InMemoryClientStore>(),
         session: scope.read<ISessionProvider>(),
       ),
     ),
-    KortexProvider<AgendaUseCases>(
-      create: (scope) => AgendaUseCases(
+    bindUseCase<AgendaUseCases>(
+      (scope) => AgendaUseCases(
         visits: scope.read<InMemoryVisitStore>(),
         clients: scope.read<InMemoryClientStore>(),
       ),
     ),
-    KortexProvider<VisitsController>(
-      create: (scope) => VisitsController(
-        scope.read<VisitsListUseCases>(),
-      )..refresh(),
+  ];
+
+  @override
+  List<KortexProvider<dynamic>> get controllers => [
+    bindController<VisitsController>(
+      (scope) => VisitsController(scope.read<VisitsListUseCases>())..refresh(),
     ),
-    KortexProvider<VisitEditController>(
-      create: (scope) => VisitEditController(
+    bindController<VisitEditController>(
+      (scope) => VisitEditController(
         scope.read<VisitEditUseCases>(),
         onChanged: scope.read<VisitsController>().refresh,
       )..loadClients(),
@@ -55,14 +48,31 @@ abstract final class VisitsContext {
   ];
 
   /// Providers for the agenda scope.
-  ///
-  /// Encapsulates [AgendaController] creation and triggers the initial
-  /// refresh, preserving the current loading behavior.
+  static IKortexModule agenda({required AgendaUseCases useCases}) =>
+      _VisitsAgendaModule(useCases);
+
+  /// Root-level providers that expose visits module use cases and controllers.
+  static List<KortexProvider<dynamic>> rootProviders() =>
+      VisitsModule().providers;
+
+  /// Providers for the agenda scope.
   static List<KortexProvider<dynamic>> agendaProviders({
     required AgendaUseCases useCases,
-  }) => [
-    KortexProvider<AgendaController>(
-      create: (_) => AgendaController(useCases)..refresh(),
+  }) => _VisitsAgendaModule(useCases).providers;
+}
+
+class _VisitsAgendaModule extends IKortexModule {
+  _VisitsAgendaModule(this._useCases);
+
+  final AgendaUseCases _useCases;
+
+  @override
+  List<KortexProvider<dynamic>> get controllers => [
+    bindController<AgendaController>(
+      (_) => AgendaController(_useCases)..refresh(),
     ),
   ];
 }
+
+/// Backward-compatible alias for previous static context name.
+typedef VisitsContext = VisitsModule;

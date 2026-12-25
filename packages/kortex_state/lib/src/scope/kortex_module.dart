@@ -26,13 +26,13 @@ abstract class IKortexModule {
   const IKortexModule();
 
   /// Repository providers for this module.
-  List<KortexProvider<IKortexRepository>> get repositories => const [];
+  List<KortexProvider<dynamic>> get repositories => const [];
 
   /// Use-case providers for this module.
-  List<KortexProvider<IKortexUseCases>> get useCases => const [];
+  List<KortexProvider<dynamic>> get useCases => const [];
 
   /// Controller providers for this module.
-  List<KortexProvider<IKortexController>> get controllers => const [];
+  List<KortexProvider<dynamic>> get controllers => const [];
 
   /// Creates a typed provider bound to the scope reader.
   KortexProvider<T> bind<T extends Object>(
@@ -40,12 +40,27 @@ abstract class IKortexModule {
   ) {
     return KortexProvider<T>(create: create);
   }
+
+  /// Creates a typed repository provider for this module.
+  KortexProvider<T> bindRepo<T extends IKortexRepository>(
+    T Function(IKortexScopeReader scope) create,
+  ) => KortexProvider<T>(create: create);
+
+  /// Creates a typed use-case provider for this module.
+  KortexProvider<T> bindUseCase<T extends IKortexUseCases>(
+    T Function(IKortexScopeReader scope) create,
+  ) => KortexProvider<T>(create: create);
+
+  /// Creates a typed controller provider for this module.
+  KortexProvider<T> bindController<T extends IKortexController>(
+    T Function(IKortexScopeReader scope) create,
+  ) => KortexProvider<T>(create: create);
 }
 
 /// Provider composition for [IKortexModule].
 extension KortexModuleProviders on IKortexModule {
   /// All module providers in layer order: repositories, use cases, controllers.
-  List<KortexProvider<Object>> get providers => <KortexProvider<Object>>[
+  List<KortexProvider<dynamic>> get providers => <KortexProvider<dynamic>>[
     ...repositories,
     ...useCases,
     ...controllers,
@@ -76,7 +91,7 @@ class KortexModuleScope extends StatelessWidget {
 /// Application root module that composes core providers and feature modules.
 abstract class IKortexAppModule {
   /// Core providers registered before feature modules.
-  List<KortexProvider<Object>> get coreProviders => const [];
+  List<KortexProvider<dynamic>> get coreProviders => const [];
 
   /// Feature modules composed by the application.
   List<IKortexModule> get modules;
@@ -102,7 +117,7 @@ class KortexApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final providers = <KortexProvider<Object>>[
+    final providers = <KortexProvider<dynamic>>[
       ...module.coreProviders,
       for (final m in module.modules) ...m.providers,
     ];

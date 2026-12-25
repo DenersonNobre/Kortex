@@ -7,10 +7,12 @@
 /// Dependencias: entidade do dominio (puro, sem Flutter).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
+
 import 'visit.dart';
 
 /// Contrato de leitura e escrita das visitas.
-abstract interface class IVisitRepository {
+abstract interface class IVisitRepository implements IKortexRepository {
   /// Lista todas as visitas (ordenadas por `id`).
   Future<List<Visit>> listVisits();
 

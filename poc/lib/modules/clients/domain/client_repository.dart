@@ -7,10 +7,12 @@
 /// Dependencias: apenas a entidade (puro).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
+
 import 'client.dart';
 
 /// Contrato de persistencia usado pelo modulo de clientes e por `visits`.
-abstract interface class IClientRepository {
+abstract interface class IClientRepository implements IKortexRepository {
   /// Lista todos os clientes ordenados por `id`.
   Future<List<Client>> getAll();
 
