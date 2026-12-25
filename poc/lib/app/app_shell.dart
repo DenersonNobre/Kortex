@@ -4,27 +4,44 @@ library;
 import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../modules/modules.dart';
+import '../modules/clients/clients_context.dart';
 import '../modules/clients/features/presentation/list_clients/clients_list_page.dart';
 import '../modules/clients/features/presentation/list_clients/clients_list_usecases.dart';
+import '../modules/visits/visits_context.dart';
 import '../modules/visits/features/presentation/agenda/agenda_page.dart';
 import '../modules/visits/features/presentation/agenda/agenda_usecases.dart';
 import '../modules/visits/features/presentation/list_visits/visits_page.dart';
+import 'app_module.dart';
 
 /// Shell com as tres areas do app.
-class AppShell extends StatelessWidget {
+class AppShell extends IKortexPage<AppController> {
   /// Cria o shell.
   const AppShell({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget buildPage(BuildContext context) {
+    final isDark = controller.themeMode.value == ThemeMode.dark;
     return KortexNavigationShell(
       destinations: [
-        const KortexNavDestination(
+        KortexNavDestination(
           icon: Icons.assignment_outlined,
           selectedIcon: Icons.assignment,
           label: 'Visitas',
-          page: VisitsPage(),
+          page: Stack(
+            children: [
+              const VisitsPage(),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: IconButton(
+                  key: const Key('theme-toggle'),
+                  tooltip: isDark ? 'Tema claro' : 'Tema escuro',
+                  icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+                  onPressed: controller.toggleTheme,
+                ),
+              ),
+            ],
+          ),
         ),
         KortexNavDestination(
           icon: Icons.calendar_month_outlined,

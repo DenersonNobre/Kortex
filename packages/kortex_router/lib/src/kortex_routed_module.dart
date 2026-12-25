@@ -27,3 +27,7 @@ ShellRoute buildKortexModuleRoute(IKortexRoutedModule module) {
     },
   );
 }
+
+/// Convenience alias for [buildKortexModuleRoute].
+ShellRoute moduleRoute(IKortexRoutedModule module) =>
+    buildKortexModuleRoute(module);

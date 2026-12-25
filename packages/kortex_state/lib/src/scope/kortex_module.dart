@@ -29,19 +29,31 @@ extension type const KortexUseCaseProvider._(KortexProvider<dynamic> raw) {}
 /// Opaque wrapper for a controller provider declaration.
 extension type const KortexControllerProvider._(KortexProvider<dynamic> raw) {}
 
+/// Short alias for repository provider lists.
+typedef RepoProviders = List<KortexRepoProvider>;
+
+/// Short alias for use-case provider lists.
+typedef UseCaseProviders = List<KortexUseCaseProvider>;
+
+/// Short alias for controller provider lists.
+typedef ControllerProviders = List<KortexControllerProvider>;
+
+/// Short alias for core/root provider lists.
+typedef CoreProviders = List<KortexProvider<dynamic>>;
+
 /// Feature module declaring Kortex providers by layer.
 abstract class IKortexModule {
   /// Creates a module declaration.
   const IKortexModule();
 
   /// Repository providers for this module.
-  List<KortexRepoProvider> get repositories => const [];
+  RepoProviders get repositories => const [];
 
   /// Use-case providers for this module.
-  List<KortexUseCaseProvider> get useCases => const [];
+  UseCaseProviders get useCases => const [];
 
   /// Controller providers for this module.
-  List<KortexControllerProvider> get controllers => const [];
+  ControllerProviders get controllers => const [];
 
   /// Creates a typed provider bound to the scope reader.
   KortexProvider<T> bind<T extends Object>(
@@ -100,7 +112,7 @@ class KortexModuleScope extends StatelessWidget {
 /// Application root module that composes core providers and feature modules.
 abstract class IKortexAppModule {
   /// Core providers registered before feature modules.
-  List<KortexProvider<dynamic>> get coreProviders => const [];
+  CoreProviders get coreProviders => const [];
 
   /// Feature modules composed by the application.
   List<IKortexModule> get modules;
