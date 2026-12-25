@@ -3,6 +3,7 @@ import 'package:analysis_server_plugin/registry.dart';
 import 'package:kortex_lint/src/rules/avoid_kortex_side_effect_in_computed.dart';
 import 'package:kortex_lint/src/rules/avoid_kortex_signal_in_build.dart';
 import 'package:kortex_lint/src/rules/avoid_undisposed_kortex_signal.dart';
+import 'package:kortex_lint/src/rules/require_i_prefix_for_abstractions.dart';
 
 /// Entrypoint for the Kortex analyzer plugin.
 final plugin = KortexLintPlugin();
@@ -17,5 +18,6 @@ class KortexLintPlugin extends Plugin {
     registry.registerWarningRule(AvoidUndisposedKortexSignal());
     registry.registerWarningRule(AvoidKortexSignalInBuild());
     registry.registerWarningRule(AvoidKortexSideEffectInComputed());
+    registry.registerWarningRule(RequireIPrefixForAbstractions());
   }
 }
