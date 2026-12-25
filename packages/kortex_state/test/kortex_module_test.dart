@@ -33,17 +33,17 @@ class _TestModule extends IKortexModule {
   final _Controller controller;
 
   @override
-  List<KortexProvider<IKortexRepository>> get repositories => [
+  List<KortexProvider<dynamic>> get repositories => [
     KortexProvider<IKortexRepository>.value(value: repo),
   ];
 
   @override
-  List<KortexProvider<IKortexUseCases>> get useCases => [
+  List<KortexProvider<dynamic>> get useCases => [
     KortexProvider<IKortexUseCases>.value(value: useCase),
   ];
 
   @override
-  List<KortexProvider<IKortexController>> get controllers => [
+  List<KortexProvider<dynamic>> get controllers => [
     KortexProvider<IKortexController>.value(value: controller),
   ];
 }
@@ -56,8 +56,27 @@ class _BindModule extends IKortexModule {
   _BindModule();
 
   @override
-  List<KortexProvider<IKortexRepository>> get repositories => [
+  List<KortexProvider<dynamic>> get repositories => [
     bind<IKortexRepository>((scope) => const _Repo('bound')),
+  ];
+}
+
+class _TypedBindModule extends IKortexModule {
+  _TypedBindModule();
+
+  @override
+  List<KortexProvider<dynamic>> get repositories => [
+    bindRepo<_Repo>((scope) => const _Repo('typed-repo')),
+  ];
+
+  @override
+  List<KortexProvider<dynamic>> get useCases => [
+    bindUseCase<_UseCase>((scope) => _UseCase(scope.read<_Repo>())),
+  ];
+
+  @override
+  List<KortexProvider<dynamic>> get controllers => [
+    bindController<_Controller>((scope) => _Controller(scope.read<_UseCase>())),
   ];
 }
 
@@ -67,7 +86,7 @@ class _AppModule extends IKortexAppModule {
   final String label;
 
   @override
-  List<KortexProvider<Object>> get coreProviders => [
+  List<KortexProvider<dynamic>> get coreProviders => [
     KortexProvider<String>.value(value: 'core'),
   ];
 
@@ -112,7 +131,7 @@ void main() {
     test('providers getter comes from extension (not overridden on class)', () {
       final module = _EmptyModule();
 
-      final List<KortexProvider<Object>> providers = KortexModuleProviders(
+      final List<KortexProvider<dynamic>> providers = KortexModuleProviders(
         module,
       ).providers;
 
@@ -136,6 +155,23 @@ void main() {
       expect(provider.isLazy, isFalse);
       expect(provider.isValue, isFalse);
     });
+
+    test(
+      'bindRepo/bindUseCase/bindController create typed providers in order',
+      () {
+        final module = _TypedBindModule();
+
+        final providers = module.providers;
+
+        expect(providers, hasLength(3));
+        expect(providers[0], isA<KortexProvider<_Repo>>());
+        expect(providers[0].type, _Repo);
+        expect(providers[1], isA<KortexProvider<_UseCase>>());
+        expect(providers[1].type, _UseCase);
+        expect(providers[2], isA<KortexProvider<_Controller>>());
+        expect(providers[2].type, _Controller);
+      },
+    );
   });
 
   group('KortexModuleScope', () {
@@ -171,6 +207,32 @@ void main() {
       expect(seenRepo, same(repo));
       expect(seenUseCase, same(useCase));
       expect(seenController, same(controller));
+    });
+
+    testWidgets('resolves typed bind helpers through scope', (tester) async {
+      final module = _TypedBindModule();
+
+      _Repo? seenRepo;
+      _UseCase? seenUseCase;
+      _Controller? seenController;
+
+      await tester.pumpWidget(
+        KortexModuleScope(
+          module: module,
+          child: Builder(
+            builder: (context) {
+              seenRepo = context.readKortex<_Repo>();
+              seenUseCase = context.readKortex<_UseCase>();
+              seenController = context.readKortex<_Controller>();
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+
+      expect(seenRepo?.name, 'typed-repo');
+      expect(seenUseCase?.repo, same(seenRepo));
+      expect(seenController?.useCase, same(seenUseCase));
     });
   });
 
@@ -250,7 +312,7 @@ class _InlineAppModule extends IKortexAppModule {
   });
 
   @override
-  final List<KortexProvider<Object>> coreProviders;
+  final List<KortexProvider<dynamic>> coreProviders;
 
   @override
   final List<IKortexModule> modules;
