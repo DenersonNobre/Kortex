@@ -263,3 +263,4 @@ dependencies:
     expect(File('$base/detalhe_cliente_controller.dart').existsSync(), isTrue);
   });
 }
+

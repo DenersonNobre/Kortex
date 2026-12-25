@@ -1,11 +1,10 @@
 import 'dart:io';
 
 import '../templates/analysis_options_template.dart';
-import '../templates/app_bootstrap_template.dart';
-import '../templates/app_controller_template.dart';
+import '../templates/app_module_template.dart';
 import '../templates/app_router_template.dart';
 import '../templates/app_routes_template.dart';
-import '../templates/app_template.dart';
+import '../templates/app_shell_template.dart';
 import '../templates/app_test_template.dart';
 import '../templates/core_template.dart';
 import '../templates/home_context_template.dart';
@@ -15,7 +14,6 @@ import '../templates/main_template.dart';
 import '../templates/pubspec_template.dart';
 import '../templates/readme_template.dart';
 import '../templates/themes_template.dart';
-import '../templates/unit_tests_template.dart';
 import '../utils/cli_command.dart';
 import '../utils/cli_errors.dart';
 import '../utils/cli_exit_codes.dart';
@@ -34,17 +32,21 @@ List<(String, String)> appScaffoldFiles(
     ('analysis_options.yaml', analysisOptionsTemplate()),
   ('README.md', readmeTemplate(appName)),
   ('lib/main.dart', mainTemplate()),
-  ('lib/app/app.dart', appTemplate(appName)),
-  ('lib/app/app_bootstrap.dart', appBootstrapTemplate()),
-  ('lib/app/app_controller.dart', appControllerTemplate()),
+  ('lib/app/app_module.dart', appModuleTemplate()),
+  ('lib/app/app_shell.dart', appShellTemplate(appName)),
   ('lib/app/routes/app_routes.dart', appRoutesTemplate()),
   ('lib/app/routes/app_router.dart', appRouterTemplate()),
-  ('lib/app/themes/app_colors.dart', appColorsTemplate()),
-  ('lib/app/themes/light_theme.dart', lightThemeTemplate()),
-  ('lib/app/themes/dark_theme.dart', darkThemeTemplate()),
   ('lib/app/themes/app_theme.dart', appThemeTemplate()),
   ('lib/core/core.dart', coreTemplate()),
-  ('lib/core/device/device_orientation.dart', deviceOrientationTemplate()),
+  ('lib/core/types/types.dart', coreTypesTemplate()),
+  ('lib/core/ui/error_feedback_mixin.dart', coreErrorFeedbackMixinTemplate()),
+  (
+    'lib/core/ui/error_snackbar_listener.dart',
+    coreErrorSnackbarListenerTemplate(),
+  ),
+  ('lib/core/session/session.dart', coreSessionTemplate()),
+  ('lib/core/session/session_provider.dart', coreSessionProviderTemplate()),
+  ('lib/core/session/session_failures.dart', coreSessionFailuresTemplate()),
   ('lib/modules/home/home_context.dart', homeContextTemplate(appName)),
   (
     'lib/modules/home/features/counter/home_controller.dart',
@@ -52,11 +54,6 @@ List<(String, String)> appScaffoldFiles(
   ),
   ('lib/modules/home/features/counter/home_page.dart', homePageTemplate()),
   ('test/widget_test.dart', appTestTemplate(appName)),
-  ('test/app/app_controller_test.dart', appControllerTestTemplate(appName)),
-  (
-    'test/modules/home/home_controller_test.dart',
-    homeControllerTestTemplate(appName),
-  ),
 ];
 
 void writeAppScaffoldFiles(

@@ -1,34 +1,27 @@
-String _formatAppTitle(String appName) {
-  final parts = appName
-      .split(RegExp(r'[_-]+'))
-      .where((part) => part.isNotEmpty)
-      .map((part) => '${part[0].toUpperCase()}${part.substring(1)}');
-  return parts.isEmpty ? 'App Kortex Demo' : parts.join(' ');
-}
-
-String homeContextTemplate(String appName) {
-  final appTitle = _formatAppTitle(appName);
-  return '''
-import 'package:flutter/widgets.dart';
+String homeContextTemplate(String appTitle) => r"""
+import 'package:go_router/go_router.dart'; // ignore: depend_on_referenced_packages
 import 'package:kortex_lib/kortex_lib.dart';
 
+import '../../app/app_shell.dart';
 import 'features/counter/home_controller.dart';
-import 'features/counter/home_page.dart';
 
-/// Composition root for the `home` module.
-abstract final class HomeContext {
-  static Widget page({
-    String title = '$appTitle',
-    void Function(Brightness brightness)? onToggleTheme,
-  }) => KortexScope(
-    providers: [
-      KortexProvider<HomeController>(create: (scope) => HomeController()),
-    ],
-    child: HomePage(
-      title: title,
-      onToggleTheme: onToggleTheme,
-    ),
-  );
+/// Composition root for the home module.
+class HomeModule extends IKortexRoutedModule {
+  @override
+  ControllerProviders get controllers => [
+        bindController<HomeController>((_) => HomeController()),
+      ];
+
+  @override
+  List<RouteBase> get routes => [
+        GoRoute(
+          path: '/',
+          name: 'home',
+          builder: (context, state) => const AppShell(),
+        ),
+      ];
 }
-''';
-}
+
+/// Backward-compatible context name.
+typedef HomeContext = HomeModule;
+""";

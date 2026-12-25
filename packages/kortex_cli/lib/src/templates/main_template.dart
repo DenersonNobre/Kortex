@@ -1,7 +1,6 @@
 String mainTemplate() => '''
-import 'app/app.dart';
-import 'app/app_bootstrap.dart';
+import 'app/app_module.dart';
 
 /// Application entry point.
-Future<void> main() => AppBootstrap.run(const App());
+void main() => AppModule.run();
 ''';
