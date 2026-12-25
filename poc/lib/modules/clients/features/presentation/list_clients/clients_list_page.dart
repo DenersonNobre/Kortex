@@ -9,7 +9,7 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import '../../../domain/client.dart';
 import '../edit_client/client_edit_dialog.dart';

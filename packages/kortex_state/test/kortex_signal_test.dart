@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kortex/src/reactive/reactive.dart';
+import 'package:kortex_state/src/reactive/reactive.dart';
 
 /// Observador de teste que conta notificações.
 class _Probe implements IKortexObserver {

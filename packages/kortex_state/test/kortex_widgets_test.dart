@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kortex/src/reactive/reactive.dart';
-import 'package:kortex/src/scope/scope.dart';
-import 'package:kortex/src/widgets/widgets.dart';
+import 'package:kortex_state/src/reactive/reactive.dart';
+import 'package:kortex_state/src/scope/scope.dart';
+import 'package:kortex_state/src/widgets/widgets.dart';
 
 /// Controller simples com sinais de nome e idade.
 class UserController extends IKortexController {

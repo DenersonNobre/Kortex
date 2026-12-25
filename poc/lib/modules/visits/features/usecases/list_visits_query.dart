@@ -7,7 +7,7 @@
 /// Dependencies: visit and client ports (pure).
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import '../../../clients/domain/client_repository.dart';
 import '../../domain/repositories/visit_repository.dart';

@@ -6,7 +6,7 @@
 /// Dependencias: porta + dominio (puro).
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import '../../domain/client_repository.dart';
 import '../../domain/client.dart';

@@ -8,7 +8,7 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import '../edit_visits/visit_edit_controller.dart';
 import '../edit_visits/visit_edit_dialog.dart';

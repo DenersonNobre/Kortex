@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 /// Escopo hierárquico na árvore de widgets que provê um presenter tipado [T]
 /// para todos os seus descendentes através do mecanismo canônico de [InheritedWidget].
 @Deprecated(
-  'Use KortexScope with IKortexController from package:kortex/kortex.dart instead.',
+  'Use KortexScope with IKortexController from package:kortex_state/kortex_state.dart instead.',
 )
 class PresenterScope<T extends Object> extends InheritedWidget {
   const PresenterScope({
@@ -38,7 +38,7 @@ class PresenterScope<T extends Object> extends InheritedWidget {
 
 /// Extensão de conveniência em [BuildContext] para leitura fluente do presenter.
 @Deprecated(
-  'Use KortexScope with IKortexController from package:kortex/kortex.dart instead.',
+  'Use KortexScope with IKortexController from package:kortex_state/kortex_state.dart instead.',
 )
 extension PresenterContextExtension on BuildContext {
   /// Localiza o presenter [T] no [PresenterScope] ascendente mais próximo.
@@ -53,7 +53,7 @@ extension PresenterContextExtension on BuildContext {
 /// Permite acessar [presenter] como getter direto em qualquer método da classe
 /// implementando [build], ou recebê-lo via [buildWithPresenter].
 @Deprecated(
-  'Use KortexScope with IKortexController from package:kortex/kortex.dart instead.',
+  'Use KortexScope with IKortexController from package:kortex_state/kortex_state.dart instead.',
 )
 abstract class PresenterView<T extends Object> extends StatelessWidget {
   const PresenterView({super.key});

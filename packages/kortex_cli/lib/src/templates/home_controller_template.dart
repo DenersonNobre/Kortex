@@ -1,5 +1,5 @@
 String homeControllerTemplate() => '''
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex_state/kortex_state.dart';
 
 /// Controller for the default counter feature in the `home` module.
 class HomeController extends IKortexController {

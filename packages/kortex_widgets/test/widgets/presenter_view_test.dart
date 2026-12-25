@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_state/kortex_state.dart';
 import 'package:kortex_widgets/src/widgets/presenter_view.dart';
 
 class _FakePresenter extends IKortexController {

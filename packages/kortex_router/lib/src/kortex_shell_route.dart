@@ -4,7 +4,7 @@
 /// implement navigation itself (mapped to `StatefulShellRoute` internally).
 library;
 
-import 'package:kortex/kortex.dart';
+import 'package:kortex_state/kortex_state.dart';
 
 import 'kortex_route.dart';
 

@@ -17,7 +17,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  kortex: ^0.3.0
+  kortex_state: ^0.3.0
   kortex_core: ^0.2.0
   kortex_br: ^0.2.0
   kortex_forms: ^0.2.0
@@ -27,3 +27,4 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: ^3.0.2
+

@@ -1,4 +1,4 @@
-import 'package:kortex/kortex.dart';
+import 'package:kortex_state/kortex_state.dart';
 import 'package:kortex_forms/src/kortex_field.dart';
 
 /// Groups [KortexField] instances for coordinated `validate()`, `reset()`, and `dispose()`.

@@ -1,4 +1,4 @@
-name: kortex
+name: kortex_state
 description: Fine-grained signal reactivity and explicit widget-tree scoping for Flutter, with zero third-party dependencies.
 version: 0.3.1
 repository: https://github.com/DenersonNobre/Kortex
@@ -63,3 +63,4 @@ flutter:
   #
   # For details regarding fonts in packages, see
   # https://flutter.dev/to/font-from-package
+

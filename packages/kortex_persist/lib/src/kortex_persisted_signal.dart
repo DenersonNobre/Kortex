@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:kortex/kortex.dart';
+import 'package:kortex_state/kortex_state.dart';
 import 'package:kortex_persist/src/kortex_storage.dart';
 
 /// Serializer converting a value of type [T] to a [String].

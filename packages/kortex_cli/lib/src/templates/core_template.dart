@@ -12,10 +12,25 @@ String coreTypesTemplate() => r'''
 /// Shared application result aliases.
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
-typedef AppFailure = IFailure;
-typedef AppResult<T> = IResult<T, IFailure>;
+/// Expected business failure with a stable [code] and a human [message].
+final class AppFailure {
+  /// Creates a failure with [code] and [message].
+  const AppFailure(this.code, this.message);
+
+  /// Stable code for branching (never free text).
+  final String code;
+
+  /// Human-readable message for display/logging.
+  final String message;
+}
+
+/// Standard app result: Success<T, AppFailure> or Failure<T, AppFailure>.
+typedef AppResult<T> = IResult<T, AppFailure>;
+
+/// Standard async app result.
+typedef AppResultAsync<T> = Future<IResult<T, AppFailure>>;
 ''';
 
 String coreSessionTemplate() => r'''
@@ -30,7 +45,7 @@ String coreSessionProviderTemplate() => r'''
 /// Minimal session provider contract.
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 /// Represents the current user session.
 class SessionUser {
@@ -40,7 +55,7 @@ class SessionUser {
 }
 
 /// Session provider abstraction.
-abstract interface class ISessionProvider implements IKortexRepository {
+abstract interface class ISessionProvider {
   SessionUser get currentUser;
 }
 
@@ -70,7 +85,7 @@ String coreErrorFeedbackMixinTemplate() => r'''
 /// Error feedback mixin for controllers.
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 mixin KortexErrorMixin on IKortexController {
   final KortexSignal<String> error = KortexSignal<String>('');
@@ -86,7 +101,7 @@ String coreErrorSnackbarListenerTemplate() => r'''
 library;
 
 import 'package:flutter/material.dart';
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 class KortexErrorSnackBarListener extends StatelessWidget {
   const KortexErrorSnackBarListener({
@@ -115,28 +130,6 @@ class KortexErrorSnackBarListener extends StatelessWidget {
         return child;
       },
     );
-  }
-}
-''';
-
-String deviceOrientationTemplate() => '''
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-
-/// Locks portrait orientation on phone-sized screens while keeping tablets/desktop free.
-Future<void> configurePreferredOrientations({
-  double phoneBreakpoint = 600,
-}) async {
-  if (kIsWeb) {
-    return;
-  }
-  final view = PlatformDispatcher.instance.views.first;
-  final logicalSize = view.physicalSize / view.devicePixelRatio;
-  if (logicalSize.shortestSide < phoneBreakpoint) {
-    await SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
   }
 }
 ''';

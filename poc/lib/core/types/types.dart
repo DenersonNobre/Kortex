@@ -4,7 +4,7 @@
 /// duplicar o pattern `Result` ja fornecido pela biblioteca.
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 /// Falha esperada de negocio com [code] e [message].
 final class AppFailure {

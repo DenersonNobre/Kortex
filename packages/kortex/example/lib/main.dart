@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 void main() => runApp(const MaterialApp(home: DemoPage()));
 

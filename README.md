@@ -15,7 +15,7 @@ Monorepo Flutter/Dart modular para gerenciamento de estado, formulários, persis
 | `kortex_sqlite` | Implementação SQLite para persistência |
 | `kortex_rest` | Cliente e contratos REST |
 | `kortex_lint` | Regras de lint customizadas do ecossistema Kortex |
-| `kortex_lib` | Pacote agregador |
+| `kortex` | Pacote agregador (umbrella) |
 
 ## Comandos
 
@@ -32,3 +32,4 @@ Consulte o `README.md` e o `example/lib/main.dart` dentro de cada pacote em `pac
 Para gerar a estrutura padrão de apps e módulos Kortex (`StatelessWidget`-first, `KortexScope`, `AppRoutes`/`AppPages` e testes), consulte o repositório oficial no GitHub:
 
 - https://github.com/DenersonNobre/Kortex
+

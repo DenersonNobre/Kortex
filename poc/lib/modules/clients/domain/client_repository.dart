@@ -7,7 +7,7 @@
 /// Dependencias: apenas a entidade (puro).
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import 'client.dart';
 

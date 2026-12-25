@@ -1,6 +1,7 @@
 name: kortex_router_example
 description: Example app demonstrating kortex_router with per-entry scopes and tri-state guards.
 publish_to: none
+resolution: workspace
 version: 0.1.0
 
 environment:
@@ -10,7 +11,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  kortex: ^0.3.0
+  kortex_state: ^0.3.0
   kortex_router:
     path: ../
 
@@ -21,3 +22,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+

@@ -5,7 +5,7 @@
 /// `UC-04.03`) nor import Flutter/`BuildContext`.
 ///
 /// Internal and test usage:
-/// `import 'package:kortex/src/reactive/reactive.dart';`
+/// `import 'package:kortex_state/src/reactive/reactive.dart';`
 library;
 
 export 'kortex_command.dart';

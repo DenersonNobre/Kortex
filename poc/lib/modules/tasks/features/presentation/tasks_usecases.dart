@@ -8,7 +8,7 @@
 /// Dependências: commands e queries (puro, sem UI).
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 import 'package:poc/core/core.dart';
 
 import '../../domain/.index.dart';

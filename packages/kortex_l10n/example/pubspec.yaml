@@ -1,6 +1,7 @@
 name: kortex_l10n_example
 description: Example app demonstrating kortex_l10n runtime locale switching.
 publish_to: none
+resolution: workspace
 version: 0.1.0
 
 environment:
@@ -20,3 +21,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+

@@ -7,7 +7,7 @@
 /// Dependencies: `kortex` + clients module feature layer.
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import 'package:poc/core/core.dart';
 

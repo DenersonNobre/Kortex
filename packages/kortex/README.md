@@ -1,4 +1,4 @@
-# kortex_lib
+# kortex
 
 Umbrella barrel for [`kortex`](https://pub.dev/packages/kortex) applications, re-exporting the seven Kortex packages from a single import:
 
@@ -13,13 +13,13 @@ Umbrella barrel for [`kortex`](https://pub.dev/packages/kortex) applications, re
 ## Usage
 
 ```dart
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex_state/kortex_state.dart';
 ```
 
 ## Política de Dependências & Fronteira de API
 
-- **Fronteira estrita de exports**: apenas `lib/kortex_lib.dart` re-exportando os 7 pacotes (`kortex`, `kortex_core`, `kortex_forms`, `kortex_rest`, `kortex_router`, `kortex_sqlite` e `kortex_widgets`); nenhuma outra lib é exportada.
-- **Sem duplicação de núcleo**: `kortex_lib` não duplica primitivas reativas nem de ciclo de vida de `kortex`.
+- **Fronteira estrita de exports**: apenas `lib/kortex.dart` re-exportando os 7 pacotes (`kortex`, `kortex_core`, `kortex_forms`, `kortex_rest`, `kortex_router`, `kortex_sqlite` e `kortex_widgets`); nenhuma outra lib é exportada.
+- **Sem duplicação de núcleo**: `kortex` (umbrella) não duplica primitivas reativas nem de ciclo de vida de `kortex`.
 
 ## Quando usar / Quando NÃO usar
 

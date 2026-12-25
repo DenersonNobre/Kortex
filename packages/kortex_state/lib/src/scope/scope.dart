@@ -4,7 +4,7 @@
 /// It does NOT expose the `Overlay` capture (that is `KortexScope.capture`
 /// at `UC-03.02`) nor global state.
 ///
-/// Usage: `import 'package:kortex/src/scope/scope.dart';`
+/// Usage: `import 'package:kortex_state/src/scope/scope.dart';`
 library;
 
 export 'kortex_context_extensions.dart';

@@ -7,7 +7,7 @@
 /// Dependências: domínio + `dart:core` (puro).
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import '../domain/entities/category.dart';
 import '../domain/repositories/category_repository.dart';

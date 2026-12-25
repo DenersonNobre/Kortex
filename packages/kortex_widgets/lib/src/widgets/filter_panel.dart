@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_state/kortex_state.dart';
 
 /// One selectable entry of a [FilterPanel] (pure value, without rule).
 class FilterOption<T> {

@@ -1,6 +1,7 @@
 name: example
 description: Minimal example of the kortex package for pub.dev (counter + saving).
 publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.13.5
@@ -9,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  kortex:
+  kortex_state:
     path: ../
 
 dev_dependencies:
@@ -19,3 +20,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+
