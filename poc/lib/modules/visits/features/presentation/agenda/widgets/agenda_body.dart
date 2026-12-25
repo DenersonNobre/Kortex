@@ -34,17 +34,11 @@ class AgendaBody extends StatelessWidget {
 
           KortexAsyncData<List<VisitRow>>(value: final rows) =>
             rows.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Nenhuma visita neste dia',
-                    ),
-                  )
+                ? const Center(child: Text('Nenhuma visita neste dia'))
                 : ListView.separated(
                     padding: const EdgeInsets.all(12),
                     itemCount: rows.length,
-                    separatorBuilder: (_, _) => const SizedBox(
-                      height: 8,
-                    ),
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (_, index) {
                       final row = rows[index];
                       return Card(

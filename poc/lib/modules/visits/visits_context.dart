@@ -7,7 +7,12 @@ import '../clients/data/client_store.dart';
 import '../session/domain/session.dart';
 
 import 'data/visit_store.dart';
-import 'features/.index.dart';
+import 'features/presentation/agenda/agenda_controller.dart';
+import 'features/presentation/agenda/agenda_usecases.dart';
+import 'features/presentation/edit_visits/visit_edit_controller.dart';
+import 'features/presentation/edit_visits/visit_edit_usecases.dart';
+import 'features/presentation/list_visits/visits_controller.dart';
+import 'features/presentation/list_visits/visits_list_usecases.dart';
 
 /// Builds the provider wiring for the visits module.
 class VisitsModule extends IKortexModule {
@@ -64,3 +69,6 @@ class _VisitsAgendaModule extends IKortexModule {
     ),
   ];
 }
+
+/// Backward-compatible alias for previous static context name.
+typedef VisitsContext = VisitsModule;

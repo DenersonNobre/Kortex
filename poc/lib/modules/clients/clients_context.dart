@@ -4,7 +4,8 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 
 import 'data/client_store.dart';
-import 'features/.index.dart';
+import 'features/presentation/list_clients/clients_list_controller.dart';
+import 'features/presentation/list_clients/clients_list_usecases.dart';
 
 /// Builds the provider wiring for the clients module.
 class ClientsModule extends IKortexModule {

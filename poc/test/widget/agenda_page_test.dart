@@ -1,13 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:poc/app/visits_app.dart';
+import 'package:kortex_lib/kortex_lib.dart';
+import 'package:poc/app/app_shell.dart';
+import 'package:poc/app/themes/app_theme.dart';
+import 'package:poc/modules/clients/clients_context.dart';
+import 'package:poc/modules/clients/data/client_store.dart';
+import 'package:poc/modules/session/data/session_provider.dart';
+import 'package:poc/modules/session/domain/session.dart';
+import 'package:poc/modules/visits/data/visit_store.dart';
+import 'package:poc/modules/visits/visits_context.dart';
+
+Widget _app({
+  List<KortexProvider<dynamic>> overrides = const [],
+  bool seedDemo = true,
+  bool seedPreview = false,
+}) => KortexScope(
+  overrides: overrides,
+  providers: [
+    KortexProvider<InMemoryClientStore>(
+      create: (_) =>
+          InMemoryClientStore(seedDemo: seedDemo, seedPreview: seedPreview),
+    ),
+    KortexProvider<InMemoryVisitStore>(
+      create: (_) => InMemoryVisitStore(seedDemo: seedPreview),
+    ),
+    KortexProvider<ISessionProvider>(
+      create: (_) => InMemorySessionProvider.demo(),
+    ),
+    ...ClientsModule().providers,
+    ...VisitsModule().providers,
+  ],
+  child: MaterialApp(theme: AppTheme.light, home: const AppShell()),
+);
 
 void main() {
   group('AgendaPage', () {
     testWidgets('mostra cards do mes e vira para o detalhe do dia vazio', (
       tester,
     ) async {
-      await tester.pumpWidget(createVisitsApp(seedDemo: false));
+      await tester.pumpWidget(_app(seedDemo: false));
       await tester.pump(const Duration(seconds: 2));
 
       await tester.tap(find.text('Agenda'));
@@ -37,7 +68,7 @@ void main() {
     });
 
     testWidgets('agenda mostra so a visita do dia agendado', (tester) async {
-      await tester.pumpWidget(createVisitsApp());
+      await tester.pumpWidget(_app());
       await tester.pump(const Duration(seconds: 2));
 
       // Agenda uma visita (o controller usa amanha quando nao ha data).
@@ -103,7 +134,7 @@ void main() {
     });
 
     testWidgets('navegacao entre areas preserva o estado', (tester) async {
-      await tester.pumpWidget(createVisitsApp());
+      await tester.pumpWidget(_app());
       await tester.pump(const Duration(seconds: 2));
 
       await tester.tap(find.text('Clientes'));

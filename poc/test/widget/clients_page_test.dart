@@ -1,17 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:poc/app/visits_app.dart';
+import 'package:kortex_lib/kortex_lib.dart';
+import 'package:poc/app/app_shell.dart';
+import 'package:poc/app/themes/app_theme.dart';
+import 'package:poc/modules/clients/clients_context.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
 import 'package:poc/modules/clients/features/presentation/list_clients/clients_list_controller.dart';
 import 'package:poc/modules/clients/features/presentation/list_clients/clients_list_usecases.dart';
+import 'package:poc/modules/session/data/session_provider.dart';
+import 'package:poc/modules/session/domain/session.dart';
+import 'package:poc/modules/visits/data/visit_store.dart';
+import 'package:poc/modules/visits/visits_context.dart';
 
 import '../support/controller_lifecycle.dart';
 
 /// Fachada sobre store em memoria (sem latencia).
 ClientsListUseCases _useCases([InMemoryClientStore? store]) =>
-    ClientsListUseCases(
-      store ?? InMemoryClientStore(latency: Duration.zero),
-    );
+    ClientsListUseCases(store ?? InMemoryClientStore(latency: Duration.zero));
+
+Widget _app({bool seedDemo = true}) => KortexScope(
+  providers: [
+    KortexProvider<InMemoryClientStore>(
+      create: (_) => InMemoryClientStore(seedDemo: seedDemo),
+    ),
+    KortexProvider<InMemoryVisitStore>(
+      create: (_) => InMemoryVisitStore(),
+    ),
+    KortexProvider<ISessionProvider>(
+      create: (_) => InMemorySessionProvider.demo(),
+    ),
+    ...ClientsModule().providers,
+    ...VisitsModule().providers,
+  ],
+  child: MaterialApp(theme: AppTheme.light, home: const AppShell()),
+);
 
 void main() {
   group('ClientsListController', () {
@@ -64,7 +86,7 @@ void main() {
 
   group('ClientsListPage', () {
     testWidgets('lista vazia mostra estado explicito', (tester) async {
-      await tester.pumpWidget(createVisitsApp(seedDemo: false));
+      await tester.pumpWidget(_app(seedDemo: false));
       await tester.pump(const Duration(seconds: 2));
 
       await tester.tap(find.text('Clientes'));
@@ -75,7 +97,7 @@ void main() {
     });
 
     testWidgets('cadastra cliente pelo dialog', (tester) async {
-      await tester.pumpWidget(createVisitsApp(seedDemo: false));
+      await tester.pumpWidget(_app(seedDemo: false));
       await tester.pump(const Duration(seconds: 2));
 
       await tester.tap(find.text('Clientes'));

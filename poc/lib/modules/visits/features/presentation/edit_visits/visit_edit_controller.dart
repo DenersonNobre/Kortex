@@ -13,8 +13,8 @@ import 'package:kortex_lib/kortex_lib.dart';
 import 'package:poc/core/core.dart';
 
 import '../../../../clients/domain/client.dart';
-import '../../../domain/checklist_item.dart';
-import '../../../domain/visit.dart';
+import '../../../domain/entities/checklist_item.dart';
+import '../../../domain/entities/visit.dart';
 import 'visit_edit_usecases.dart';
 
 /// Controller for visit mutation flows (create/status/checklist).
@@ -23,9 +23,7 @@ class VisitEditController extends IKortexController with KortexErrorMixin {
   VisitEditController(this._useCases, {this.onChanged}) {
     LogManager.scope('Lifecycle').debug('$runtimeType criado');
     startCommand = autoDispose(
-      kortexCommand<int, AppResult<Visit>>(
-        _useCases.startVisit,
-      ),
+      kortexCommand<int, AppResult<Visit>>(_useCases.startVisit),
     );
     autoDispose(titleField);
     autoDispose(clients);

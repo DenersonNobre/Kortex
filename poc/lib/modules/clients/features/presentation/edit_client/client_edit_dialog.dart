@@ -16,10 +16,8 @@ import '../list_clients/clients_list_controller.dart';
 Future<void> showNewClientDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
-    builder: (_) => KortexScope.capture(
-      context: context,
-      child: const NewClientDialog(),
-    ),
+    builder: (_) =>
+        KortexScope.capture(context: context, child: const NewClientDialog()),
   );
 }
 

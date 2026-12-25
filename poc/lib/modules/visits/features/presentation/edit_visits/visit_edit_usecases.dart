@@ -25,18 +25,18 @@ class VisitEditUseCases implements IKortexUseCases {
     required ISessionProvider session,
     DateTime Function()? now,
   }) : _session = session,
-       _schedule = ScheduleVisitUseCase(visits, clients, session, now: now),
-       _listClients = ListAvailableClientsUseCase(clients),
-       _toggle = ToggleChecklistItemUseCase(visits),
-       _complete = CompleteVisitUseCase(visits),
-       _start = StartVisitUseCase(visits);
+       _schedule = ScheduleVisitCommand(visits, clients, session, now: now),
+       _listClients = ListAvailableClientsQuery(clients),
+       _toggle = ToggleChecklistItemCommand(visits),
+       _complete = CompleteVisitCommand(visits),
+       _start = StartVisitCommand(visits);
 
   final ISessionProvider _session;
-  final ListAvailableClientsUseCase _listClients;
-  final ScheduleVisitUseCase _schedule;
-  final StartVisitUseCase _start;
-  final CompleteVisitUseCase _complete;
-  final ToggleChecklistItemUseCase _toggle;
+  final ListAvailableClientsQuery _listClients;
+  final ScheduleVisitCommand _schedule;
+  final StartVisitCommand _start;
+  final CompleteVisitCommand _complete;
+  final ToggleChecklistItemCommand _toggle;
 
   /// Session user (technician responsible for created visits).
   SessionUser get currentUser => _session.currentUser;

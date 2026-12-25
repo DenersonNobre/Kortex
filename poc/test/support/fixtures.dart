@@ -1,5 +1,5 @@
 import 'package:poc/core/core.dart';
-import 'package:poc/modules/visits/domain/scheduled_at.dart';
+import 'package:poc/modules/visits/domain/value_objects/scheduled_at.dart';
 
 /// "Agora" fixo dos testes de dominio (determinismo).
 final DateTime testNow = DateTime(2026, 11, 20, 9, 0);

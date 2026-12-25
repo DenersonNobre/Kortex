@@ -21,9 +21,9 @@ class VisitsListUseCases implements IKortexUseCases {
   VisitsListUseCases({
     required IVisitRepository visits,
     required IClientRepository clients,
-  }) : _list = ListVisitsUseCase(visits, clients);
+  }) : _list = ListVisitsQuery(visits, clients);
 
-  final ListVisitsUseCase _list;
+  final ListVisitsQuery _list;
 
   /// Lists visits with client, technician and progress.
   Future<List<VisitRow>> listVisits({EVisitStatus? status, DateTime? day}) =>

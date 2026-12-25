@@ -10,17 +10,17 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 
 import '../../../clients/domain/client_repository.dart';
-import '../../domain/visit_repository.dart';
-import '../../domain/visit_status.dart';
+import '../../domain/repositories/visit_repository.dart';
+import '../../domain/value_objects/visit_status.dart';
 import '../dtos/visit_row.dart';
 
 /// Input for listing visits: optional [status] and [day] filters.
 typedef ListVisitsInput = ({EVisitStatus? status, DateTime? day});
 
 /// Lists visits resolving client names; optional filters by status and day.
-class ListVisitsUseCase implements IUseCase<ListVisitsInput, List<VisitRow>> {
+class ListVisitsQuery implements IUseCase<ListVisitsInput, List<VisitRow>> {
   /// Creates the use case over [visits] and [clients].
-  const ListVisitsUseCase(this._visits, this._clients);
+  const ListVisitsQuery(this._visits, this._clients);
 
   final IVisitRepository _visits;
   final IClientRepository _clients;

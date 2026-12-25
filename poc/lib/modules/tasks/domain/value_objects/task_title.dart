@@ -26,10 +26,7 @@ final class TaskTitle {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) {
       return const Failure(
-        AppFailure(
-          TaskFailureCodes.emptyTitle,
-          'Título não pode ser vazio.',
-        ),
+        AppFailure(TaskFailureCodes.emptyTitle, 'Título não pode ser vazio.'),
       );
     }
     if (trimmed.length > maxLength) {

@@ -13,9 +13,9 @@ import 'dart:async';
 
 import 'package:poc/core/core.dart';
 
-import '../domain/scheduled_at.dart';
-import '../domain/visit_repository.dart';
-import '../domain/visit.dart';
+import '../domain/value_objects/scheduled_at.dart';
+import '../domain/repositories/visit_repository.dart';
+import '../domain/entities/visit.dart';
 
 /// Store volatil de visitas com latencia simulada.
 class InMemoryVisitStore implements IVisitRepository, IKortexRepository {

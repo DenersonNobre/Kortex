@@ -111,10 +111,7 @@ void main() {
       );
 
       expect(scheduled, isTrue);
-      expect(
-        list.visits.state.value.valueOrNull!.single.clientName,
-        'Segundo',
-      );
+      expect(list.visits.state.value.valueOrNull!.single.clientName, 'Segundo');
       edit.dispose();
       list.dispose();
     });
@@ -162,10 +159,7 @@ void main() {
       final started = await edit.startVisit(visitId);
 
       expect(started, isTrue);
-      expect(
-        list.visits.state.value.valueOrNull!.single.status,
-        'in_progress',
-      );
+      expect(list.visits.state.value.valueOrNull!.single.status, 'in_progress');
       edit.dispose();
       list.dispose();
     });
@@ -184,9 +178,7 @@ void main() {
     test('erro de infraestrutura vira KortexAsyncError na lista', () async {
       final visits = InMemoryVisitStore(latency: Duration.zero)
         ..failNext = true;
-      final controller = track(
-        VisitsController(_listUseCases(visits: visits)),
-      );
+      final controller = track(VisitsController(_listUseCases(visits: visits)));
 
       await controller.refresh();
 

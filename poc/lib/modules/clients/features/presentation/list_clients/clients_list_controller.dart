@@ -48,10 +48,7 @@ class ClientsListController extends IKortexController with KortexErrorMixin {
 
   /// Creates a client; returns `true` on success.
   Future<bool> createClient(String name, String phone) async {
-    final result = await _useCases.createClient(
-      name: name,
-      phone: phone,
-    );
+    final result = await _useCases.createClient(name: name, phone: phone);
 
     if (result is Failure<Client, AppFailure>) {
       publishError(result.message);
@@ -66,7 +63,5 @@ class ClientsListController extends IKortexController with KortexErrorMixin {
   }
 
   /// Loads clients using the current search term.
-  Future<List<Client>> _load() => _useCases.listClients(
-    search: search.peek(),
-  );
+  Future<List<Client>> _load() => _useCases.listClients(search: search.peek());
 }

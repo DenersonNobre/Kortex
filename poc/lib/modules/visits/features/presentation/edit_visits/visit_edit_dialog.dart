@@ -18,10 +18,8 @@ import 'visit_edit_controller.dart';
 Future<void> showVisitEditDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
-    builder: (_) => KortexScope.capture(
-      child: const VisitEditDialog(),
-      context: context,
-    ),
+    builder: (_) =>
+        KortexScope.capture(child: const VisitEditDialog(), context: context),
   );
 }
 
@@ -84,12 +82,7 @@ class VisitEditDialog extends StatelessWidget {
               ElevatedButton(
                 key: const Key('new-visit-save'),
                 onPressed: () {
-                  _save(
-                    context,
-                    controller,
-                    title,
-                    clientIdSignal.value,
-                  );
+                  _save(context, controller, title, clientIdSignal.value);
                 },
                 child: const Text('Agendar'),
               ),
@@ -106,10 +99,7 @@ class VisitEditDialog extends StatelessWidget {
     String title,
     int? clientId,
   ) async {
-    final created = await controller.scheduleVisit(
-      title,
-      clientId: clientId,
-    );
+    final created = await controller.scheduleVisit(title, clientId: clientId);
 
     if (!created || !context.mounted) return;
 
@@ -146,23 +136,16 @@ class _ClientDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (clients.isEmpty) {
-      return const Text(
-        'Cadastre um cliente antes de agendar.',
-      );
+      return const Text('Cadastre um cliente antes de agendar.');
     }
 
     return DropdownButtonFormField<int>(
       key: const Key('new-visit-client'),
       initialValue: selectedId,
-      decoration: const InputDecoration(
-        labelText: 'Cliente',
-      ),
+      decoration: const InputDecoration(labelText: 'Cliente'),
       items: [
         for (final client in clients)
-          DropdownMenuItem(
-            value: client.id,
-            child: Text(client.name),
-          ),
+          DropdownMenuItem(value: client.id, child: Text(client.name)),
       ],
       onChanged: onChanged,
     );

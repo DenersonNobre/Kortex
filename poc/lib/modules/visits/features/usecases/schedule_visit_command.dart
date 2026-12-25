@@ -13,10 +13,10 @@ import 'package:poc/core/core.dart';
 import '../../../clients/domain/client_failures.dart';
 import '../../../clients/domain/client_repository.dart';
 import '../../../session/domain/session.dart';
-import '../../domain/checklist_item.dart';
-import '../../domain/scheduled_at.dart';
-import '../../domain/visit.dart';
-import '../../domain/visit_repository.dart';
+import '../../domain/entities/checklist_item.dart';
+import '../../domain/value_objects/scheduled_at.dart';
+import '../../domain/entities/visit.dart';
+import '../../domain/repositories/visit_repository.dart';
 
 /// Input for scheduling a visit.
 typedef ScheduleVisitInput = ({
@@ -28,13 +28,13 @@ typedef ScheduleVisitInput = ({
 });
 
 /// Schedules a visit for an existing client, assigned to the session user.
-class ScheduleVisitUseCase
+class ScheduleVisitCommand
     implements IUseCase<ScheduleVisitInput, AppResult<Visit>> {
   /// Creates the use case over [visits] and [clients].
   ///
   /// The responsible technician comes from [session]. [now] is injectable to
   /// keep the domain deterministic in tests.
-  ScheduleVisitUseCase(
+  ScheduleVisitCommand(
     this._visits,
     this._clients,
     this._session, {

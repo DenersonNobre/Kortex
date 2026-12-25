@@ -97,15 +97,7 @@ class _DayHeader extends StatelessWidget {
     required this.onTap,
   });
 
-  static const _weekdays = [
-    'Seg',
-    'Ter',
-    'Qua',
-    'Qui',
-    'Sex',
-    'Sab',
-    'Dom',
-  ];
+  static const _weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'];
 
   @override
   Widget build(BuildContext context) {
@@ -133,10 +125,8 @@ class _DayHeader extends StatelessWidget {
         children: [
           Text(
             '${day.day} • ${_weekdays[day.weekday - 1]}',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: headerTextColor,
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: headerTextColor, fontWeight: FontWeight.bold),
           ),
           Icon(
             hasVisits
@@ -225,10 +215,7 @@ class _DayFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       color: hasVisits
           ? scheme.tertiary.withValues(alpha: 0.14)
           : scheme.surfaceContainerLow,

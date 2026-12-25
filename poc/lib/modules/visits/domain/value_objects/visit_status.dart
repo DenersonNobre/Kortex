@@ -9,7 +9,7 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import 'visit_failures.dart';
+import '../failures/visit_failures.dart';
 
 /// Situacao possivel de uma visita tecnica.
 enum EVisitStatus {

@@ -2,11 +2,11 @@ import 'package:poc/core/core.dart';
 
 import '../support/fixtures.dart';
 
-import 'package:poc/modules/visits/domain/checklist_item.dart';
-import 'package:poc/modules/visits/domain/visit.dart';
-import 'package:poc/modules/visits/domain/visit_failures.dart';
-import 'package:poc/modules/visits/domain/visit_status.dart';
-import 'package:poc/modules/visits/domain/visit_title.dart';
+import 'package:poc/modules/visits/domain/entities/checklist_item.dart';
+import 'package:poc/modules/visits/domain/entities/visit.dart';
+import 'package:poc/modules/visits/domain/failures/visit_failures.dart';
+import 'package:poc/modules/visits/domain/value_objects/visit_status.dart';
+import 'package:poc/modules/visits/domain/value_objects/visit_title.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Desembrulha um `Ok` (falha o teste se for `Fail`).

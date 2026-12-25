@@ -12,9 +12,9 @@ library;
 import 'package:poc/core/core.dart';
 
 import 'checklist_item.dart';
-import 'scheduled_at.dart';
-import 'visit_status.dart';
-import 'visit_title.dart';
+import '../value_objects/scheduled_at.dart';
+import '../value_objects/visit_status.dart';
+import '../value_objects/visit_title.dart';
 
 /// Visita tecnica sempre valida (construcao so via `draft`).
 final class Visit {

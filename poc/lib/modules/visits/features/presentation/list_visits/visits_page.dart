@@ -44,10 +44,7 @@ class VisitsPage extends IKortexPage<VisitsController> {
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _StatusFilter(),
-          _PageShell(),
-        ],
+        children: [_StatusFilter(), _PageShell()],
       ),
     );
   }
@@ -64,10 +61,7 @@ class _StatusFilter extends IKortexWidget<VisitsController> {
         final active = controller.statusFilter.value;
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 8,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             children: [
               for (final option in _options)
@@ -118,9 +112,7 @@ class _PageShell extends IKortexWidget<VisitsController> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Falha ao carregar as visitas',
-              ),
+              const Text('Falha ao carregar as visitas'),
               TextButton(
                 key: const Key('visits-retry'),
                 onPressed: controller.refresh,

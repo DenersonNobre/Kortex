@@ -10,15 +10,15 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 import 'package:poc/core/core.dart';
 
-import '../../domain/visit.dart';
-import '../../domain/visit_failures.dart';
-import '../../domain/visit_repository.dart';
-import '../../domain/visit_status.dart';
+import '../../domain/entities/visit.dart';
+import '../../domain/failures/visit_failures.dart';
+import '../../domain/repositories/visit_repository.dart';
+import '../../domain/value_objects/visit_status.dart';
 
 /// Starts a scheduled visit.
-class StartVisitUseCase implements IUseCase<int, AppResult<Visit>> {
+class StartVisitCommand implements IUseCase<int, AppResult<Visit>> {
   /// Creates the use case over [visits].
-  const StartVisitUseCase(this._visits);
+  const StartVisitCommand(this._visits);
 
   final IVisitRepository _visits;
 
