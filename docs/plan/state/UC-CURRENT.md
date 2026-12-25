@@ -1,8 +1,6 @@
 # UC-CURRENT — Estado da Fatia Corrente
 
-- **Estado real (verificado em 2026-12-23)**: sem fatia de implementação em aberto.
-- **Entregas concluídas**: `EPIC18`..`EPIC21` concluídos e sincronizados em `origin` (GitHub) e `gitea` (ver `git log`).
-- **Último commit (HEAD)**: `899b47b chore(poc): remove unused kortex_br import` — `main` sincronizada com `origin/main` e `gitea/main`.
+- **Estado real (verificado em 2026-12-25)**: sem fatia de implementação em aberto.
 - **Bloqueios**: nenhum.
-- **Próximo passo acionável**: publicar versões atualizadas no `pub.dev` quando desejado (sem bloqueios abertos).
+- **Próximo passo acionável**: atualizar templates do `kortex_cli` para o padrão `IKortexModule` + `IKortexAppModule` + `KortexNavigationShell` (ver `CHECKPOINT.md`).
 - **Ao retomar**: ler `CHECKPOINT.md` → este arquivo → `docs/plan/README.md` conforme necessidade.

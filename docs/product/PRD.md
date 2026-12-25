@@ -8,7 +8,7 @@
 
 ## 1. Visão Geral & Proposta de Valor
 
-Kortex é um pacote Dart/Flutter minimalista e de zero dependências externas (`sdk: flutter`) que fornece reatividade granular por sinais (`KortexSignal`, `IKortexReadonlySignal`, `KortexComputed`, `KortexEffect`, `KortexResource`, `KortexCommand`), escopo explícito de dependências na árvore de widgets (`KortexScope`) com ciclo de vida determinístico (`dispose`), contratos para UI prioritariamente `StatelessWidget` (`IKortexController`, `IKortexPage`, `IKortexDisposable`) e construção reativa de UI (`KortexWatch`, `KortexSelector`, `KortexListener`, `KortexResourceBuilder`).
+Kortex é um monorepo Dart/Flutter minimalista que fornece reatividade granular por sinais (`KortexSignal`, `IKortexReadonlySignal`, `KortexComputed`, `KortexEffect`, `KortexResource`, `KortexCommand`), escopo explícito de dependências na árvore de widgets (`KortexScope`) com ciclo de vida determinístico (`dispose`), contratos para UI prioritariamente `StatelessWidget` (`IKortexController`, `IKortexPage`, `IKortexDisposable`) e construção reativa de UI (`KortexWatch`, `KortexSelector`, `KortexListener`, `KortexResourceBuilder`). A regra de zero dependências externas aplica-se estritamente ao núcleo reativo `kortex_state` (`sdk: flutter`); os demais pacotes podem encapsular dependências isoladas (ex.: `kortex_core` usa `crypto`/`encrypt`).
 
 ### 1.1 Declaração do Problema (Problem Statement)
 
@@ -24,7 +24,7 @@ Kortex é um pacote Dart/Flutter minimalista e de zero dependências externas (`
 - **Que buscam**: Reatividade granular completa, encapsulamento de estado, UI prioritariamente `StatelessWidget`, escopo explícito na árvore de widgets e segurança assíncrona — sem estado global implícito nem acoplamento monolítico.
 - **O Kortex é**: Uma biblioteca Dart/Flutter minimalista de reatividade por sinais e escopo de dependências vinculado à árvore de widgets.
 - **Que entrega**:
-  - **Zero dependências de terceiros**: elimina conflitos de versão no `pubspec.yaml` e lock-in de pacotes externos.
+  - **Zero dependências de terceiros no `kortex_state`**: o núcleo reativo (`kortex_state`) mantém apenas `sdk: flutter`, eliminando conflitos de versão e lock-in no core; demais pacotes isolam suas dependências (ex.: `kortex_core` usa `crypto`/`encrypt`).
   - **Escopo explícito por construção**: zero Service Locator global, zero `BuildContext` implícito, zero classe base mágica de controller e zero acoplamento a roteador/HTTP/storage.
   - **UI prioritariamente `StatelessWidget`**: `IKortexPage<TController>` + `KortexWatch` / `KortexSelector` / `KortexListener` eliminam a necessidade de `StatefulWidget` na maior parte das telas.
   - **Escopo explícito e testável**: dependências (controllers, serviços, repositories e datasources) resolvidas na árvore via `BuildContext` com `overrides` fáceis para testes de widget e `dispose` determinístico.
@@ -50,7 +50,7 @@ Kortex é um pacote Dart/Flutter minimalista e de zero dependências externas (`
 - **Perfil Demográfico / Contexto**: Desenvolvedor Dart/Flutter que evita frameworks monolíticos e quer controle explícito sobre estado, efeitos e UI baseada em `StatelessWidget`.
 - **Dores Principais**: Rebuilds desnecessários, mutabilidade vazada para a view, callbacks de erro/navegação disparados durante `build` e duplo clique em botões assíncronos.
 - **Jornada de Sucesso (Happy Path)**:
-  1. Declara apenas `kortex` (dependência exclusiva de `sdk: flutter`) no `pubspec.yaml`.
+  1. Declara apenas `kortex_state` (dependência exclusiva de `sdk: flutter`) no `pubspec.yaml`.
   2. Modela estado privado com `KortexSignal` dentro de um `IKortexController`, expõe `IKortexReadonlySignal`/`KortexComputed`, usa `KortexResource` para leitura e `KortexCommand` para mutações.
   3. Constrói a tela estendendo `IKortexPage<MeuController>` (`StatelessWidget`) com `KortexWatch`, `KortexSelector`, `KortexListener` e `KortexResourceBuilder`.
 
@@ -101,7 +101,7 @@ Kortex é um pacote Dart/Flutter minimalista e de zero dependências externas (`
 
 ## 4. Requisitos Não Funcionais (RNF) & Restrições de Isolamento
 
-- **RNF-01 (Zero Dependências Externas no Núcleo)**: A regra de zero dependências de terceiros (`pubspec.yaml` contendo apenas `flutter` / `sdk: flutter`) aplica-se estritamente aos pacotes-núcleo (`kortex_state`, `kortex_core`, `kortex_widgets`, `kortex_br`). Pacotes adaptadores opcionais (como `kortex_router` sobre `go_router`) podem encapsular dependências externas sem contaminar o núcleo.
+- **RNF-01 (Zero Dependências Externas no Núcleo Reativo)**: A regra de zero dependências de terceiros (`pubspec.yaml` contendo apenas `flutter` / `sdk: flutter`) aplica-se estritamente ao pacote-núcleo reativo `kortex_state`. Os demais pacotes podem encapsular dependências isoladas conforme seu propósito (ex.: `kortex_core` usa `crypto`/`encrypt`; `kortex_widgets`/`kortex_br` dependem do SDK Flutter; adaptadores como `kortex_router` sobre `go_router`), sem contaminar o núcleo reativo. `kortex_router` e `kortex_cli` estão no escopo do monorepo.
 - **RNF-02 (Pureza da Camada Reativa)**: `lib/src/reactive/` não importa `package:flutter/widgets.dart` nem depende de `BuildContext`.
 - **RNF-03 (Zero Estado Global / Zero Mágica)**: Nenhuma API resolve dependências sem `BuildContext` ou árvore de widgets; nenhuma classe usa reflexão/duck-typing para ciclo de vida.
 - **RNF-04 (Segurança de Ciclo de Vida)**: Nenhuma notificação dispara em nó ou widget já descartado (`disposed` / `!mounted`), e todo efeito fora da UI retorna handle descartável explícito.
@@ -118,7 +118,7 @@ Para assegurar previsibilidade, minimalismo e isolamento explícito na árvore d
 3. **Roteador próprio ou abstração de navegação** (funciona com `Navigator` ou qualquer roteador declarativo externo).
 4. **Helpers sem `BuildContext`** para diálogos, snackbars, temas ou mídia.
 5. **Cliente HTTP, persistência local, serialização JSON, i18n, logger global estático ou abstrações cerimoniais de `Repository`/`DataSource`**.
-6. **Code generation (`build_runner`) ou CLI (`kortex_cli`)**.
+6. **Code generation (`build_runner`)**. (`kortex_router` e `kortex_cli` estão no escopo do monorepo como pacotes dedicados.)
 
 ---
 
@@ -127,7 +127,7 @@ Para assegurar previsibilidade, minimalismo e isolamento explícito na árvore d
 | Métrica / Indicador | Linha de Base | Meta do Produto (Target) |
 | --- | --- | --- |
 | **Conformidade Estática (`flutter analyze`)** | N/A (novo pacote) | **0 warnings / 0 erros sob `flutter_lints`** |
-| **Dependências Externas nos Pacotes-Núcleo** | Pacotes de terceiros em `kortex`/`kortex_core` | **0 dependências externas no núcleo (`sdk: flutter` / Dart puro); adaptadores isolam terceiros** |
+| **Dependências Externas no Núcleo Reativo** | Pacotes de terceiros no núcleo reativo | **0 dependências externas em `kortex_state` (`sdk: flutter` / Dart puro); `kortex_core` usa `crypto`/`encrypt`; adaptadores isolam terceiros** |
 | **Cobertura de Cenários Críticos em Testes** | 0% | **100% dos cenários críticos cobertos**: `Signal` (`equals`, `peek`), `Computed`, `Effect` (`onCleanup`, `debounce`), `Batch`, `Untracked`, `Resource` (`previousValue`, race condition/erro), `StreamResource` (emissão/cancelamento), `Command` (reentrância), `DisposeBag`, `IKortexController`, `Scope` (aninhado, irmãos, ciclo, `lazy`, `.value`, `capture`, `overrides`, `dispose`), `IKortexPage`, `Watch` (`child`), `Selector`, `Listener`, `ResourceBuilder` e pontes `toKortexSignal()` / `toListenable()` |
 | **Exemplo Funcional** | N/A | **App de exemplo com `StatelessWidget` (`IKortexPage`), `IKortexController`, repository/datasource registrados em `KortexScope`, `KortexCommand`, `KortexResource` e `KortexListener` sem dependências externas** |
 
@@ -148,3 +148,5 @@ Evoluções planejadas mantendo os pilares de zero dependências externas, camad
   - Extensões nativas via `dart:developer` para inspeção no Flutter DevTools.
 - **Pacotes irmãos opcionais** (sem acoplar ao núcleo `kortex`):
   - Lints estáticos opcionais (ex.: sinal criado sem `autoDispose`) e adaptadores opcionais de persistência.
+
+

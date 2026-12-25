@@ -13,8 +13,7 @@ manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
 ## Estado real (verificado em 2026-12-25)
 
-- `main` em `617cfad` (local; pendente `push` dos últimos merges desde `0222136`).
-- `IKortexWidget`/`IKortexPage` unificados; `IKortexModule` (`KortexRepoProvider`/`KortexUseCaseProvider`/`KortexControllerProvider` via `extension type` privado `._` + `extension KortexModuleProviders`), `KortexModuleScope`, `IKortexAppModule`/`KortexApp`/`runKortexApp` (`kortex_state`), `KortexNavigationShell` (`kortex_widgets`), `IKortexRoutedModule` (`kortex_router`) e `poc/` migrada e verde (`kortex_state` 154/154, `poc` 105/105).
+- `IKortexWidget`/`IKortexPage` unificados; `IKortexModule` (`KortexRepoProvider`/`KortexUseCaseProvider`/`KortexControllerProvider` via `extension type` privado `._` + `extension KortexModuleProviders`), `KortexModuleScope`, `IKortexAppModule`/`KortexApp`/`runKortexApp` (`kortex_state`), `KortexNavigationShell` (`kortex_widgets`), `IKortexRoutedModule` (`kortex_router`) e `poc/` migrada e verde.
 
 ## Próximo passo acionável
 
