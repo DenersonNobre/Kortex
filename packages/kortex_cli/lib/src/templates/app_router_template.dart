@@ -1,9 +1,8 @@
 String appRouterTemplate() => r'''
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../../modules/home/home_context.dart';
+import '../app_shell.dart';
 import 'app_routes.dart';
-import 'app_shell.dart';
 
 /// Central Kortex router configuration.
 abstract final class AppRouter {
@@ -15,7 +14,6 @@ abstract final class AppRouter {
             name: 'home',
             builder: (context, state) => const AppShell(),
           ),
-          moduleRoute(HomeModule()),
         ],
       );
 }

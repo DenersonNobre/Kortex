@@ -62,13 +62,12 @@ void main() {
       isTrue,
     );
     expect(File('${dir.path}/meu_app/lib/main.dart').existsSync(), isTrue);
-    expect(File('${dir.path}/meu_app/lib/app/app.dart').existsSync(), isTrue);
     expect(
-      File('${dir.path}/meu_app/lib/app/app_bootstrap.dart').existsSync(),
+      File('${dir.path}/meu_app/lib/app/app_module.dart').existsSync(),
       isTrue,
     );
     expect(
-      File('${dir.path}/meu_app/lib/app/app_controller.dart').existsSync(),
+      File('${dir.path}/meu_app/lib/app/app_shell.dart').existsSync(),
       isTrue,
     );
     expect(
@@ -83,22 +82,9 @@ void main() {
       File('${dir.path}/meu_app/lib/app/themes/app_theme.dart').existsSync(),
       isTrue,
     );
-    expect(
-      File('${dir.path}/meu_app/lib/app/themes/light_theme.dart').existsSync(),
-      isTrue,
-    );
-    expect(
-      File('${dir.path}/meu_app/lib/app/themes/dark_theme.dart').existsSync(),
-      isTrue,
-    );
-    expect(
-      File('${dir.path}/meu_app/lib/app/themes/app_colors.dart').existsSync(),
-      isTrue,
-    );
     expect(File('${dir.path}/meu_app/lib/core/core.dart').existsSync(), isTrue);
     expect(
-      File('${dir.path}/meu_app/lib/core/device/device_orientation.dart')
-          .existsSync(),
+      File('${dir.path}/meu_app/lib/core/types/types.dart').existsSync(),
       isTrue,
     );
     expect(
@@ -263,4 +249,3 @@ dependencies:
     expect(File('$base/detalhe_cliente_controller.dart').existsSync(), isTrue);
   });
 }
-

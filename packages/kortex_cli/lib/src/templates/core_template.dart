@@ -14,8 +14,8 @@ library;
 
 import 'package:kortex_lib/kortex_lib.dart';
 
-typedef AppFailure = Failure;
-typedef AppResult<T> = Result<T, Failure>;
+typedef AppFailure = IFailure;
+typedef AppResult<T> = IResult<T, IFailure>;
 ''';
 
 String coreSessionTemplate() => r'''
