@@ -14,6 +14,7 @@ dependencies:
   kortex_lib:
     path: ../packages/kortex_lib
 
+  go_router: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

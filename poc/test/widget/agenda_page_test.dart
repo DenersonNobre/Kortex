@@ -6,8 +6,8 @@ import 'package:poc/app/app_module.dart';
 import 'package:poc/app/themes/app_theme.dart';
 import 'package:poc/modules/clients/clients_context.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
-import 'package:poc/modules/session/data/session_provider.dart';
-import 'package:poc/modules/session/domain/session.dart';
+import 'package:poc/core/session/session_provider.dart';
+import 'package:poc/core/session/session.dart';
 import 'package:poc/modules/visits/data/visit_store.dart';
 import 'package:poc/modules/visits/visits_context.dart';
 

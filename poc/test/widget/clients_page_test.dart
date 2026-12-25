@@ -8,8 +8,8 @@ import 'package:poc/modules/clients/clients_context.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
 import 'package:poc/modules/clients/features/presentation/list_clients/clients_list_controller.dart';
 import 'package:poc/modules/clients/features/presentation/list_clients/clients_list_usecases.dart';
-import 'package:poc/modules/session/data/session_provider.dart';
-import 'package:poc/modules/session/domain/session.dart';
+import 'package:poc/core/session/session_provider.dart';
+import 'package:poc/core/session/session.dart';
 import 'package:poc/modules/visits/data/visit_store.dart';
 import 'package:poc/modules/visits/visits_context.dart';
 

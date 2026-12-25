@@ -8,8 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
 import '../modules/clients/clients_context.dart';
-import '../modules/session/data/session_provider.dart';
-import '../modules/session/domain/session.dart';
+import '../core/session/session_provider.dart';
+import '../core/session/session.dart';
 import '../modules/tasks/tasks_context.dart';
 import '../modules/visits/visits_context.dart';
 import 'routes/app_router.dart';
@@ -51,7 +51,9 @@ class AppModule implements IKortexAppModule {
     KortexProvider<ISessionProvider>(
       create: (_) => InMemorySessionProvider.demo(),
     ),
-    KortexProvider<AppController>(create: (_) => AppController()),
+    KortexProvider<AppController>(
+      create: (_) => AppController(),
+    ),
   ];
 
   @override

@@ -11,7 +11,6 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 import 'package:poc/core/core.dart';
 
-import '../../../../session/domain/session.dart';
 import '../../../../clients/domain/.index.dart';
 import '../../../domain/.index.dart';
 import '../../usecases/.index.dart';

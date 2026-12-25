@@ -3,7 +3,6 @@ import 'package:kortex_lib/kortex_lib.dart';
 import 'package:poc/core/core.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
 import 'package:poc/modules/clients/domain/client.dart';
-import 'package:poc/modules/session/data/session_provider.dart';
 import 'package:poc/modules/visits/data/visit_store.dart';
 import 'package:poc/modules/visits/features/presentation/edit_visits/visit_edit_controller.dart';
 import 'package:poc/modules/visits/features/presentation/edit_visits/visit_edit_usecases.dart';

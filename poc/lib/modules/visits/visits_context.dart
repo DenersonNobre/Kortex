@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart'; // ignore: depend_on_referenced_packa
 import 'package:kortex_lib/kortex_lib.dart';
 
 import '../clients/data/client_store.dart';
-import '../session/domain/session.dart';
+import '../../core/session/session.dart';
 
 import 'data/visit_store.dart';
 import 'features/presentation/agenda/agenda_controller.dart';

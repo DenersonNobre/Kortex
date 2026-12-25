@@ -12,7 +12,6 @@ import 'package:poc/core/core.dart';
 
 import '../../../clients/domain/client_failures.dart';
 import '../../../clients/domain/client_repository.dart';
-import '../../../session/domain/session.dart';
 import '../../domain/entities/checklist_item.dart';
 import '../../domain/value_objects/scheduled_at.dart';
 import '../../domain/entities/visit.dart';

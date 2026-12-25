@@ -10,7 +10,6 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import 'session_failures.dart';
 
 /// Usuario sempre valido (construcao so via `create`).
 final class SessionUser {
