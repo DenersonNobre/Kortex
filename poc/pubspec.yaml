@@ -11,8 +11,8 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  kortex_lib:
-    path: ../packages/kortex_lib
+  kortex:
+    path: ../packages/kortex
 
   go_router: any
 dev_dependencies:
@@ -26,3 +26,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+

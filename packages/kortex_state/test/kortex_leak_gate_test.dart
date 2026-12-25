@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kortex/src/reactive/reactive.dart';
+import 'package:kortex_state/src/reactive/reactive.dart';
 import 'package:leak_tracker/leak_tracker.dart';
 import 'package:leak_tracker_testing/leak_tracker_testing.dart';
 
@@ -9,7 +9,7 @@ import 'support/controller_lifecycle.dart';
 class _Tracked {
   _Tracked() {
     LeakTracking.dispatchObjectCreated(
-      library: 'package:kortex/test/kortex_leak_gate_test.dart',
+      library: 'package:kortex_state/test/kortex_leak_gate_test.dart',
       className: '_Tracked',
       object: this,
     );

@@ -4,7 +4,7 @@
 /// listener, the resource builder and the `Listenable` bridges from a single
 /// import. It does NOT expose internal coordinators.
 ///
-/// Usage: `import 'package:kortex/src/widgets/widgets.dart';`
+/// Usage: `import 'package:kortex_state/src/widgets/widgets.dart';`
 library;
 
 export 'kortex_app.dart';

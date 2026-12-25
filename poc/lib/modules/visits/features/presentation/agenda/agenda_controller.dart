@@ -8,7 +8,7 @@
 /// Dependencias: `kortex` + camada `features` do modulo de visitas.
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import '../../dtos/visit_row.dart';
 import 'agenda_usecases.dart';

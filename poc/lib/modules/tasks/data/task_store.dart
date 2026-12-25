@@ -8,7 +8,7 @@
 /// Dependências: domínio + `dart:core` (puro).
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import '../domain/entities/task.dart';
 import '../domain/repositories/task_repository.dart';

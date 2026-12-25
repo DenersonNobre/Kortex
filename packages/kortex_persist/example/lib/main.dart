@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_state/kortex_state.dart';
 import 'package:kortex_persist/kortex_persist.dart';
 
 /// Example: persisting user preferences without manual read/write boilerplate.

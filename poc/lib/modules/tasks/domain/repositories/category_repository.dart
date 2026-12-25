@@ -7,7 +7,7 @@
 /// Dependências: apenas a entidade (puro, sem infra).
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import '../entities/category.dart';
 

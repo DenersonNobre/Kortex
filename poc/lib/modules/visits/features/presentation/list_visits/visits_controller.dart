@@ -7,7 +7,7 @@
 /// Dependencies: `kortex` + visits feature layer.
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 import 'package:poc/core/core.dart';
 
 import '../../../domain/value_objects/visit_status.dart';

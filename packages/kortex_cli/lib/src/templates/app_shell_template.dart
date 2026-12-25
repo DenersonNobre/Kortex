@@ -1,7 +1,7 @@
 String appShellTemplate(String appTitle) =>
     r"""
 import 'package:flutter/material.dart';
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex_state/kortex_state.dart';
 
 import '../../modules/home/features/counter/home_page.dart';
 import 'app_module.dart';

@@ -2,7 +2,7 @@
 library;
 
 import 'package:go_router/go_router.dart'; // ignore: depend_on_referenced_packages
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import 'data/client_store.dart';
 import 'features/presentation/list_clients/clients_list_controller.dart';

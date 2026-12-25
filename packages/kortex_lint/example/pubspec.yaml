@@ -1,6 +1,7 @@
 name: kortex_lint_example
 description: Example demonstrating kortex_lint rules.
 publish_to: none
+resolution: workspace
 
 environment:
   sdk: ^3.13.5
@@ -8,5 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  kortex:
+  kortex_state:
     path: ../../kortex_state
+
+

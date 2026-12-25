@@ -4,7 +4,7 @@
 /// import, hiding internal coordinators (`KortexTracker`). It does NOT expose
 /// `BuildContext` without a scope nor global state.
 ///
-/// Usage: `import 'package:kortex/kortex.dart';`
+/// Usage: `import 'package:kortex_state/kortex_state.dart';`
 library;
 
 export 'src/reactive/reactive.dart' hide KortexTracker;

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_state/kortex_state.dart';
 import 'package:kortex_forms/kortex_forms.dart';
 
 /// Visible anchor of one form field inside a [FormErrorSummary].

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_state/kortex_state.dart';
 import 'package:kortex_forms/kortex_forms.dart';
 
 /// Reusable domain rules built with `kortexValidator` (works in UI & domain).

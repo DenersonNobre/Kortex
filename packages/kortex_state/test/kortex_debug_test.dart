@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_state/kortex_state.dart';
 
 final class _RecordingDebugObserver implements IKortexDebugObserver {
   final List<IKortexDebugEvent> events = [];

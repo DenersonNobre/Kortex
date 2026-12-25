@@ -1,6 +1,6 @@
 String appBootstrapTemplate() => '''
 import 'package:flutter/material.dart';
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex_state/kortex_state.dart';
 
 import '../core/core.dart';
 import 'app_controller.dart';

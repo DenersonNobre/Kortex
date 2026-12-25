@@ -1,4 +1,4 @@
-name: kortex_lib
+name: kortex
 description: "Umbrella barrel re-exporting all twelve Kortex runtime packages: kortex, kortex_br, kortex_core, kortex_firebase, kortex_forms, kortex_l10n, kortex_persist, kortex_rest, kortex_router, kortex_sqlite, kortex_supabase, and kortex_widgets."
 version: 0.2.2
 repository: https://github.com/DenersonNobre/Kortex
@@ -19,7 +19,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  kortex: ^0.3.1
+  kortex_state: ^0.3.1
   kortex_br: ^0.2.2
   kortex_core: ^0.2.1
   kortex_firebase: ^0.2.0
@@ -39,3 +39,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+

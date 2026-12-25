@@ -1,4 +1,4 @@
-export 'package:kortex_lib/kortex_lib.dart' show Failure, IResult, Success;
+export 'package:kortex/kortex.dart' show Failure, IResult, Success;
 
 export 'session/session_failures.dart';
 export 'session/session_provider.dart';

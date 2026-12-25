@@ -2,7 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import '../modules/clients/clients_context.dart';
 import '../modules/clients/features/presentation/list_clients/clients_list_page.dart';

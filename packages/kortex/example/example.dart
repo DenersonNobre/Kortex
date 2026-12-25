@@ -1,4 +1,4 @@
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 void main() {
   const IResult<int, String> ok = Success(42);

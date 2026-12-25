@@ -7,7 +7,7 @@
 /// Dependencias: entidade do dominio (puro, sem Flutter).
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import '../entities/visit.dart';
 

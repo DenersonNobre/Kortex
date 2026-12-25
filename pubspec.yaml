@@ -6,8 +6,11 @@ environment:
 
 workspace:
   - packages/kortex_state
-  - packages/kortex_lib
+  - packages/kortex
+  - packages/kortex/example
+  - packages/kortex_l10n/example
   - packages/kortex_lint
+  - packages/kortex_lint/example
   - packages/kortex_persist
   - packages/kortex_forms
   - packages/kortex_br
@@ -20,4 +23,9 @@ workspace:
   - packages/kortex_cli
   - packages/kortex_l10n
   - packages/kortex_router
+  - packages/kortex_router/example
+  - packages/kortex_state/example
   - poc
+
+
+

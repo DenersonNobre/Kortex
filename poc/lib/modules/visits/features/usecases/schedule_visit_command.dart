@@ -7,7 +7,7 @@
 /// Dependencies: visit/client ports, session provider, and domain (pure).
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 import 'package:poc/core/core.dart';
 
 import '../../../clients/domain/client_failures.dart';

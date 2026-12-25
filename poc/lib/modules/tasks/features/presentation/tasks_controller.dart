@@ -7,7 +7,7 @@
 /// construtor. Dependencias: `kortex` + camada `features` da POC.
 library;
 
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 
 import 'package:poc/core/core.dart';
 

@@ -7,7 +7,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kortex/kortex.dart';
+import 'package:kortex_state/kortex_state.dart';
 
 /// Feature module that declares its `go_router` routes.
 abstract class IKortexRoutedModule extends IKortexModule {

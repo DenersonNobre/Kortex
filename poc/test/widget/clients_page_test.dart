@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kortex_lib/kortex_lib.dart';
+import 'package:kortex/kortex.dart';
 import 'package:poc/app/app_shell.dart';
 import 'package:poc/app/app_module.dart';
 import 'package:poc/app/themes/app_theme.dart';
