@@ -38,19 +38,24 @@ abstract final class AppBootstrap {
       formatter: const AnsiTextLogFormatter(),
       threshold: kDebugMode ? LogLevel.debug : LogLevel.info,
     );
+
     final ILogSink sink = _logFile.isEmpty
         ? consoleSink
-        : FunctionLogSink((entry) {
-            consoleSink.write(entry);
-            FileLogSink(File(_logFile)).write(entry);
-          });
+        : FunctionLogSink(
+            (entry) {
+              consoleSink.write(entry);
+              FileLogSink(File(_logFile)).write(entry);
+            },
+          );
+
     LogManager.configure(
-      sink: sink,
       threshold: kDebugMode ? LogLevel.debug : LogLevel.info,
+      sink: sink,
     );
 
     final logger = LogManager.scope('FlutterError');
     final prevFlutterError = FlutterError.onError;
+
     FlutterError.onError = (details) {
       logger.error(
         details.exceptionAsString(),
@@ -59,6 +64,7 @@ abstract final class AppBootstrap {
       );
       prevFlutterError?.call(details);
     };
+
     PlatformDispatcher.instance.onError = (error, stack) {
       logger.fatal(
         'Erro nao tratado na plataforma',

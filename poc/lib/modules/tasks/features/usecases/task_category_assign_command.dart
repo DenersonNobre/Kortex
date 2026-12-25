@@ -9,16 +9,16 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import '../../domain/category_failures.dart';
-import '../../domain/category_repository.dart';
-import '../../domain/task.dart';
-import '../../domain/task_failures.dart';
-import '../../domain/task_repository.dart';
+import '../../domain/failures/category_failures.dart';
+import '../../domain/repositories/category_repository.dart';
+import '../../domain/entities/task.dart';
+import '../../domain/failures/task_failures.dart';
+import '../../domain/repositories/task_repository.dart';
 
 /// Vincula/desvincula preservando os demais campos da task.
-class AssignTaskCategoryCommand {
+class TaskCategoryAssignCommand {
   /// Cria o command sobre [tasks] e [categories].
-  const AssignTaskCategoryCommand(this._tasks, this._categories);
+  const TaskCategoryAssignCommand(this._tasks, this._categories);
 
   final ITaskRepository _tasks;
   final ICategoryRepository _categories;

@@ -12,9 +12,10 @@ import 'package:kortex_lib/kortex_lib.dart';
 
 import '../modules/tasks/data/category_store.dart';
 import '../modules/tasks/data/task_store.dart';
-import '../modules/tasks/features/tasks_features.dart';
-import '../modules/tasks/ui/tasks_controller.dart';
-import '../modules/tasks/ui/tasks_page.dart';
+import '../modules/tasks/features/presentation/tasks_usecases.dart';
+import '../modules/tasks/features/presentation/tasks_controller.dart';
+import '../modules/tasks/features/presentation/tasks_page.dart';
+
 import 'themes/app_theme.dart';
 
 /// Monta o app da POC com o escopo raiz.
@@ -23,7 +24,7 @@ Widget createTasksApp() => KortexScope(
     KortexProvider<CategoryStore>(create: (_) => CategoryStore()),
     KortexProvider<TaskStore>(create: (_) => TaskStore()),
     KortexProvider<ITaskUseCases>(
-      create: (scope) => DefaultTaskUseCases(
+      create: (scope) => TasksUseCases(
         tasks: scope.read<TaskStore>(),
         categories: scope.read<CategoryStore>(),
       ),

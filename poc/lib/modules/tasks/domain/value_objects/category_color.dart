@@ -9,7 +9,7 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import 'category_failures.dart';
+import '../failures/category_failures.dart';
 
 /// Cor sempre no formato `#RRGGBB` (construção só via `create`).
 final class CategoryColor {

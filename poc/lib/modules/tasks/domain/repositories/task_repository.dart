@@ -7,7 +7,7 @@
 /// Dependências: apenas a entidade (puro, sem infra).
 library;
 
-import 'task.dart';
+import '../entities/task.dart';
 
 /// Contrato de persistência usado pelos commands e pela query.
 abstract interface class ITaskRepository {

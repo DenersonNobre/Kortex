@@ -9,15 +9,15 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import '../../domain/category_failures.dart';
-import '../../domain/category_repository.dart';
-import '../../domain/task_repository.dart';
-import '../../domain/task.dart';
+import '../../domain/failures/category_failures.dart';
+import '../../domain/repositories/category_repository.dart';
+import '../../domain/repositories/task_repository.dart';
+import '../../domain/entities/task.dart';
 
 /// Cria task (com categoria opcional previamente existente).
-class CreateTaskCommand {
+class TaskCreateCommand {
   /// Cria o command sobre [tasks] e [categories].
-  const CreateTaskCommand(this._tasks, this._categories);
+  const TaskCreateCommand(this._tasks, this._categories);
 
   final ITaskRepository _tasks;
   final ICategoryRepository _categories;

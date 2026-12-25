@@ -7,7 +7,7 @@
 /// Dependências: apenas a entidade (puro, sem infra).
 library;
 
-import 'category.dart';
+import '../entities/category.dart';
 
 /// Contrato de persistência usado pelos commands de categoria.
 abstract interface class ICategoryRepository {

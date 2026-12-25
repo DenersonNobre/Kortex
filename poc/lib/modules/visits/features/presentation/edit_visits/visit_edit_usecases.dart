@@ -10,17 +10,10 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import '../../../../session/session.dart';
-import '../../../../clients/domain/client.dart';
-import '../../../../clients/domain/client_repository.dart';
-import '../../../domain/checklist_item.dart';
-import '../../../domain/visit.dart';
-import '../../../domain/visit_repository.dart';
-import '../../usecases/complete_visit_usecase.dart';
-import '../../usecases/list_available_clients_usecase.dart';
-import '../../usecases/schedule_visit_usecase.dart';
-import '../../usecases/start_visit_usecase.dart';
-import '../../usecases/toggle_checklist_item_usecase.dart';
+import '../../../../session/domain/session.dart';
+import '../../../../clients/domain/.index.dart';
+import '../../../domain/.index.dart';
+import '../../usecases/.index.dart';
 
 /// Visit mutation operations consumed by the visit edit controller.
 class VisitEditUseCases {
@@ -31,11 +24,11 @@ class VisitEditUseCases {
     required ISessionProvider session,
     DateTime Function()? now,
   }) : _session = session,
-       _listClients = ListAvailableClientsUseCase(clients),
        _schedule = ScheduleVisitUseCase(visits, clients, session, now: now),
-       _start = StartVisitUseCase(visits),
+       _listClients = ListAvailableClientsUseCase(clients),
+       _toggle = ToggleChecklistItemUseCase(visits),
        _complete = CompleteVisitUseCase(visits),
-       _toggle = ToggleChecklistItemUseCase(visits);
+       _start = StartVisitUseCase(visits);
 
   final ISessionProvider _session;
   final ListAvailableClientsUseCase _listClients;
@@ -49,6 +42,16 @@ class VisitEditUseCases {
 
   /// Lists clients available for the scheduling form.
   Future<List<Client>> listClients() => _listClients(null);
+
+  /// Starts a scheduled visit.
+  Future<AppResult<Visit>> startVisit(int visitId) => _start(visitId);
+
+  /// Completes an in-progress visit.
+  Future<AppResult<Visit>> completeVisit(int visitId) => _complete(visitId);
+
+  /// Toggles a checklist item.
+  Future<AppResult<Visit>> toggleChecklistItem(int visitId, int index) =>
+      _toggle((visitId: visitId, index: index));
 
   /// Schedules a visit in the session user's name.
   Future<AppResult<Visit>> scheduleVisit({
@@ -64,14 +67,4 @@ class VisitEditUseCases {
     checklist: checklist,
     notes: notes,
   ));
-
-  /// Starts a scheduled visit.
-  Future<AppResult<Visit>> startVisit(int visitId) => _start(visitId);
-
-  /// Completes an in-progress visit.
-  Future<AppResult<Visit>> completeVisit(int visitId) => _complete(visitId);
-
-  /// Toggles a checklist item.
-  Future<AppResult<Visit>> toggleChecklistItem(int visitId, int index) =>
-      _toggle((visitId: visitId, index: index));
 }

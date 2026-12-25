@@ -10,15 +10,10 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 
 import '../clients/data/client_store.dart';
-import '../session/session.dart';
+import '../session/domain/session.dart';
 
 import 'data/visit_store.dart';
-import 'features/presentation/agenda/agenda_controller.dart';
-import 'features/presentation/agenda/agenda_usecases.dart';
-import 'features/presentation/edit_visits/visit_edit_controller.dart';
-import 'features/presentation/edit_visits/visit_edit_usecases.dart';
-import 'features/presentation/list_visits/visits_controller.dart';
-import 'features/presentation/list_visits/visits_list_usecases.dart';
+import 'features/.index.dart';
 
 /// Builds the provider wiring for the visits module.
 abstract final class VisitsContext {
@@ -47,8 +42,9 @@ abstract final class VisitsContext {
       ),
     ),
     KortexProvider<VisitsController>(
-      create: (scope) =>
-          VisitsController(scope.read<VisitsListUseCases>())..refresh(),
+      create: (scope) => VisitsController(
+        scope.read<VisitsListUseCases>(),
+      )..refresh(),
     ),
     KortexProvider<VisitEditController>(
       create: (scope) => VisitEditController(

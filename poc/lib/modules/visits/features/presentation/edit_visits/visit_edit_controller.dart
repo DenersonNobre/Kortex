@@ -23,7 +23,9 @@ class VisitEditController extends IKortexController with KortexErrorMixin {
   VisitEditController(this._useCases, {this.onChanged}) {
     LogManager.scope('Lifecycle').debug('$runtimeType criado');
     startCommand = autoDispose(
-      kortexCommand<int, AppResult<Visit>>(_useCases.startVisit),
+      kortexCommand<int, AppResult<Visit>>(
+        _useCases.startVisit,
+      ),
     );
     autoDispose(titleField);
     autoDispose(clients);
@@ -66,20 +68,24 @@ class VisitEditController extends IKortexController with KortexErrorMixin {
   }) async {
     titleField.value = title;
     final targetClient = clientId ?? _firstClientId();
+
     if (targetClient == null) {
       publishError('Cadastre um cliente antes de agendar.');
       return false;
     }
+
     final result = await _useCases.scheduleVisit(
       title: title,
       clientId: targetClient,
       scheduledAt: scheduledAt ?? DateTime.now().add(const Duration(days: 1)),
       checklist: _defaultChecklist(),
     );
+
     if (result is Failure<Visit, AppFailure>) {
       publishError(result.message);
       return false;
     }
+
     error.value = '';
     await _notifyChanged();
     return true;
@@ -107,14 +113,17 @@ class VisitEditController extends IKortexController with KortexErrorMixin {
   /// Starts [visitId].
   Future<bool> startVisit(int visitId) async {
     final result = await startCommand.execute(visitId);
+
     if (result == null) {
       publishError('Nao foi possivel iniciar a visita.');
       return false;
     }
+
     if (result is Failure<Visit, AppFailure>) {
       publishError(result.message);
       return false;
     }
+
     error.value = '';
     await _notifyChanged();
     return true;
@@ -123,10 +132,12 @@ class VisitEditController extends IKortexController with KortexErrorMixin {
   /// Completes [visitId].
   Future<bool> completeVisit(int visitId) async {
     final result = await _useCases.completeVisit(visitId);
+
     if (result is Failure<Visit, AppFailure>) {
       publishError(result.message);
       return false;
     }
+
     error.value = '';
     await _notifyChanged();
     return true;
@@ -135,10 +146,12 @@ class VisitEditController extends IKortexController with KortexErrorMixin {
   /// Toggles checklist item [index] of [visitId].
   Future<bool> toggleChecklistItem(int visitId, int index) async {
     final result = await _useCases.toggleChecklistItem(visitId, index);
+
     if (result is Failure<Visit, AppFailure>) {
       publishError(result.message);
       return false;
     }
+
     error.value = '';
     await _notifyChanged();
     return true;

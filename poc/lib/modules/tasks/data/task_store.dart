@@ -8,8 +8,8 @@
 /// Dependências: domínio + `dart:core` (puro).
 library;
 
-import '../domain/task.dart';
-import '../domain/task_repository.dart';
+import '../domain/entities/task.dart';
+import '../domain/repositories/task_repository.dart';
 
 /// Repositório volátil com ids sequenciais a partir de 1.
 class TaskStore implements ITaskRepository {

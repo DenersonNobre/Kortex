@@ -7,15 +7,13 @@
 /// Dependências: ports dos dois agregados (puro).
 library;
 
-import '../../domain/category_repository.dart';
-import '../../domain/task.dart';
-import '../../domain/task_repository.dart';
-import 'task_row.dart';
+import '../../domain/.index.dart';
+import '../dtos/task_row.dart';
 
 /// Query de listagem (`all`) e filtro por categoria (`byCategory`).
-class ListTasksQuery {
+class TasksListQuery {
   /// Cria a query sobre [tasks] e [categories].
-  const ListTasksQuery(this._tasks, this._categories);
+  const TasksListQuery(this._tasks, this._categories);
 
   final ITaskRepository _tasks;
   final ICategoryRepository _categories;

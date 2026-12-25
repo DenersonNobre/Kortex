@@ -9,7 +9,7 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import 'task_failures.dart';
+import '../failures/task_failures.dart';
 
 /// Título de task sempre válido (construção só via `create`).
 final class TaskTitle {

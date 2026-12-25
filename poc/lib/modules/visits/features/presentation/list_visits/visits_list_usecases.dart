@@ -11,7 +11,7 @@ library;
 import '../../../../clients/domain/.index.dart';
 import '../../../domain/.index.dart';
 import '../../usecases/.index.dart';
-import 'dtos/visit_row.dart';
+import '../../dtos/visit_row.dart';
 
 /// Visit read operations consumed by the visits list controller.
 class VisitsListUseCases {

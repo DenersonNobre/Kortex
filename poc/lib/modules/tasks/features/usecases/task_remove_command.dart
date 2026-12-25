@@ -9,14 +9,14 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import '../../domain/task_failures.dart';
-import '../../domain/task_repository.dart';
-import '../../domain/task.dart';
+import '../../domain/failures/task_failures.dart';
+import '../../domain/repositories/task_repository.dart';
+import '../../domain/entities/task.dart';
 
 /// Remove por `id` e devolve a removida.
-class RemoveTaskCommand {
+class TaskRemoveCommand {
   /// Cria o command sobre [tasks].
-  const RemoveTaskCommand(this._tasks);
+  const TaskRemoveCommand(this._tasks);
 
   final ITaskRepository _tasks;
 

@@ -10,41 +10,50 @@ library;
 
 import 'package:kortex_lib/kortex_lib.dart';
 
-import '../list_visits/dtos/visit_row.dart';
+import '../../dtos/visit_row.dart';
 import 'agenda_usecases.dart';
 
 /// Controller da tela de Agenda.
 class AgendaController extends IKortexController {
+  final DateTime _today;
+  final AgendaUseCases _useCases;
+
   /// Cria a agenda com o dia inicial em [today] (injetavel para testes).
   AgendaController(this._useCases, {DateTime? today})
     : _today = _dayOnly(today ?? DateTime.now()),
-      selectedDay = KortexSignal(_dayOnly(today ?? DateTime.now())),
+      selectedDay = KortexSignal(
+        _dayOnly(today ?? DateTime.now()),
+      ),
+
       focusedMonth = KortexSignal(
         DateTime(
           (today ?? DateTime.now()).year,
           (today ?? DateTime.now()).month,
         ),
       ) {
-    LogManager.scope('Lifecycle').debug('$runtimeType criado');
+    //Mensagem do debug
+    LogManager.scope('Lifecycle').debug(
+      '$runtimeType criado',
+    );
+
     agenda = autoDispose(
       kortexResource<List<VisitRow>>(
         () => _useCases.listVisits(day: selectedDay.peek()),
         immediate: false,
       ),
     );
+
     monthVisits = autoDispose(
       kortexResource<Map<int, List<VisitRow>>>(
         _loadMonthVisits,
         immediate: true,
       ),
     );
-    autoDispose(selectedDay);
-    autoDispose(focusedMonth);
-    autoDispose(showingDayDetail);
-  }
 
-  final AgendaUseCases _useCases;
-  final DateTime _today;
+    autoDispose(showingDayDetail);
+    autoDispose(focusedMonth);
+    autoDispose(selectedDay);
+  }
 
   /// Dia de referencia ("hoje").
   DateTime get today => _today;
@@ -67,7 +76,10 @@ class AgendaController extends IKortexController {
 
   /// Recarrega as visitas do dia selecionado e os dados do mes.
   Future<void> refresh() async {
-    await Future.wait([agenda.refresh(), monthVisits.refresh()]);
+    await Future.wait([
+      agenda.refresh(),
+      monthVisits.refresh(),
+    ]);
   }
 
   /// Seleciona [day], abre o detalhe do dia e carrega os compromissos.

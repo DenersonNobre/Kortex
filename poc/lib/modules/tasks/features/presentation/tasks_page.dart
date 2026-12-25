@@ -9,12 +9,10 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
+import 'package:poc/core/core.dart';
 
-import '../../../core/ui/error_snackbar_listener.dart';
+import 'widgets/.index.dart';
 import 'tasks_controller.dart';
-import 'widgets/category_section.dart';
-import 'widgets/task_form.dart';
-import 'widgets/task_list.dart';
 
 /// Tela unica da POC de tasks.
 class TasksPage extends IKortexPage<TasksController> {
@@ -22,7 +20,7 @@ class TasksPage extends IKortexPage<TasksController> {
   const TasksPage({super.key});
 
   @override
-  Widget buildPage(BuildContext context, TasksController controller) {
+  Widget buildPage(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Kortex POC — Tasks')),
       body: KortexErrorSnackBarListener(

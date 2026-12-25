@@ -7,8 +7,8 @@
 /// Dependências: domínio + `dart:core` (puro).
 library;
 
-import '../domain/category.dart';
-import '../domain/category_repository.dart';
+import '../domain/entities/category.dart';
+import '../domain/repositories/category_repository.dart';
 
 /// Repositório volátil com ids sequenciais a partir de 1.
 class CategoryStore implements ICategoryRepository {

@@ -4,13 +4,13 @@
 /// Dependências: port do agregado (puro).
 library;
 
-import '../../domain/category.dart';
-import '../../domain/category_repository.dart';
+import '../../domain/entities/category.dart';
+import '../../domain/repositories/category_repository.dart';
 
 /// Query de listagem de categorias.
-class ListCategoriesQuery {
+class CategoriesListQuery {
   /// Cria a query sobre [categories].
-  const ListCategoriesQuery(this._categories);
+  const CategoriesListQuery(this._categories);
 
   final ICategoryRepository _categories;
 

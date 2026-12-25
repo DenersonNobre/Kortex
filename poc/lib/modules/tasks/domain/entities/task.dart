@@ -10,7 +10,7 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import 'task_title.dart';
+import '../value_objects/task_title.dart';
 
 /// Task com `id` (`0` = transiente, ainda não persistida).
 final class Task {

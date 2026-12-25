@@ -12,7 +12,7 @@ import 'package:kortex_lib/kortex_lib.dart';
 import '../../../clients/domain/client_repository.dart';
 import '../../domain/visit_repository.dart';
 import '../../domain/visit_status.dart';
-import '../presentation/list_visits/dtos/visit_row.dart';
+import '../dtos/visit_row.dart';
 
 /// Input for listing visits: optional [status] and [day] filters.
 typedef ListVisitsInput = ({EVisitStatus? status, DateTime? day});

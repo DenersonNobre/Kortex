@@ -9,15 +9,15 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import '../../domain/task_repository.dart';
-import '../../domain/category_failures.dart';
-import '../../domain/category_repository.dart';
-import '../../domain/category.dart';
+import '../../domain/repositories/task_repository.dart';
+import '../../domain/failures/category_failures.dart';
+import '../../domain/repositories/category_repository.dart';
+import '../../domain/entities/category.dart';
 
 /// Exclui categoria livre, devolvendo a excluída.
-class DeleteCategoryCommand {
+class CategoryDeleteCommand {
   /// Cria o command sobre [categories] e [tasks].
-  const DeleteCategoryCommand(this._categories, this._tasks);
+  const CategoryDeleteCommand(this._categories, this._tasks);
 
   final ICategoryRepository _categories;
   final ITaskRepository _tasks;

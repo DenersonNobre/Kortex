@@ -11,12 +11,12 @@ import 'package:kortex_lib/kortex_lib.dart';
 
 import 'package:poc/core/core.dart';
 
-import '../features/queries/task_row.dart';
-import '../features/tasks_features.dart';
-import '../domain/category.dart';
-import '../domain/task.dart';
+import '../dtos/task_row.dart';
+import 'tasks_usecases.dart';
+import '../../domain/entities/category.dart';
+import '../../domain/entities/task.dart';
 
-import 'task_draft.dart';
+import '../dtos/task_draft.dart';
 
 /// Controller da `TasksPage`.
 class TasksController extends IKortexController with KortexErrorMixin {

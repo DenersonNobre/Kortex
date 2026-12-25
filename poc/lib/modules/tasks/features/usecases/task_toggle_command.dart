@@ -9,14 +9,14 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import '../../domain/task_failures.dart';
-import '../../domain/task_repository.dart';
-import '../../domain/task.dart';
+import '../../domain/failures/task_failures.dart';
+import '../../domain/repositories/task_repository.dart';
+import '../../domain/entities/task.dart';
 
 /// Alterna `done` preservando demais campos.
-class ToggleTaskCommand {
+class TaskToggleCommand {
   /// Cria o command sobre [tasks].
-  const ToggleTaskCommand(this._tasks);
+  const TaskToggleCommand(this._tasks);
 
   final ITaskRepository _tasks;
 

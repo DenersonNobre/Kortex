@@ -6,13 +6,13 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import '../../domain/category.dart';
-import '../../domain/category_repository.dart';
+import '../../domain/entities/category.dart';
+import '../../domain/repositories/category_repository.dart';
 
 /// Cria categorias com VOs validados.
-class CreateCategoryCommand {
+class CategoryCreateCommand {
   /// Cria o command sobre [categories].
-  const CreateCategoryCommand(this._categories);
+  const CategoryCreateCommand(this._categories);
 
   final ICategoryRepository _categories;
 

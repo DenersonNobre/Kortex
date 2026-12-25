@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:poc/app/tasks_app.dart';
 import 'package:poc/modules/tasks/data/category_store.dart';
 import 'package:poc/modules/tasks/data/task_store.dart';
-import 'package:poc/modules/tasks/features/tasks_features.dart';
-import 'package:poc/modules/tasks/ui/tasks_controller.dart';
+import 'package:poc/modules/tasks/features/presentation/tasks_usecases.dart';
+import 'package:poc/modules/tasks/features/presentation/tasks_controller.dart';
 
 /// Texto do `SnackBar` de erro que contem [pattern].
 ///
@@ -130,7 +130,7 @@ void main() {
   group('TasksController', () {
     test('expõe lista vazia antes de carregar', () {
       final controller = TasksController(
-        DefaultTaskUseCases(tasks: TaskStore(), categories: CategoryStore()),
+        TasksUseCases(tasks: TaskStore(), categories: CategoryStore()),
       );
 
       expect(controller.tasks.value, isEmpty);

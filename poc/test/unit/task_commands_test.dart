@@ -1,14 +1,14 @@
 import 'package:poc/core/core.dart';
 import 'package:poc/modules/tasks/data/category_store.dart';
 import 'package:poc/modules/tasks/data/task_store.dart';
-import 'package:poc/modules/tasks/domain/category_failures.dart';
-import 'package:poc/modules/tasks/domain/task_failures.dart';
-import 'package:poc/modules/tasks/features/tasks_features.dart';
+import 'package:poc/modules/tasks/domain/failures/category_failures.dart';
+import 'package:poc/modules/tasks/domain/failures/task_failures.dart';
+import 'package:poc/modules/tasks/features/presentation/tasks_usecases.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Monta a fachada sobre stores em memória.
 ITaskUseCases _useCases() =>
-    DefaultTaskUseCases(tasks: TaskStore(), categories: CategoryStore());
+    TasksUseCases(tasks: TaskStore(), categories: CategoryStore());
 
 /// Desembrulha um `Ok` (falha o teste se for `Fail`).
 T _ok<T>(AppResult<T> result) {

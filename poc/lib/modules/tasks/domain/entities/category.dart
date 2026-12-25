@@ -9,8 +9,8 @@ library;
 
 import 'package:poc/core/core.dart';
 
-import 'category_color.dart';
-import 'category_name.dart';
+import '../value_objects/category_color.dart';
+import '../value_objects/category_name.dart';
 
 /// Categoria com `id` (`0` = transiente, ainda não persistida).
 final class Category {

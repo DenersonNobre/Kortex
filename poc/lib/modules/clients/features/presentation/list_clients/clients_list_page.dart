@@ -21,22 +21,19 @@ class ClientsListPage extends IKortexPage<ClientsListController> {
   const ClientsListPage({super.key});
 
   @override
-  Widget buildPage(
-    BuildContext context,
-    ClientsListController controller,
-  ) {
+  Widget buildPage(BuildContext context) {
     return KortexPageShell<List<Client>>(
       resource: controller.clients,
       error: controller.error,
       useScaffold: true,
       title: 'Clientes',
+      emptyTitle: 'Nenhum cliente',
+      isEmpty: (clients) => clients.isEmpty,
       searchHint: 'Buscar por nome',
       onSearchChanged: (value) {
         controller.search.value = value;
         controller.refresh();
       },
-      isEmpty: (clients) => clients.isEmpty,
-      emptyTitle: 'Nenhum cliente',
       errorBuilder: (context, error, stackTrace) {
         return Center(
           child: Column(

@@ -13,7 +13,7 @@ import 'package:kortex_lib/kortex_lib.dart';
 import '../modules/clients/clients_context.dart';
 import '../modules/clients/data/client_store.dart';
 import '../modules/session/data/session_provider.dart';
-import '../modules/session/session.dart';
+import '../modules/session/domain/session.dart';
 import '../modules/visits/data/visit_store.dart';
 import '../modules/visits/visits_context.dart';
 import 'app_shell.dart';

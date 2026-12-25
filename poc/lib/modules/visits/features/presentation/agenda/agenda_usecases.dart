@@ -10,7 +10,7 @@ library;
 import '../../../../clients/domain/client_repository.dart';
 import '../../../domain/visit_repository.dart';
 import '../../usecases/list_visits_usecase.dart';
-import '../list_visits/dtos/visit_row.dart';
+import '../../dtos/visit_row.dart';
 
 /// Visit read operations consumed by the agenda controller.
 class AgendaUseCases {

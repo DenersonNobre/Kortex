@@ -8,20 +8,11 @@
 /// Dependências: commands e queries (puro, sem UI).
 library;
 
-import '../../../core/types/types.dart';
-import '../domain/category.dart';
-import '../domain/category_repository.dart';
-import '../domain/task.dart';
-import '../domain/task_repository.dart';
-import 'commands/assign_task_category.dart';
-import 'commands/create_category.dart';
-import 'commands/create_task.dart';
-import 'commands/delete_category.dart';
-import 'commands/remove_task.dart';
-import 'commands/toggle_task.dart';
-import 'queries/list_categories.dart';
-import 'queries/list_tasks.dart';
-import 'queries/task_row.dart';
+import 'package:poc/core/core.dart';
+
+import '../../domain/.index.dart';
+import '../usecases/.index.dart';
+import '../dtos/task_row.dart';
 
 /// Contrato único consumido pelo controller (1 dependência).
 abstract interface class ITaskUseCases {
@@ -54,28 +45,28 @@ abstract interface class ITaskUseCases {
 }
 
 /// Implementação padrão compondo commands e queries.
-class DefaultTaskUseCases implements ITaskUseCases {
+class TasksUseCases implements ITaskUseCases {
   /// Monta a fachada sobre os repositórios [tasks] e [categories].
-  DefaultTaskUseCases({
+  TasksUseCases({
     required ITaskRepository tasks,
     required ICategoryRepository categories,
-  }) : _listQuery = ListTasksQuery(tasks, categories),
-       _listCategories = ListCategoriesQuery(categories),
-       _create = CreateTaskCommand(tasks, categories),
-       _toggle = ToggleTaskCommand(tasks),
-       _remove = RemoveTaskCommand(tasks),
-       _assign = AssignTaskCategoryCommand(tasks, categories),
-       _createCategory = CreateCategoryCommand(categories),
-       _deleteCategory = DeleteCategoryCommand(categories, tasks);
+  }) : _listQuery = TasksListQuery(tasks, categories),
+       _listCategories = CategoriesListQuery(categories),
+       _assign = TaskCategoryAssignCommand(tasks, categories),
+       _createCategory = CategoryCreateCommand(categories),
+       _deleteCategory = CategoryDeleteCommand(categories, tasks),
+       _create = TaskCreateCommand(tasks, categories),
+       _toggle = TaskToggleCommand(tasks),
+       _remove = TaskRemoveCommand(tasks);
 
-  final ListTasksQuery _listQuery;
-  final ListCategoriesQuery _listCategories;
-  final CreateTaskCommand _create;
-  final ToggleTaskCommand _toggle;
-  final RemoveTaskCommand _remove;
-  final AssignTaskCategoryCommand _assign;
-  final CreateCategoryCommand _createCategory;
-  final DeleteCategoryCommand _deleteCategory;
+  final TasksListQuery _listQuery;
+  final CategoriesListQuery _listCategories;
+  final TaskCreateCommand _create;
+  final TaskToggleCommand _toggle;
+  final TaskRemoveCommand _remove;
+  final TaskCategoryAssignCommand _assign;
+  final CategoryCreateCommand _createCategory;
+  final CategoryDeleteCommand _deleteCategory;
 
   @override
   List<TaskRow> listAll() => _listQuery.all();
