@@ -9,7 +9,6 @@ library;
 
 import 'package:poc/core/core.dart';
 
-
 /// Sessao fixa em memoria: o tecnico logado e' o usuario do app.
 class InMemorySessionProvider implements ISessionProvider {
   /// Cria a sessao com [currentUser] (injetavel nos testes).
