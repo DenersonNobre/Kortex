@@ -1,3 +1,7 @@
+## 0.4.0
+
+- Promote kortex to the umbrella package re-exporting kortex_state and all ecosystem packages.
+
 # Changelog — kortex_lib
 
 ## [0.2.2] - 2026-12-23

@@ -1,3 +1,7 @@
+## 0.2.4
+
+- Add KortexNavigationShell, KortexNavDestination, and KortexPageShell.
+
 # Changelog — kortex_widgets
 
 ## [Unreleased]

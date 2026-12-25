@@ -1,3 +1,7 @@
+## 0.1.3
+
+- Add RequireIPrefixForAbstractions lint rule.
+
 # Changelog — kortex_lint
 
 ## [Unreleased]

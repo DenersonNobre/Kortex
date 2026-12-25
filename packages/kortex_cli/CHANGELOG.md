@@ -1,3 +1,7 @@
+## 0.2.1
+
+- Update app and module scaffolding templates to canonical kortex umbrella standard.
+
 # Changelog — kortex_cli
 
 ## [0.2.0] - 2026-12-11

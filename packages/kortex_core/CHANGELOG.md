@@ -1,3 +1,7 @@
+## 0.2.2
+
+- Deprecate legacy non-AEAD SecretCipher and pin test dev dependencies.
+
 # Changelog — kortex_core
 
 ## [0.2.1] - 2026-12-23
