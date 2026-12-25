@@ -7,13 +7,15 @@
 /// Dependencies: use case + ports (pure).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
+
 import '../../../../clients/domain/client_repository.dart';
 import '../../../domain/visit_repository.dart';
 import '../../usecases/list_visits_usecase.dart';
 import '../../dtos/visit_row.dart';
 
 /// Visit read operations consumed by the agenda controller.
-class AgendaUseCases {
+class AgendaUseCases implements IKortexUseCases {
   /// Builds the facade over [visits] and [clients].
   AgendaUseCases({
     required IVisitRepository visits,

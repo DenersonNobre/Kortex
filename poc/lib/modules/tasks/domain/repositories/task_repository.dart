@@ -7,10 +7,12 @@
 /// Dependências: apenas a entidade (puro, sem infra).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
+
 import '../entities/task.dart';
 
 /// Contrato de persistência usado pelos commands e pela query.
-abstract interface class ITaskRepository {
+abstract interface class ITaskRepository implements IKortexRepository {
   /// Lista todas ordenadas por `id`.
   List<Task> findAll();
 

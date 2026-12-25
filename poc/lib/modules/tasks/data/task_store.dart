@@ -8,11 +8,13 @@
 /// Dependências: domínio + `dart:core` (puro).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
+
 import '../domain/entities/task.dart';
 import '../domain/repositories/task_repository.dart';
 
 /// Repositório volátil com ids sequenciais a partir de 1.
-class TaskStore implements ITaskRepository {
+class TaskStore implements ITaskRepository, IKortexRepository {
   final Map<int, Task> _store = {};
   var _sequence = 0;
 

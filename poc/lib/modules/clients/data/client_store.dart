@@ -7,6 +7,8 @@
 /// Dependencias: dominio + `dart:async` (puro, sem Flutter).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
+
 import 'dart:async';
 
 import 'package:poc/core/core.dart';
@@ -15,7 +17,7 @@ import '../domain/client_repository.dart';
 import '../domain/client.dart';
 
 /// Store volatil de clientes com latencia simulada.
-class InMemoryClientStore implements IClientRepository {
+class InMemoryClientStore implements IClientRepository, IKortexRepository {
   /// Cria o store com [latency] de espera por operacao.
   ///
   /// Com [seedDemo], o "banco" nasce com um cliente de demonstracao —

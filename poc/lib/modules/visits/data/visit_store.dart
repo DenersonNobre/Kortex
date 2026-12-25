@@ -7,6 +7,8 @@
 /// Dependencias: dominio + `dart:async` (puro, sem Flutter).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
+
 import 'dart:async';
 
 import 'package:poc/core/core.dart';
@@ -16,7 +18,7 @@ import '../domain/visit_repository.dart';
 import '../domain/visit.dart';
 
 /// Store volatil de visitas com latencia simulada.
-class InMemoryVisitStore implements IVisitRepository {
+class InMemoryVisitStore implements IVisitRepository, IKortexRepository {
   /// Cria o store com [latency] de espera por operacao.
   InMemoryVisitStore({
     this.latency = const Duration(milliseconds: 200),

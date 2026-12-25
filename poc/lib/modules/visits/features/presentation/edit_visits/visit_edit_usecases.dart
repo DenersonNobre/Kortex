@@ -8,6 +8,7 @@
 /// Dependencies: use cases + ports (pure).
 library;
 
+import 'package:kortex_lib/kortex_lib.dart';
 import 'package:poc/core/core.dart';
 
 import '../../../../session/domain/session.dart';
@@ -16,7 +17,7 @@ import '../../../domain/.index.dart';
 import '../../usecases/.index.dart';
 
 /// Visit mutation operations consumed by the visit edit controller.
-class VisitEditUseCases {
+class VisitEditUseCases implements IKortexUseCases {
   /// Builds the facade over [visits], [clients], and [session].
   VisitEditUseCases({
     required IVisitRepository visits,
