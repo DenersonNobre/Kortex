@@ -81,7 +81,7 @@ class CounterPage extends IKortexPage<CounterController> {
   const CounterPage({super.key});
 
   @override
-  Widget buildPage(BuildContext context, CounterController controller) {
+  Widget buildPage(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Kortex — minimal example')),
       // `KortexListener` separates pure `watch` reads from imperative side
