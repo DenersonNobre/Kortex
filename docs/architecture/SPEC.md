@@ -367,7 +367,7 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
 
 ## 7. Requisitos Não-Funcionais (NFRs Mensuráveis)
 
-- **NFR-01 (Dependências por Camada)**: 0 dependências externas de terceiros nos pacotes-núcleo (`kortex` / `kortex_state`, `kortex_core`, `kortex_br`, `kortex_widgets`). Pacotes adaptadores (`kortex_rest`, `kortex_sqlite`, `kortex_supabase`, `kortex_firebase`, `kortex_persist`, `kortex_router`) encapsulam dependências externas na borda sem contaminar o núcleo.
+- **NFR-01 (Dependências por Camada)**: 0 dependências externas de terceiros no núcleo reativo `kortex_state`. `kortex_core` depende de `crypto`/`encrypt` por decisão de domínio (exceção explícita); `kortex_br`/`kortex_widgets` permanecem com dependências mínimas de SDK/ecossistema Flutter. Pacotes adaptadores (`kortex_rest`, `kortex_sqlite`, `kortex_supabase`, `kortex_firebase`, `kortex_persist`, `kortex_router`) e ferramenta (`kortex_cli`) encapsulam dependências externas na borda sem contaminar o núcleo reativo.
 - **Aplicação das Invariantes (`INV-01`..`INV-08`) por Pacote**:
   - `INV-01`..`INV-07`: obrigatórias em `kortex` (`kortex_state`).
   - `INV-08` (convenção `I-`): obrigatória em `kortex` (`kortex_state`) e recomendada para novas portas/abstrações do ecossistema (ver `UC-20.03` / `D-09`).
@@ -402,3 +402,4 @@ Regra obrigatória de nomenclatura (`flutter.md`): **toda interface, classe abst
   - *Pós-condição*: se `!isExecuting`, executa `action(param)` com trava de reentrância e garante `isExecuting = false` ao final (se não descartado).
 - **`KortexScope.dispose()`**:
   - *Pós-condição*: descarta em ordem LIFO todas as instâncias materializadas sob posse do escopo (callbacks explícitos ou `IKortexDisposable`), preservando instâncias de `KortexProvider.value`.
+

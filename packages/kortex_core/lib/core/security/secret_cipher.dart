@@ -11,6 +11,7 @@ import 'package:encrypt/encrypt.dart';
 /// **Aviso de segurança**: esta implementação deriva a chave via SHA-256 + MD5
 /// sem salt e utiliza AES-CFB64 sem autenticação (AEAD). Não deve ser usada
 /// como proteção criptográfica de segredos em produção.
+@Deprecated('Legacy non-AEAD cipher; do not use for production secrets.')
 class SecretCipher {
   final String secret;
 
