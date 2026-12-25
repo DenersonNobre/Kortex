@@ -1,6 +1,7 @@
 /// Composition root for the visits module providers.
 library;
 
+import 'package:go_router/go_router.dart'; // ignore: depend_on_referenced_packages
 import 'package:kortex_lib/kortex_lib.dart';
 
 import '../clients/data/client_store.dart';
@@ -15,9 +16,16 @@ import 'features/presentation/list_visits/visits_controller.dart';
 import 'features/presentation/list_visits/visits_list_usecases.dart';
 
 /// Builds the provider wiring for the visits module.
-class VisitsModule extends IKortexModule {
+class VisitsModule extends IKortexRoutedModule {
   @override
-  List<KortexUseCaseProvider> get useCases => [
+  RepoProviders get repositories => [
+    bindRepo<InMemoryVisitStore>(
+      (_) => InMemoryVisitStore(seedDemo: true),
+    ),
+  ];
+
+  @override
+  UseCaseProviders get useCases => [
     bindUseCase<VisitsListUseCases>(
       (scope) => VisitsListUseCases(
         visits: scope.read<InMemoryVisitStore>(),
@@ -40,7 +48,7 @@ class VisitsModule extends IKortexModule {
   ];
 
   @override
-  List<KortexControllerProvider> get controllers => [
+  ControllerProviders get controllers => [
     bindController<VisitsController>(
       (scope) => VisitsController(scope.read<VisitsListUseCases>())..refresh(),
     ),
@@ -51,6 +59,9 @@ class VisitsModule extends IKortexModule {
       )..loadClients(),
     ),
   ];
+
+  @override
+  List<RouteBase> get routes => const [];
 
   /// Providers for the agenda scope.
   static IKortexModule agenda({required AgendaUseCases useCases}) =>
@@ -63,7 +74,7 @@ class _VisitsAgendaModule extends IKortexModule {
   final AgendaUseCases _useCases;
 
   @override
-  List<KortexControllerProvider> get controllers => [
+  ControllerProviders get controllers => [
     bindController<AgendaController>(
       (_) => AgendaController(_useCases)..refresh(),
     ),

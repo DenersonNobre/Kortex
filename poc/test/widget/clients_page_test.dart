@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 import 'package:poc/app/app_shell.dart';
+import 'package:poc/app/app_module.dart';
 import 'package:poc/app/themes/app_theme.dart';
 import 'package:poc/modules/clients/clients_context.dart';
 import 'package:poc/modules/clients/data/client_store.dart';
@@ -19,18 +20,21 @@ ClientsListUseCases _useCases([InMemoryClientStore? store]) =>
     ClientsListUseCases(store ?? InMemoryClientStore(latency: Duration.zero));
 
 Widget _app({bool seedDemo = true}) => KortexScope(
-  providers: [
+  overrides: [
     KortexProvider<InMemoryClientStore>(
       create: (_) => InMemoryClientStore(seedDemo: seedDemo),
     ),
     KortexProvider<InMemoryVisitStore>(
       create: (_) => InMemoryVisitStore(),
     ),
+  ],
+  providers: [
     KortexProvider<ISessionProvider>(
       create: (_) => InMemorySessionProvider.demo(),
     ),
     ...ClientsModule().providers,
     ...VisitsModule().providers,
+    KortexProvider<AppController>(create: (_) => AppController()),
   ],
   child: MaterialApp(theme: AppTheme.light, home: const AppShell()),
 );

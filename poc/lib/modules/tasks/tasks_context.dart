@@ -1,6 +1,7 @@
 /// Composition root da POC de tasks.
 library;
 
+import 'package:go_router/go_router.dart'; // ignore: depend_on_referenced_packages
 import 'package:kortex_lib/kortex_lib.dart';
 
 import 'data/.index.dart';
@@ -8,15 +9,15 @@ import 'features/presentation/tasks_controller.dart';
 import 'features/presentation/tasks_usecases.dart';
 
 /// Composition root for the tasks module providers.
-class TasksModule extends IKortexModule {
+class TasksModule extends IKortexRoutedModule {
   @override
-  List<KortexRepoProvider> get repositories => [
+  RepoProviders get repositories => [
     bindRepo<CategoryStore>((_) => CategoryStore()),
     bindRepo<TaskStore>((_) => TaskStore()),
   ];
 
   @override
-  List<KortexUseCaseProvider> get useCases => [
+  UseCaseProviders get useCases => [
     bindUseCase<ITaskUseCases>(
       (scope) => TasksUseCases(
         categories: scope.read<CategoryStore>(),
@@ -24,6 +25,9 @@ class TasksModule extends IKortexModule {
       ),
     ),
   ];
+
+  @override
+  List<RouteBase> get routes => const [];
 
   /// Providers for the tasks list scope.
   static IKortexModule list({required ITaskUseCases useCases}) =>
@@ -36,7 +40,7 @@ class _TasksListModule extends IKortexModule {
   final ITaskUseCases _useCases;
 
   @override
-  List<KortexControllerProvider> get controllers => [
+  ControllerProviders get controllers => [
     bindController<TasksController>(
       (_) => TasksController(_useCases)
         ..refreshCategories()

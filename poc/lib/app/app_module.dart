@@ -1,4 +1,4 @@
-/// App bootstrap: initializes logging and runs the application.
+/// App module: initializes logging and composes the application.
 library;
 
 import 'dart:io';
@@ -8,40 +8,72 @@ import 'package:flutter/material.dart';
 import 'package:kortex_lib/kortex_lib.dart';
 
 import '../modules/clients/clients_context.dart';
-import '../modules/clients/data/client_store.dart';
 import '../modules/session/data/session_provider.dart';
 import '../modules/session/domain/session.dart';
-import '../modules/visits/data/visit_store.dart';
+import '../modules/tasks/tasks_context.dart';
 import '../modules/visits/visits_context.dart';
 import 'routes/app_router.dart';
 import 'themes/app_theme.dart';
 
 const _logFile = String.fromEnvironment('LOG_FILE');
 
-class VisitsAppModule implements IKortexAppModule {
-  VisitsAppModule({required this.router});
+/// Application controller that owns global UI state (theme mode).
+class AppController extends IKortexController {
+  /// Current theme mode signal.
+  final KortexSignal<ThemeMode> themeMode = KortexSignal<ThemeMode>(
+    ThemeMode.light,
+  );
+
+  /// Toggles between light and dark theme mode.
+  void toggleTheme() {
+    themeMode.value = themeMode.value == ThemeMode.light
+        ? ThemeMode.dark
+        : ThemeMode.light;
+  }
+
+  @override
+  void onDispose() {
+    themeMode.dispose();
+    super.onDispose();
+  }
+}
+
+/// Root application module.
+class AppModule implements IKortexAppModule {
+  AppModule({required this.router});
+
+  /// Router instance.
   final KortexRouter router;
 
   @override
-  List<KortexProvider<dynamic>> get coreProviders => [
+  CoreProviders get coreProviders => [
     KortexProvider<KortexRouter>.value(value: router),
-    KortexProvider<InMemoryClientStore>(
-      create: (_) => InMemoryClientStore(seedDemo: true),
-    ),
-    KortexProvider<InMemoryVisitStore>(create: (_) => InMemoryVisitStore()),
     KortexProvider<ISessionProvider>(
       create: (_) => InMemorySessionProvider.demo(),
     ),
+    KortexProvider<AppController>(create: (_) => AppController()),
   ];
 
   @override
-  List<IKortexModule> get modules => [ClientsModule(), VisitsModule()];
+  List<IKortexModule> get modules => [
+    ClientsModule(),
+    VisitsModule(),
+    TasksModule(),
+  ];
 
   @override
   Widget buildApp(BuildContext context) {
-    return MaterialApp.router(
-      theme: AppTheme.light,
-      routerConfig: context.readKortex<KortexRouter>().goRouter,
+    final router = context.readKortex<KortexRouter>();
+    return KortexWatch(
+      builder: (context, _) {
+        final app = context.watchKortex<AppController>();
+        return MaterialApp.router(
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: app.themeMode.value,
+          routerConfig: router.goRouter,
+        );
+      },
     );
   }
 
@@ -51,24 +83,19 @@ class VisitsAppModule implements IKortexAppModule {
   ) {
     return KortexProvider<T>(create: create);
   }
-}
 
-/// Bootstraps the application with logging and dependency injection.
-abstract final class AppBootstrap {
-  /// Initializes logging and runs the visits app.
+  /// Initializes logging and runs the app.
   static void run() {
     _setupLogging();
     LogManager.scope('App').info('Iniciando POC Kortex');
-    runApp(
-      KortexApp(module: VisitsAppModule(router: AppRouter.createRouter())),
-    );
+    runApp(KortexApp(module: AppModule(router: AppRouter.createRouter())));
   }
 
   /// Builds the root widget for tests with an optional router override.
   @visibleForTesting
   static Widget buildRoot({KortexRouter? router}) {
     final appRouter = router ?? AppRouter.createRouter();
-    return KortexApp(module: VisitsAppModule(router: appRouter));
+    return KortexApp(module: AppModule(router: appRouter));
   }
 
   static void _setupLogging() {
@@ -111,4 +138,14 @@ abstract final class AppBootstrap {
       return false;
     };
   }
+}
+
+/// Backward-compatible bootstrap entrypoint.
+abstract final class AppBootstrap {
+  /// Initializes logging and runs the visits app.
+  static void run() => AppModule.run();
+
+  /// Builds the root widget for tests with an optional router override.
+  static Widget buildRoot({KortexRouter? router}) =>
+      AppModule.buildRoot(router: router);
 }
