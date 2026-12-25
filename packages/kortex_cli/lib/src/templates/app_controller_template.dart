@@ -1,6 +1,6 @@
 String appControllerTemplate() => '''
 import 'package:flutter/material.dart';
-import 'package:kortex_state/kortex_state.dart';
+import 'package:kortex/kortex.dart';
 
 /// Root application controller (global UI state such as [ThemeMode]).
 class AppController extends IKortexController {

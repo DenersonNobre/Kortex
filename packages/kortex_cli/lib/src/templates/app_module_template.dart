@@ -6,7 +6,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:kortex_state/kortex_state.dart';
+import 'package:kortex/kortex.dart';
 
 import '../core/core.dart';
 import '../modules/home/home_context.dart';

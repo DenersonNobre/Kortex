@@ -1,6 +1,6 @@
 String moduleRoutesTemplate(String pascal, String moduleName) =>
     '''
-import 'package:kortex_state/kortex_state.dart';
+import 'package:kortex/kortex.dart';
 
 import '${moduleName}_controller.dart';
 import '${moduleName}_page.dart';

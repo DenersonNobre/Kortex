@@ -8,7 +8,7 @@ String moduleContextTemplate({
 }) =>
     '''
 import 'package:flutter/widgets.dart';
-import 'package:kortex_state/kortex_state.dart' as k;
+import 'package:kortex/kortex.dart' as k;
 
 import 'data/${entityName}_repository.dart';
 import 'features/$featureName/${featureName}_controller.dart';

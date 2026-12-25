@@ -6,7 +6,7 @@ String featureControllerTemplate(
   String featurePascal,
 ) =>
     '''
-import 'package:kortex_state/kortex_state.dart';
+import 'package:kortex/kortex.dart';
 
 import '../../domain/$entityName.dart';
 import '${featureName}_usecases.dart';

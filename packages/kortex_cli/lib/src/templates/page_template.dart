@@ -1,7 +1,7 @@
 String pageTemplate(String pascal, String name) =>
     '''
 import 'package:flutter/material.dart';
-import 'package:kortex_state/kortex_state.dart';
+import 'package:kortex/kortex.dart';
 
 import '${name}_controller.dart';
 

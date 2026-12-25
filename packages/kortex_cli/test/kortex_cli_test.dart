@@ -192,7 +192,7 @@ dependencies:
     expect(runKortexCli(['init', 'existing_app', '--no-pub'], dir), 0);
     final updated = pubspec.readAsStringSync();
     expect(updated, contains('http: ^1.0.0'));
-    expect(updated, contains('kortex_lib:'));
+    expect(updated, contains('kortex:'));
   });
 
   test('kortex module gera fatia feature-first completa', () {

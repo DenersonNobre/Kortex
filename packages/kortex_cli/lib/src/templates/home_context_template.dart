@@ -1,6 +1,6 @@
 String homeContextTemplate(String appTitle) => r"""
 import 'package:go_router/go_router.dart'; // ignore: depend_on_referenced_packages
-import 'package:kortex_state/kortex_state.dart';
+import 'package:kortex/kortex.dart';
 
 import '../../app/app_shell.dart';
 import 'features/counter/home_controller.dart';

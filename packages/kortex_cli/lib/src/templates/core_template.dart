@@ -26,7 +26,7 @@ final class AppFailure {
   final String message;
 }
 
-/// Standard app result: Success<T, AppFailure> or Failure<T, AppFailure>.
+/// Standard app result.
 typedef AppResult<T> = IResult<T, AppFailure>;
 
 /// Standard async app result.
@@ -44,8 +44,6 @@ export 'session_provider.dart';
 String coreSessionProviderTemplate() => r'''
 /// Minimal session provider contract.
 library;
-
-import 'package:kortex/kortex.dart';
 
 /// Represents the current user session.
 class SessionUser {

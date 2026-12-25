@@ -91,7 +91,7 @@ void main() {
       File('${appDir.path}${Platform.pathSeparator}pubspec_overrides.yaml')
           .writeAsStringSync('''
 dependency_overrides:
-  kortex:
+  kortex_state:
     path: $repoRoot/packages/kortex_state
   kortex_core:
     path: $repoRoot/packages/kortex_core
@@ -99,8 +99,8 @@ dependency_overrides:
     path: $repoRoot/packages/kortex_widgets
   kortex_router:
     path: $repoRoot/packages/kortex_router
-  kortex_lib:
-    path: $repoRoot/packages/kortex_lib
+  kortex:
+    path: $repoRoot/packages/kortex
 ''');
       await runFlutter(flutter!, ['pub', 'get'], appDir);
 

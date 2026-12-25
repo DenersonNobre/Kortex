@@ -1,4 +1,4 @@
-const String kortexLibVersionConstraint = '^0.1.3';
+const String kortexLibVersionConstraint = '^0.3.0';
 const String kortexLintVersionConstraint = '^0.1.2';
 
 String pubspecTemplate(String appName) =>
@@ -14,7 +14,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  kortex_lib: $kortexLibVersionConstraint
+  kortex: $kortexLibVersionConstraint
 
 dev_dependencies:
   flutter_test:
@@ -38,7 +38,7 @@ String ensureKortexDependencyInPubspec(String content) {
   );
   if (depsIndex == -1) {
     final suffix = content.endsWith('\n') ? '' : '\n';
-    return '$content${suffix}dependencies:\n  kortex_lib: $kortexLibVersionConstraint\n';
+    return '$content${suffix}dependencies:\n  kortex: $kortexLibVersionConstraint\n';
   }
 
   var insertIndex = depsIndex + 1;
@@ -51,6 +51,6 @@ String ensureKortexDependencyInPubspec(String content) {
     insertIndex++;
   }
 
-  lines.insert(insertIndex, '  kortex_lib: $kortexLibVersionConstraint');
+  lines.insert(insertIndex, '  kortex: $kortexLibVersionConstraint');
   return lines.join('\n');
 }

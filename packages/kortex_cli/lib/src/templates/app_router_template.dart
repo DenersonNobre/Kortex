@@ -1,5 +1,5 @@
 String appRouterTemplate() => r'''
-import 'package:kortex_state/kortex_state.dart';
+import 'package:kortex/kortex.dart';
 
 import '../app_shell.dart';
 import 'app_routes.dart';
