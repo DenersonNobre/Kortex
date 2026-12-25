@@ -33,18 +33,18 @@ class _TestModule extends IKortexModule {
   final _Controller controller;
 
   @override
-  List<KortexProvider<dynamic>> get repositories => [
-    KortexProvider<IKortexRepository>.value(value: repo),
+  List<KortexRepoProvider> get repositories => [
+    bindRepo<_Repo>((scope) => repo),
   ];
 
   @override
-  List<KortexProvider<dynamic>> get useCases => [
-    KortexProvider<IKortexUseCases>.value(value: useCase),
+  List<KortexUseCaseProvider> get useCases => [
+    bindUseCase<_UseCase>((scope) => useCase),
   ];
 
   @override
-  List<KortexProvider<dynamic>> get controllers => [
-    KortexProvider<IKortexController>.value(value: controller),
+  List<KortexControllerProvider> get controllers => [
+    bindController<_Controller>((scope) => controller),
   ];
 }
 
@@ -56,8 +56,8 @@ class _BindModule extends IKortexModule {
   _BindModule();
 
   @override
-  List<KortexProvider<dynamic>> get repositories => [
-    bind<IKortexRepository>((scope) => const _Repo('bound')),
+  List<KortexRepoProvider> get repositories => [
+    bindRepo<_Repo>((scope) => const _Repo('bound')),
   ];
 }
 
@@ -65,44 +65,24 @@ class _TypedBindModule extends IKortexModule {
   _TypedBindModule();
 
   @override
-  List<KortexProvider<dynamic>> get repositories => [
+  List<KortexRepoProvider> get repositories => [
     bindRepo<_Repo>((scope) => const _Repo('typed-repo')),
   ];
 
   @override
-  List<KortexProvider<dynamic>> get useCases => [
+  List<KortexUseCaseProvider> get useCases => [
     bindUseCase<_UseCase>((scope) => _UseCase(scope.read<_Repo>())),
   ];
 
   @override
-  List<KortexProvider<dynamic>> get controllers => [
+  List<KortexControllerProvider> get controllers => [
     bindController<_Controller>((scope) => _Controller(scope.read<_UseCase>())),
   ];
 }
 
-class _AppModule extends IKortexAppModule {
-  _AppModule({required this.label});
-
-  final String label;
-
+class _FakeReader implements IKortexScopeReader {
   @override
-  List<KortexProvider<dynamic>> get coreProviders => [
-    KortexProvider<String>.value(value: 'core'),
-  ];
-
-  @override
-  List<IKortexModule> get modules => [
-    _TestModule(
-      repo: const _Repo('repo'),
-      useCase: const _UseCase(_Repo('repo')),
-      controller: _Controller(const _UseCase(_Repo('repo'))),
-    ),
-  ];
-
-  @override
-  Widget buildApp(BuildContext context) {
-    return MaterialApp(home: Text(label, textDirection: TextDirection.ltr));
-  }
+  T read<T>() => throw UnimplementedError();
 }
 
 void main() {
@@ -117,15 +97,15 @@ void main() {
         controller: controller,
       );
 
-      final providers = module.providers;
+      final List<KortexProvider<dynamic>> providers = module.providers;
 
       expect(providers, hasLength(3));
-      expect(providers[0].value, same(repo));
-      expect(providers[1].value, same(useCase));
-      expect(providers[2].value, same(controller));
-      expect(providers[0].type, IKortexRepository);
-      expect(providers[1].type, IKortexUseCases);
-      expect(providers[2].type, IKortexController);
+      expect(providers[0].createInstance(_FakeReader()), same(repo));
+      expect(providers[1].createInstance(_FakeReader()), same(useCase));
+      expect(providers[2].createInstance(_FakeReader()), same(controller));
+      expect(providers[0].type, _Repo);
+      expect(providers[1].type, _UseCase);
+      expect(providers[2].type, _Controller);
     });
 
     test('providers getter comes from extension (not overridden on class)', () {
@@ -142,16 +122,20 @@ void main() {
         useCase: const _UseCase(_Repo('r')),
         controller: _Controller(const _UseCase(_Repo('r'))),
       );
-      expect(KortexModuleProviders(layered).providers, hasLength(3));
+      final List<KortexProvider<dynamic>> layeredProviders =
+          KortexModuleProviders(layered).providers;
+      expect(layeredProviders, hasLength(3));
+      expect(layeredProviders[0], isA<KortexProvider<dynamic>>());
     });
 
-    test('bind<T>() creates a typed KortexProvider<T>', () {
+    test('bindRepo() exposes a typed repository provider wrapper', () {
       final module = _BindModule();
 
-      final provider = module.repositories.single;
+      final KortexRepoProvider repoProvider = module.repositories.single;
+      final KortexProvider<dynamic> provider = repoProvider.raw;
 
-      expect(provider, isA<KortexProvider<IKortexRepository>>());
-      expect(provider.type, IKortexRepository);
+      expect(provider, isA<KortexProvider<_Repo>>());
+      expect(provider.type, _Repo);
       expect(provider.isLazy, isFalse);
       expect(provider.isValue, isFalse);
     });
@@ -161,7 +145,7 @@ void main() {
       () {
         final module = _TypedBindModule();
 
-        final providers = module.providers;
+        final List<KortexProvider<dynamic>> providers = module.providers;
 
         expect(providers, hasLength(3));
         expect(providers[0], isA<KortexProvider<_Repo>>());
@@ -172,6 +156,21 @@ void main() {
         expect(providers[2].type, _Controller);
       },
     );
+
+    test('layer getters return typed wrappers', () {
+      final module = _TypedBindModule();
+
+      expect(module.repositories, isA<List<KortexRepoProvider>>());
+      expect(module.useCases, isA<List<KortexUseCaseProvider>>());
+      expect(module.controllers, isA<List<KortexControllerProvider>>());
+
+      final repoProvider = module.repositories.single;
+      final useCaseProvider = module.useCases.single;
+      final controllerProvider = module.controllers.single;
+      expect(repoProvider.raw, isA<KortexProvider<_Repo>>());
+      expect(useCaseProvider.raw, isA<KortexProvider<_UseCase>>());
+      expect(controllerProvider.raw, isA<KortexProvider<_Controller>>());
+    });
   });
 
   group('KortexModuleScope', () {
@@ -194,10 +193,9 @@ void main() {
           module: module,
           child: Builder(
             builder: (context) {
-              seenRepo = context.readKortex<IKortexRepository>() as _Repo;
-              seenUseCase = context.readKortex<IKortexUseCases>() as _UseCase;
-              seenController =
-                  context.readKortex<IKortexController>() as _Controller;
+              seenRepo = context.readKortex<_Repo>();
+              seenUseCase = context.readKortex<_UseCase>();
+              seenController = context.readKortex<_Controller>();
               return const SizedBox();
             },
           ),
@@ -268,7 +266,7 @@ void main() {
               ],
               build: (context) {
                 core = context.readKortex<String>();
-                repo = context.readKortex<IKortexRepository>() as _Repo;
+                repo = context.readKortex<_Repo>();
                 return const MaterialApp(
                   home: Text('ok', textDirection: TextDirection.ltr),
                 );
@@ -321,4 +319,29 @@ class _InlineAppModule extends IKortexAppModule {
 
   @override
   Widget buildApp(BuildContext context) => build(context);
+}
+
+class _AppModule extends IKortexAppModule {
+  _AppModule({required this.label});
+
+  final String label;
+
+  @override
+  List<KortexProvider<dynamic>> get coreProviders => [
+    KortexProvider<String>.value(value: 'core'),
+  ];
+
+  @override
+  List<IKortexModule> get modules => [
+    _TestModule(
+      repo: const _Repo('repo'),
+      useCase: const _UseCase(_Repo('repo')),
+      controller: _Controller(const _UseCase(_Repo('repo'))),
+    ),
+  ];
+
+  @override
+  Widget buildApp(BuildContext context) {
+    return MaterialApp(home: Text(label, textDirection: TextDirection.ltr));
+  }
 }

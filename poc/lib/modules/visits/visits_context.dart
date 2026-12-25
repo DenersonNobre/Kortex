@@ -12,7 +12,7 @@ import 'features/.index.dart';
 /// Builds the provider wiring for the visits module.
 class VisitsModule extends IKortexModule {
   @override
-  List<KortexProvider<dynamic>> get useCases => [
+  List<KortexUseCaseProvider> get useCases => [
     bindUseCase<VisitsListUseCases>(
       (scope) => VisitsListUseCases(
         visits: scope.read<InMemoryVisitStore>(),
@@ -35,7 +35,7 @@ class VisitsModule extends IKortexModule {
   ];
 
   @override
-  List<KortexProvider<dynamic>> get controllers => [
+  List<KortexControllerProvider> get controllers => [
     bindController<VisitsController>(
       (scope) => VisitsController(scope.read<VisitsListUseCases>())..refresh(),
     ),
@@ -50,15 +50,6 @@ class VisitsModule extends IKortexModule {
   /// Providers for the agenda scope.
   static IKortexModule agenda({required AgendaUseCases useCases}) =>
       _VisitsAgendaModule(useCases);
-
-  /// Root-level providers that expose visits module use cases and controllers.
-  static List<KortexProvider<dynamic>> rootProviders() =>
-      VisitsModule().providers;
-
-  /// Providers for the agenda scope.
-  static List<KortexProvider<dynamic>> agendaProviders({
-    required AgendaUseCases useCases,
-  }) => _VisitsAgendaModule(useCases).providers;
 }
 
 class _VisitsAgendaModule extends IKortexModule {
@@ -67,12 +58,9 @@ class _VisitsAgendaModule extends IKortexModule {
   final AgendaUseCases _useCases;
 
   @override
-  List<KortexProvider<dynamic>> get controllers => [
+  List<KortexControllerProvider> get controllers => [
     bindController<AgendaController>(
       (_) => AgendaController(_useCases)..refresh(),
     ),
   ];
 }
-
-/// Backward-compatible alias for previous static context name.
-typedef VisitsContext = VisitsModule;

@@ -20,19 +20,28 @@ abstract interface class IKortexRepository {}
 /// Marker contract for use-case-layer dependencies.
 abstract interface class IKortexUseCases {}
 
+/// Opaque wrapper for a repository provider declaration.
+extension type const KortexRepoProvider._(KortexProvider<dynamic> raw) {}
+
+/// Opaque wrapper for a use-case provider declaration.
+extension type const KortexUseCaseProvider._(KortexProvider<dynamic> raw) {}
+
+/// Opaque wrapper for a controller provider declaration.
+extension type const KortexControllerProvider._(KortexProvider<dynamic> raw) {}
+
 /// Feature module declaring Kortex providers by layer.
 abstract class IKortexModule {
   /// Creates a module declaration.
   const IKortexModule();
 
   /// Repository providers for this module.
-  List<KortexProvider<dynamic>> get repositories => const [];
+  List<KortexRepoProvider> get repositories => const [];
 
   /// Use-case providers for this module.
-  List<KortexProvider<dynamic>> get useCases => const [];
+  List<KortexUseCaseProvider> get useCases => const [];
 
   /// Controller providers for this module.
-  List<KortexProvider<dynamic>> get controllers => const [];
+  List<KortexControllerProvider> get controllers => const [];
 
   /// Creates a typed provider bound to the scope reader.
   KortexProvider<T> bind<T extends Object>(
@@ -42,28 +51,28 @@ abstract class IKortexModule {
   }
 
   /// Creates a typed repository provider for this module.
-  KortexProvider<T> bindRepo<T extends IKortexRepository>(
+  KortexRepoProvider bindRepo<T extends IKortexRepository>(
     T Function(IKortexScopeReader scope) create,
-  ) => KortexProvider<T>(create: create);
+  ) => KortexRepoProvider._(KortexProvider<T>(create: create));
 
   /// Creates a typed use-case provider for this module.
-  KortexProvider<T> bindUseCase<T extends IKortexUseCases>(
+  KortexUseCaseProvider bindUseCase<T extends IKortexUseCases>(
     T Function(IKortexScopeReader scope) create,
-  ) => KortexProvider<T>(create: create);
+  ) => KortexUseCaseProvider._(KortexProvider<T>(create: create));
 
   /// Creates a typed controller provider for this module.
-  KortexProvider<T> bindController<T extends IKortexController>(
+  KortexControllerProvider bindController<T extends IKortexController>(
     T Function(IKortexScopeReader scope) create,
-  ) => KortexProvider<T>(create: create);
+  ) => KortexControllerProvider._(KortexProvider<T>(create: create));
 }
 
 /// Provider composition for [IKortexModule].
 extension KortexModuleProviders on IKortexModule {
   /// All module providers in layer order: repositories, use cases, controllers.
   List<KortexProvider<dynamic>> get providers => <KortexProvider<dynamic>>[
-    ...repositories,
-    ...useCases,
-    ...controllers,
+    for (final r in repositories) r.raw,
+    for (final u in useCases) u.raw,
+    for (final c in controllers) c.raw,
   ];
 }
 
