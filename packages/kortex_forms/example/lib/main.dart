@@ -44,7 +44,7 @@ class LoginPage extends IKortexPage<LoginController> {
   const LoginPage({super.key});
 
   @override
-  Widget buildPage(BuildContext context, LoginController controller) {
+  Widget buildPage(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('kortex_forms example')),
       body: Padding(

@@ -50,7 +50,7 @@ class CounterPage extends IKortexPage<CounterController> {
   const CounterPage({super.key});
 
   @override
-  Widget buildPage(BuildContext context, CounterController controller) {
+  Widget buildPage(BuildContext context) {
     return KortexWatch(
       builder: (context, child) => Text('Count: ${controller.count.value}'),
     );

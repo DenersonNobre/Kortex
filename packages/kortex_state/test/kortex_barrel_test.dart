@@ -10,7 +10,7 @@ class _BarrelPage extends IKortexPage<_BarrelController> {
   const _BarrelPage();
 
   @override
-  Widget buildPage(BuildContext context, _BarrelController controller) =>
+  Widget buildPage(BuildContext context) =>
       const Text('barrel', textDirection: TextDirection.ltr);
 }
 

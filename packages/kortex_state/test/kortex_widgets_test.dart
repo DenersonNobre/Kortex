@@ -22,7 +22,7 @@ class UserPage extends IKortexPage<UserController> {
   static UserController? seen;
 
   @override
-  Widget buildPage(BuildContext context, UserController controller) {
+  Widget buildPage(BuildContext context) {
     seen = controller;
     return Text(controller.name.value, textDirection: TextDirection.ltr);
   }

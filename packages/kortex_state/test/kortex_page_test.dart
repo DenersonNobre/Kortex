@@ -28,7 +28,7 @@ class _ResourcePage extends IKortexPage<_ResourceController> {
   const _ResourcePage();
 
   @override
-  Widget buildPage(BuildContext context, _ResourceController controller) {
+  Widget buildPage(BuildContext context) {
     return KortexWatch(
       builder: (context, child) {
         final value = controller.resource.state.value.valueOrNull ?? 'loading';
@@ -38,7 +38,7 @@ class _ResourcePage extends IKortexPage<_ResourceController> {
   }
 }
 
-class _ResourceWidget extends KortexWidget<_ResourceController> {
+class _ResourceWidget extends IKortexWidget<_ResourceController> {
   const _ResourceWidget();
 
   @override
@@ -48,7 +48,7 @@ class _ResourceWidget extends KortexWidget<_ResourceController> {
   }
 }
 
-class _AutoWatchWidget extends KortexWidget<_TestController> {
+class _AutoWatchWidget extends IKortexWidget<_TestController> {
   const _AutoWatchWidget();
 
   @override
@@ -60,7 +60,7 @@ class _AutoWatchWidget extends KortexWidget<_TestController> {
   }
 }
 
-class _AutoWatchPage extends KortexPage<_TestController> {
+class _AutoWatchPage extends IKortexPage<_TestController> {
   const _AutoWatchPage();
 
   @override
@@ -72,7 +72,7 @@ class _AutoWatchPage extends KortexPage<_TestController> {
   }
 }
 
-class _NoAutoWatchPage extends KortexPage<_TestController> {
+class _NoAutoWatchPage extends IKortexPage<_TestController> {
   const _NoAutoWatchPage({required this.onBuild});
 
   final VoidCallback onBuild;

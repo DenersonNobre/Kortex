@@ -35,7 +35,7 @@ class SettingsPage extends IKortexPage<SettingsController> {
   const SettingsPage({super.key});
 
   @override
-  Widget buildPage(BuildContext context, SettingsController controller) {
+  Widget buildPage(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('kortex_persist example')),
       body: Center(
