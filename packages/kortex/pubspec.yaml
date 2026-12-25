@@ -1,6 +1,6 @@
 name: kortex
 description: "Umbrella barrel re-exporting all twelve Kortex runtime packages: kortex, kortex_br, kortex_core, kortex_firebase, kortex_forms, kortex_l10n, kortex_persist, kortex_rest, kortex_router, kortex_sqlite, kortex_supabase, and kortex_widgets."
-version: 0.2.2
+version: 0.4.0
 repository: https://github.com/DenersonNobre/Kortex
 issue_tracker: https://github.com/DenersonNobre/Kortex/issues
 topics:
