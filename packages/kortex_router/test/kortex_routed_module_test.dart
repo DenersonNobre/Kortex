@@ -17,8 +17,8 @@ final class _FakeRoutedModule extends IKortexRoutedModule {
   final List<RouteBase> routes;
 
   @override
-  List<KortexProvider<IKortexRepository>> get repositories => [
-    bind<IKortexRepository>((_) => const _FakeRepository('ready')),
+  List<KortexRepoProvider> get repositories => [
+    bindRepo<IKortexRepository>((_) => const _FakeRepository('ready')),
   ];
 }
 
