@@ -12,9 +12,9 @@ import '../../../clients/domain/client.dart';
 import '../../../clients/domain/client_repository.dart';
 
 /// Lists clients available for visit scheduling.
-class ListAvailableClientsUseCase implements IUseCase<void, List<Client>> {
+class ListAvailableClientsQuery implements IUseCase<void, List<Client>> {
   /// Creates the use case over [clients].
-  const ListAvailableClientsUseCase(this._clients);
+  const ListAvailableClientsQuery(this._clients);
 
   final IClientRepository _clients;
 

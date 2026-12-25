@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:poc/app/tasks_app.dart';
+import 'package:kortex_lib/kortex_lib.dart';
+import 'package:poc/app/themes/app_theme.dart';
 import 'package:poc/modules/tasks/data/category_store.dart';
 import 'package:poc/modules/tasks/data/task_store.dart';
-import 'package:poc/modules/tasks/features/presentation/tasks_usecases.dart';
 import 'package:poc/modules/tasks/features/presentation/tasks_controller.dart';
+import 'package:poc/modules/tasks/features/presentation/tasks_page.dart';
+import 'package:poc/modules/tasks/features/presentation/tasks_usecases.dart';
+import 'package:poc/modules/tasks/tasks_context.dart';
 
 /// Texto do `SnackBar` de erro que contem [pattern].
 ///
@@ -15,10 +18,22 @@ Finder _snackBarWith(Pattern pattern) => find.descendant(
   matching: find.textContaining(pattern),
 );
 
+Widget _app() => KortexScope(
+  providers: [
+    ...TasksModule().providers,
+    KortexProvider<TasksController>(
+      create: (scope) => TasksController(scope.read<ITaskUseCases>())
+        ..refreshCategories()
+        ..refresh(),
+    ),
+  ],
+  child: MaterialApp(theme: AppTheme.light, home: const TasksPage()),
+);
+
 void main() {
   group('TasksPage', () {
     testWidgets('adiciona task pelo formulário', (tester) async {
-      await tester.pumpWidget(createTasksApp());
+      await tester.pumpWidget(_app());
 
       expect(find.text('Nenhuma task'), findsOneWidget);
 
@@ -31,7 +46,7 @@ void main() {
     });
 
     testWidgets('título vazio mostra erro e não persiste', (tester) async {
-      await tester.pumpWidget(createTasksApp());
+      await tester.pumpWidget(_app());
 
       await tester.enterText(find.byKey(const Key('task-title')), '   ');
       await tester.tap(find.byKey(const Key('task-save')));
@@ -43,7 +58,7 @@ void main() {
     });
 
     testWidgets('conclui e remove a task', (tester) async {
-      await tester.pumpWidget(createTasksApp());
+      await tester.pumpWidget(_app());
 
       await tester.enterText(find.byKey(const Key('task-title')), 'Ler');
       await tester.tap(find.byKey(const Key('task-save')));
@@ -60,7 +75,7 @@ void main() {
     });
 
     testWidgets('filtra por categoria', (tester) async {
-      await tester.pumpWidget(createTasksApp());
+      await tester.pumpWidget(_app());
 
       await tester.tap(find.byKey(const Key('category-add')));
       await tester.pump();
@@ -96,7 +111,7 @@ void main() {
     });
 
     testWidgets('excluir categoria em uso mostra erro', (tester) async {
-      await tester.pumpWidget(createTasksApp());
+      await tester.pumpWidget(_app());
 
       await tester.tap(find.byKey(const Key('category-add')));
       await tester.pump();

@@ -4,7 +4,8 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 
 import 'data/.index.dart';
-import 'features/.index.dart';
+import 'features/presentation/tasks_controller.dart';
+import 'features/presentation/tasks_usecases.dart';
 
 /// Composition root for the tasks module providers.
 class TasksModule extends IKortexModule {

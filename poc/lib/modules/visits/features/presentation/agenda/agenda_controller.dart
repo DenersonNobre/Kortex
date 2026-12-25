@@ -21,9 +21,7 @@ class AgendaController extends IKortexController {
   /// Cria a agenda com o dia inicial em [today] (injetavel para testes).
   AgendaController(this._useCases, {DateTime? today})
     : _today = _dayOnly(today ?? DateTime.now()),
-      selectedDay = KortexSignal(
-        _dayOnly(today ?? DateTime.now()),
-      ),
+      selectedDay = KortexSignal(_dayOnly(today ?? DateTime.now())),
 
       focusedMonth = KortexSignal(
         DateTime(
@@ -32,9 +30,7 @@ class AgendaController extends IKortexController {
         ),
       ) {
     //Mensagem do debug
-    LogManager.scope('Lifecycle').debug(
-      '$runtimeType criado',
-    );
+    LogManager.scope('Lifecycle').debug('$runtimeType criado');
 
     agenda = autoDispose(
       kortexResource<List<VisitRow>>(
@@ -76,10 +72,7 @@ class AgendaController extends IKortexController {
 
   /// Recarrega as visitas do dia selecionado e os dados do mes.
   Future<void> refresh() async {
-    await Future.wait([
-      agenda.refresh(),
-      monthVisits.refresh(),
-    ]);
+    await Future.wait([agenda.refresh(), monthVisits.refresh()]);
   }
 
   /// Seleciona [day], abre o detalhe do dia e carrega os compromissos.

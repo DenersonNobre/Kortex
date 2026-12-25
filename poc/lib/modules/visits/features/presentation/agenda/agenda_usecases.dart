@@ -10,8 +10,8 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 
 import '../../../../clients/domain/client_repository.dart';
-import '../../../domain/visit_repository.dart';
-import '../../usecases/list_visits_usecase.dart';
+import '../../../domain/repositories/visit_repository.dart';
+import '../../usecases/list_visits_query.dart';
 import '../../dtos/visit_row.dart';
 
 /// Visit read operations consumed by the agenda controller.
@@ -20,9 +20,9 @@ class AgendaUseCases implements IKortexUseCases {
   AgendaUseCases({
     required IVisitRepository visits,
     required IClientRepository clients,
-  }) : _listVisits = ListVisitsUseCase(visits, clients);
+  }) : _listVisits = ListVisitsQuery(visits, clients);
 
-  final ListVisitsUseCase _listVisits;
+  final ListVisitsQuery _listVisits;
 
   /// Lists visits; when [day] is provided, returns only that day's visits.
   Future<List<VisitRow>> listVisits({DateTime? day}) =>

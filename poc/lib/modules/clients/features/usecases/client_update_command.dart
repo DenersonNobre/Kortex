@@ -23,10 +23,10 @@ typedef ClientUpdateInput = ({
 });
 
 /// Edita nome, telefone ou endereco de um cliente existente.
-class ClientUpdateUseCase
+class ClientUpdateCommand
     implements IUseCase<ClientUpdateInput, AppResult<Client>> {
   /// Cria o caso de uso sobre [clients].
-  const ClientUpdateUseCase(this._clients);
+  const ClientUpdateCommand(this._clients);
 
   final IClientRepository _clients;
 
@@ -37,10 +37,7 @@ class ClientUpdateUseCase
 
     if (current == null) {
       return const Failure(
-        AppFailure(
-          ClientFailureCodes.notFound,
-          'Cliente não encontrado.',
-        ),
+        AppFailure(ClientFailureCodes.notFound, 'Cliente não encontrado.'),
       );
     }
 

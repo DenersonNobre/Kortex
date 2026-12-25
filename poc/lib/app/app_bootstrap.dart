@@ -28,9 +28,7 @@ class VisitsAppModule implements IKortexAppModule {
     KortexProvider<InMemoryClientStore>(
       create: (_) => InMemoryClientStore(seedDemo: true),
     ),
-    KortexProvider<InMemoryVisitStore>(
-      create: (_) => InMemoryVisitStore(),
-    ),
+    KortexProvider<InMemoryVisitStore>(create: (_) => InMemoryVisitStore()),
     KortexProvider<ISessionProvider>(
       create: (_) => InMemorySessionProvider.demo(),
     ),
@@ -82,12 +80,10 @@ abstract final class AppBootstrap {
 
     final ILogSink sink = _logFile.isEmpty
         ? consoleSink
-        : FunctionLogSink(
-            (entry) {
-              consoleSink.write(entry);
-              FileLogSink(File(_logFile)).write(entry);
-            },
-          );
+        : FunctionLogSink((entry) {
+            consoleSink.write(entry);
+            FileLogSink(File(_logFile)).write(entry);
+          });
 
     LogManager.configure(
       threshold: kDebugMode ? LogLevel.debug : LogLevel.info,

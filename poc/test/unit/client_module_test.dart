@@ -19,9 +19,7 @@ String _code<T>(AppResult<T> result) {
 
 /// Fachada sobre store em memoria (sem latencia).
 ClientsListUseCases _useCases([InMemoryClientStore? store]) =>
-    ClientsListUseCases(
-      store ?? InMemoryClientStore(latency: Duration.zero),
-    );
+    ClientsListUseCases(store ?? InMemoryClientStore(latency: Duration.zero));
 
 void main() {
   group('CreateClientUseCase', () {

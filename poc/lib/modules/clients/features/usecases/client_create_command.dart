@@ -15,17 +15,13 @@ import '../../domain/client_repository.dart';
 import '../../domain/client.dart';
 
 /// Entrada de criacao de cliente.
-typedef ClientCreateInput = ({
-  String name,
-  String phone,
-  String address,
-});
+typedef ClientCreateInput = ({String name, String phone, String address});
 
 /// Cria um cliente validado.
-class ClientCreateUseCase
+class ClientCreateCommand
     implements IUseCase<ClientCreateInput, AppResult<Client>> {
   /// Cria o caso de uso sobre [clients].
-  const ClientCreateUseCase(this._clients);
+  const ClientCreateCommand(this._clients);
 
   final IClientRepository _clients;
 
@@ -43,9 +39,7 @@ class ClientCreateUseCase
     }
 
     return Success(
-      await _clients.save(
-        (created as Success<Client, AppFailure>).value,
-      ),
+      await _clients.save((created as Success<Client, AppFailure>).value),
     );
   }
 }

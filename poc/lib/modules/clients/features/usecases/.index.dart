@@ -1,3 +1,4 @@
-export 'client_create_usecase.dart';
-export 'client_update_usecase.dart';
-export 'clients_read_usecase.dart';
+export 'client_create_command.dart';
+export 'client_update_command.dart';
+export 'clients_read_query.dart';
+

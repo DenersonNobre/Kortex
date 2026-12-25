@@ -15,9 +15,9 @@ import '../../domain/client.dart';
 typedef ClientsListInput = ({String search});
 
 /// Lista clientes, filtrando por nome quando [input] traz termo nao vazio.
-class ClientsListUseCase implements IUseCase<ClientsListInput, List<Client>> {
+class ClientsReadQuery implements IUseCase<ClientsListInput, List<Client>> {
   /// Cria o caso de uso sobre [clients].
-  const ClientsListUseCase(this._clients);
+  const ClientsReadQuery(this._clients);
 
   final IClientRepository _clients;
 

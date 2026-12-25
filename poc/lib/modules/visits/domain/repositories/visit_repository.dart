@@ -9,7 +9,7 @@ library;
 
 import 'package:kortex_lib/kortex_lib.dart';
 
-import 'visit.dart';
+import '../entities/visit.dart';
 
 /// Contrato de leitura e escrita das visitas.
 abstract interface class IVisitRepository implements IKortexRepository {

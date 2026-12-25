@@ -10,18 +10,18 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 import 'package:poc/core/core.dart';
 
-import '../../domain/visit.dart';
-import '../../domain/visit_failures.dart';
-import '../../domain/visit_repository.dart';
+import '../../domain/entities/visit.dart';
+import '../../domain/failures/visit_failures.dart';
+import '../../domain/repositories/visit_repository.dart';
 
 /// Input for toggling a checklist item.
 typedef ToggleChecklistItemInput = ({int visitId, int index});
 
 /// Toggles a checklist item.
-class ToggleChecklistItemUseCase
+class ToggleChecklistItemCommand
     implements IUseCase<ToggleChecklistItemInput, AppResult<Visit>> {
   /// Creates the use case over [visits].
-  const ToggleChecklistItemUseCase(this._visits);
+  const ToggleChecklistItemCommand(this._visits);
 
   final IVisitRepository _visits;
 

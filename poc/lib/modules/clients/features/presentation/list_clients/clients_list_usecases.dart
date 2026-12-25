@@ -12,9 +12,9 @@ import 'package:poc/core/core.dart';
 
 import '../../../domain/client.dart';
 import '../../../domain/client_repository.dart';
-import '../../usecases/client_create_usecase.dart';
-import '../../usecases/client_update_usecase.dart';
-import '../../usecases/clients_read_usecase.dart';
+import '../../usecases/client_create_command.dart';
+import '../../usecases/client_update_command.dart';
+import '../../usecases/clients_read_query.dart';
 
 /// Operacoes de clientes consumidas pelo controller da lista.
 class ClientsListUseCases implements IKortexUseCases {
@@ -22,9 +22,9 @@ class ClientsListUseCases implements IKortexUseCases {
   final IClientRepository _clients;
   ClientsListUseCases(this._clients);
 
-  late final ClientsListUseCase _list = ClientsListUseCase(_clients);
-  late final ClientCreateUseCase _create = ClientCreateUseCase(_clients);
-  late final ClientUpdateUseCase _update = ClientUpdateUseCase(_clients);
+  late final ClientsReadQuery _list = ClientsReadQuery(_clients);
+  late final ClientCreateCommand _create = ClientCreateCommand(_clients);
+  late final ClientUpdateCommand _update = ClientUpdateCommand(_clients);
 
   /// Lista clientes; [search] filtra por nome (sem diferenciar caixa).
   Future<List<Client>> listClients({String search = ''}) =>
@@ -35,11 +35,7 @@ class ClientsListUseCases implements IKortexUseCases {
     required String name,
     required String phone,
     String address = '',
-  }) => _create((
-    name: name,
-    phone: phone,
-    address: address,
-  ));
+  }) => _create((name: name, phone: phone, address: address));
 
   /// Edita um cliente existente.
   Future<AppResult<Client>> updateClient(
@@ -47,10 +43,5 @@ class ClientsListUseCases implements IKortexUseCases {
     String? name,
     String? phone,
     String? address,
-  }) => _update((
-    id: id,
-    name: name,
-    phone: phone,
-    address: address,
-  ));
+  }) => _update((id: id, name: name, phone: phone, address: address));
 }

@@ -10,7 +10,7 @@ library;
 import 'package:kortex_lib/kortex_lib.dart';
 import 'package:poc/core/core.dart';
 
-import '../../../domain/visit_status.dart';
+import '../../../domain/value_objects/visit_status.dart';
 import '../../dtos/visit_row.dart';
 import 'visits_list_usecases.dart';
 

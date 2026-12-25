@@ -36,17 +36,11 @@ class AgendaPage extends IKortexPage<AgendaController> {
                   )
                 : null,
             title: Text(
-              detail
-                  ? 'Agenda — ${DateBr.format(
-                      selected,
-                    )}'
-                  : 'Agenda',
+              detail ? 'Agenda — ${DateBr.format(selected)}' : 'Agenda',
             ),
           ),
           body: AnimatedSwitcher(
-            duration: const Duration(
-              milliseconds: 280,
-            ),
+            duration: const Duration(milliseconds: 280),
             child: detail
                 ? AgendaBody(
                     key: const ValueKey('agenda-detail'),
