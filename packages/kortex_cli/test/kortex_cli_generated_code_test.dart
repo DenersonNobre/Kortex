@@ -84,7 +84,27 @@ void main() {
         isTrue,
       );
 
-      final analyze = await runFlutter(flutter!, ['analyze'], appDir);
+      final repoRoot = Directory.current.parent.parent.path.replaceAll(
+        '\\',
+        '/',
+      );
+      File('${appDir.path}${Platform.pathSeparator}pubspec_overrides.yaml')
+          .writeAsStringSync('''
+dependency_overrides:
+  kortex:
+    path: $repoRoot/packages/kortex_state
+  kortex_core:
+    path: $repoRoot/packages/kortex_core
+  kortex_widgets:
+    path: $repoRoot/packages/kortex_widgets
+  kortex_router:
+    path: $repoRoot/packages/kortex_router
+  kortex_lib:
+    path: $repoRoot/packages/kortex_lib
+''');
+      await runFlutter(flutter!, ['pub', 'get'], appDir);
+
+      final analyze = await runFlutter(flutter, ['analyze'], appDir);
       final analyzeOutput = '${analyze.stdout}${analyze.stderr}';
       expect(
         analyze.exitCode,
@@ -177,7 +197,11 @@ void main() {
       expect(File('${dir.path}/snap_app/pubspec.yaml').existsSync(), isTrue);
       expect(File('${dir.path}/snap_app/lib/main.dart').existsSync(), isTrue);
       expect(
-        File('${dir.path}/snap_app/lib/app/app.dart').existsSync(),
+        File('${dir.path}/snap_app/lib/app/app_module.dart').existsSync(),
+        isTrue,
+      );
+      expect(
+        File('${dir.path}/snap_app/lib/app/app_shell.dart').existsSync(),
         isTrue,
       );
       expect(

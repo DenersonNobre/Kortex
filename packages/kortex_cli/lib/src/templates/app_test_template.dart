@@ -3,13 +3,12 @@ String appTestTemplate(String appName) =>
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:$appName/app/app.dart';
-import 'package:$appName/app/app_bootstrap.dart';
+import 'package:$appName/app/app_module.dart';
 
 void main() {
   // Smoke test verifying the default counter UI increments via Kortex state.
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    await tester.pumpWidget(AppBootstrap.buildRoot(const App()));
+    await tester.pumpWidget(AppModule.buildRoot());
 
     expect(find.text('0'), findsOneWidget);
     expect(find.text('1'), findsNothing);
@@ -25,11 +24,11 @@ void main() {
   testWidgets('Theme toggle updates MaterialApp brightness', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(AppBootstrap.buildRoot(const App()));
+    await tester.pumpWidget(AppModule.buildRoot());
 
     expect(find.byIcon(Icons.dark_mode), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Toggle theme'));
+    await tester.tap(find.byKey(const Key('theme-toggle')));
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.light_mode), findsOneWidget);

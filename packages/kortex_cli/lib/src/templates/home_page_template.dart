@@ -5,10 +5,10 @@ import 'package:kortex_lib/kortex_lib.dart';
 import 'home_controller.dart';
 
 /// Default Flutter counter page, reading [HomeController] from the ancestor [HomeContext] scope.
-class HomePage extends KortexPage<HomeController> {
+class HomePage extends IKortexPage<HomeController> {
   const HomePage({
     super.key,
-    required this.title,
+    this.title = 'Home',
     this.onToggleTheme,
   });
 
