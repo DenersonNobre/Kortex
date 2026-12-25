@@ -11,14 +11,15 @@
 Monorepo Dart Pub Workspace (`pubspec.yaml` raiz) com 15 pacotes + `poc/`. Versões vivem nos
 manifests `packages/*/pubspec.yaml` — fonte viva, não replicar aqui.
 
-## Estado real (verificado em 2026-12-23)
+## Estado real (verificado em 2026-12-25)
 
-- `EPIC18`..`EPIC21` concluídos e sincronizados em `origin` (GitHub) e `gitea` (HEAD `899b47b`).
-- Todos os débitos `D-01`..`D-17` de `docs/notes/auditoria-debitos-mitigacao-2026-12-10.md` encerrados.
+- `main` em `617cfad` (local; pendente `push` dos últimos merges desde `0222136`).
+- `IKortexWidget`/`IKortexPage` unificados; `IKortexModule` (`KortexRepoProvider`/`KortexUseCaseProvider`/`KortexControllerProvider` via `extension type` privado `._` + `extension KortexModuleProviders`), `KortexModuleScope`, `IKortexAppModule`/`KortexApp`/`runKortexApp` (`kortex_state`), `KortexNavigationShell` (`kortex_widgets`), `IKortexRoutedModule` (`kortex_router`) e `poc/` migrada e verde (`kortex_state` 154/154, `poc` 105/105).
 
 ## Próximo passo acionável
 
-1. Publicar versões atualizadas no `pub.dev` quando desejado (sem bloqueios abertos).
+1. Atualizar templates do `kortex_cli` para o padrão `IKortexModule` + `IKortexAppModule` + `KortexNavigationShell`.
+2. Fazer `push` para `origin` e `gitea` e publicar versões atualizadas no `pub.dev` quando desejado.
 
 ## Travas vivas
 

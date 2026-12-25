@@ -6,6 +6,14 @@
 > `topics/devops-docker.md` (`container.network` inexistente mata jobs em 2s).
 > Detalhe de implementação desta sessão: entradas datadas abaixo.
 
+## 2026-12-25 — `IKortexModule`: invariância de `KortexProvider<T>` e fechamento via `extension type` + `extension`
+
+- **Problema:** `KortexProvider<T>` é invariante em `T` em Dart; `List<KortexProvider<IKortexUseCases>>` rejeita `KortexProvider<ClientsListUseCases>`. Por outro lado, abrir os getters para `List<KortexProvider<dynamic>>` permitia que o dev registrasse `KortexProvider<QualquerCoisa>` sem passar por `bindRepo`/`bindUseCase`/`bindController`, e um getter `providers` na classe base podia ser sobrescrito.
+- **Solução:**
+  1. `extension type const KortexRepoProvider._(KortexProvider<dynamic> raw) {}` (e análogos `KortexUseCaseProvider`, `KortexControllerProvider`) com construtor privado `._`, tornando `bindRepo`/`bindUseCase`/`bindController` a única forma de instanciar cada camada (custo zero em runtime).
+  2. `extension KortexModuleProviders on IKortexModule` fora da classe para `providers` (em Dart, `extension` não pode ser sobrescrita por subclasses).
+- **Prova:** `packages/kortex_state/` (154/154) e `poc/` (105/105) verdes com `puro -e 3.47.6`.
+
 ## 2026-12-11 — `kortex_cli`: contenção lexical não bloqueia junctions
 
 - **Sintoma reproduzido:** `kortex module clients` retornava sucesso e criava arquivos no diretório externo quando `lib/modules` era uma junction para fora da raiz do projeto.
