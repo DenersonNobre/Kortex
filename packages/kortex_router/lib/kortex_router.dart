@@ -9,6 +9,7 @@ library;
 export 'src/kortex_extensions.dart';
 export 'src/kortex_route.dart';
 export 'src/kortex_route_context.dart';
+export 'src/kortex_routed_module.dart';
 export 'src/kortex_router.dart';
 export 'src/kortex_shell_route.dart';
 export 'src/kortex_trace_event.dart';
