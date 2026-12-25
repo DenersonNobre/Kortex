@@ -30,7 +30,7 @@ jobs:
       - name: Format check (lib/test de todos os alvos, igual ao gate local)
         run: |
           for pkg in \
-            packages/kortex_state packages/kortex_lib packages/kortex_lint \
+            packages/kortex_state packages/kortex packages/kortex_lint \
             packages/kortex_persist packages/kortex_forms packages/kortex_br \
             packages/kortex_widgets packages/kortex_core packages/kortex_rest \
             packages/kortex_sqlite packages/kortex_supabase packages/kortex_firebase \
@@ -47,7 +47,7 @@ jobs:
           flutter test
 
       - name: Kortex Lib (analyze + test)
-        working-directory: packages/kortex_lib
+        working-directory: packages/kortex
         run: |
           flutter analyze
           flutter test
