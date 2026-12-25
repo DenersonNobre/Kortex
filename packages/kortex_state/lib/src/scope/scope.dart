@@ -8,5 +8,6 @@
 library;
 
 export 'kortex_context_extensions.dart';
+export 'kortex_module.dart';
 export 'kortex_provider.dart';
 export 'kortex_scope.dart';
