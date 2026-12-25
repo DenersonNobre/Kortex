@@ -62,7 +62,7 @@ final class _FakePostgrestServer {
         for (final column in request.orderColumns) {
           final comparison = column == 'updated_at'
               ? DateTime.parse(left[column] as String)
-                  .compareTo(DateTime.parse(right[column] as String))
+                    .compareTo(DateTime.parse(right[column] as String))
               : left[column].toString().compareTo(right[column].toString());
           if (comparison != 0) return comparison;
         }
@@ -70,9 +70,11 @@ final class _FakePostgrestServer {
       });
     }
 
-    final limit = request.limit ?? ((request.rangeEnd != null && request.rangeStart != null)
-        ? (request.rangeEnd! - request.rangeStart! + 1)
-        : maxRows);
+    final limit =
+        request.limit ??
+        ((request.rangeEnd != null && request.rangeStart != null)
+            ? (request.rangeEnd! - request.rangeStart! + 1)
+            : maxRows);
     final effectiveLimit = math.min(limit, maxRows);
 
     final start = request.rangeStart;
@@ -377,41 +379,38 @@ void main() {
       expect(secondReport.newCursor, DateTime.utc(2026, 1, 1, 2));
     });
 
-    test(
-      'keyset pagination keeps rows when a row is deleted between pages (offset drift)',
-      () async {
-        const t1 = '2026-01-01T01:00:00.000Z';
-        const t2 = '2026-01-01T02:00:00.000Z';
-        const t3 = '2026-01-01T03:00:00.000Z';
-        final server = _FakePostgrestServer(
-          rows: [
-            _row('a', t1),
-            _row('b', t1), // tie on updated_at
-            _row('c', t2),
-            _row('d', t2), // tie on updated_at
-            _row('e', t3),
-          ],
-          maxRows: 2,
-        );
-        final store = InMemorySupabaseSyncCursorStore();
-        final sync = _sync(server, store);
-        final delivered = <String>[];
+    test('keyset pagination keeps rows when a row is deleted between pages (offset drift)', () async {
+      const t1 = '2026-01-01T01:00:00.000Z';
+      const t2 = '2026-01-01T02:00:00.000Z';
+      const t3 = '2026-01-01T03:00:00.000Z';
+      final server = _FakePostgrestServer(
+        rows: [
+          _row('a', t1),
+          _row('b', t1), // tie on updated_at
+          _row('c', t2),
+          _row('d', t2), // tie on updated_at
+          _row('e', t3),
+        ],
+        maxRows: 2,
+      );
+      final store = InMemorySupabaseSyncCursorStore();
+      final sync = _sync(server, store);
+      final delivered = <String>[];
 
-        final result = await sync.pull(
-          table: 'tasks',
-          onRows: (rows) async {
-            delivered.addAll(rows.map((row) => row['id'] as String));
-            // Simulate deletion between pages: remove 'a' after first page.
-            if (rows.any((row) => row['id'] == 'a')) {
-              server.rows.removeWhere((row) => row['id'] == 'a');
-            }
-          },
-        );
+      final result = await sync.pull(
+        table: 'tasks',
+        onRows: (rows) async {
+          delivered.addAll(rows.map((row) => row['id'] as String));
+          // Simulate deletion between pages: remove 'a' after first page.
+          if (rows.any((row) => row['id'] == 'a')) {
+            server.rows.removeWhere((row) => row['id'] == 'a');
+          }
+        },
+      );
 
-        expect(result, isA<k.Success<SupabaseSyncReport, k.IFailure>>());
-        expect(delivered, ['a', 'b', 'c', 'd', 'e']);
-        expect(await store.readCursor('tasks'), DateTime.parse(t3));
-      },
-    );
+      expect(result, isA<k.Success<SupabaseSyncReport, k.IFailure>>());
+      expect(delivered, ['a', 'b', 'c', 'd', 'e']);
+      expect(await store.readCursor('tasks'), DateTime.parse(t3));
+    });
   });
 }
