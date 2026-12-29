@@ -60,6 +60,9 @@ void main() {
         ),
       );
       expect(todayCard, findsOneWidget);
+      await tester.ensureVisible(todayCard);
+      await tester.drag(find.byType(GridView), const Offset(0, -200));
+      await tester.pumpAndSettle();
       await tester.tap(todayCard);
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
@@ -102,6 +105,9 @@ void main() {
           matching: find.byType(Scrollable),
         ),
       );
+      await tester.ensureVisible(todayCard);
+      await tester.drag(find.byType(GridView), const Offset(0, -200));
+      await tester.pumpAndSettle();
       await tester.tap(todayCard);
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
