@@ -74,6 +74,28 @@
   font-size: 0.92rem;
 }
 
+.o-card--link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.o-card--link:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.o-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.o-list li + li {
+  margin-top: 8px;
+}
+
 .o-btn {
   display: inline-block;
   padding: 12px 20px;
