@@ -14,6 +14,7 @@ import '../utils/cli_file_writer.dart';
 import '../utils/cli_messages.dart';
 import '../utils/cli_options.dart';
 import '../utils/cli_path_guard.dart';
+import 'create_app_command.dart' show printDryRunPlan;
 import '../utils/naming.dart';
 
 class CreateModuleCommand implements IKortexCliCommand {
@@ -139,6 +140,10 @@ class CreateModuleCommand implements IKortexCliCommand {
       files.map((file) => file.$1).toList(),
       force: force,
     );
+    if (options?.dryRun ?? false) {
+      printDryRunPlan(workingDirectory, files);
+      return KortexExitCodes.success;
+    }
     for (final (relativePath, content) in files) {
       _writer.writeFile(workingDirectory, relativePath, content, force: force);
     }

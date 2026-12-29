@@ -1,3 +1,4 @@
+import 'cli_colors.dart';
 import 'cli_command.dart';
 import 'cli_errors.dart';
 import 'cli_messages.dart';
@@ -42,6 +43,8 @@ KortexCliOptions parseKortexCliArgs(List<String> args) {
       force = true;
     } else if (arg == '--dry-run') {
       dryRun = true;
+    } else if (arg == '--no-color') {
+      KortexCliColors.noColorFlag = true;
     } else if (arg == '--no-flutter-create') {
       runFlutterCreate = false;
     } else if (arg == '--no-pub') {
