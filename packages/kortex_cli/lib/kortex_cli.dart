@@ -153,7 +153,4 @@ void _printUsage(Iterable<IKortexCliCommand> commands) {
     '  --no-flutter-create   Pula `flutter create` no comando `create`',
   );
   stdout.writeln('  --no-pub              Pula `flutter pub get` ao final');
-  stdout.writeln(
-    '  --no-wire             Nao auto-registra o modulo no app_module.dart',
-  );
 }
