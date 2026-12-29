@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kortex — Feature-First Architecture & Reactive State for Flutter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-badge">K</span>
+        <span>Kortex</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#quickstart" data-i18n="nav.quickstart">Quick Start</a>
+        <a href="#ecosystem" data-i18n="nav.ecosystem">Ecosystem</a>
+        <a href="#examples" data-i18n="nav.examples">Examples</a>
+        <a href="https://pub.dev/packages/kortex" target="_blank" rel="noopener">pub.dev</a>
+        <a href="https://github.com/DenersonNobre/Kortex" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="lang-toggle" class="icon-btn" type="button" aria-label="Toggle language">PT-BR</button>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="pill" data-i18n="hero.pill">Flutter • Feature-First • Zero Magic</div>
+      <h1 data-i18n="hero.title">Reactive state & clean architecture for Flutter, without the boilerplate.</h1>
+      <p class="hero-sub" data-i18n="hero.subtitle">
+        Explicit scoping, fine-grained signals, modular routing, CLI scaffolding, static lint rules, and VS Code tooling — built as one cohesive ecosystem.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#quickstart" data-i18n="hero.ctaPrimary">Get Started</a>
+        <a class="btn btn-secondary" href="https://github.com/DenersonNobre/Kortex" target="_blank" rel="noopener" data-i18n="hero.ctaSecondary">View on GitHub</a>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section container">
+      <h2 data-i18n="quickstart.title">Quick Start</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 data-i18n="quickstart.cliTitle">1. Scaffold with Kortex CLI</h3>
+          <pre><code>dart pub global activate kortex_cli
+kortex create my_app
+cd my_app
+kortex module orders</code></pre>
+        </div>
+        <div class="card">
+          <h3 data-i18n="quickstart.pkgTitle">2. Or add the umbrella package</h3>
+          <pre><code>flutter pub add kortex
+flutter pub add --dev kortex_lint</code></pre>
+          <p class="muted" data-i18n="quickstart.pkgNote">Includes all 12 runtime packages + recommended lint rules.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecosystem" class="section container">
+      <h2 data-i18n="ecosystem.title">Ecosystem</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>kortex_state</h3>
+          <p data-i18n="eco.state">Fine-grained signals, computed values, effects, async resources, and explicit KortexScope DI.</p>
+        </div>
+        <div class="card">
+          <h3>kortex_core</h3>
+          <p data-i18n="eco.core">Result, Failures, Mediator, UseCases, Money, Logger, Telemetry, and Sync/Auth ports.</p>
+        </div>
+        <div class="card">
+          <h3>kortex_router</h3>
+          <p data-i18n="eco.router">Typed modular routing with shell navigation and clean module contexts.</p>
+        </div>
+        <div class="card">
+          <h3>kortex_forms &amp; kortex_widgets</h3>
+          <p data-i18n="eco.forms">Reactive form fields, validators, and declarative UI building blocks.</p>
+        </div>
+        <div class="card">
+          <h3>kortex_rest, sqlite &amp; persist</h3>
+          <p data-i18n="eco.data">Resilient HTTP client with circuit breaker, SQLite provider, and persisted signals.</p>
+        </div>
+        <div class="card">
+          <h3>kortex_cli, lint &amp; VS Code</h3>
+          <p data-i18n="eco.tooling">Interactive wizard, doctor checks, 8 analyzer rules with quick fixes, and IDE snippets.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="examples" class="section container">
+      <h2 data-i18n="examples.title">Code in Action</h2>
+      <div class="tabs">
+        <button class="tab active" data-tab="signals" type="button">Signals</button>
+        <button class="tab" data-tab="page" type="button">IKortexPage</button>
+        <button class="tab" data-tab="module" type="button">AppModule</button>
+      </div>
+      <div class="card code-card">
+        <pre id="code-signals" class="code-pane active"><code>final count = KortexSignal&lt;int&gt;(0);
+final doubled = KortexComputed(() =&gt; count.value * 2);
+
+count.value++;
+print(doubled.value); // 2</code></pre>
+        <pre id="code-page" class="code-pane"><code>class OrdersPage extends IKortexPage&lt;OrdersController&gt; {
+  const OrdersPage({super.key});
+
+  @override
+  Widget buildPage(BuildContext context, OrdersController controller) {
+    return KortexBuilder(
+      builder: (_) =&gt; Text('Total: ${controller.total.value}'),
+    );
+  }
+}</code></pre>
+        <pre id="code-module" class="code-pane"><code>class AppModule extends KortexModule {
+  @override
+  List&lt;KortexProvider&gt; get providers =&gt; [
+    KortexProvider((_) =&gt; AppController()),
+  ];
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <span>MIT License • Kortex Ecosystem</span>
+    <div class="footer-links">
+      <a href="https://pub.dev/packages/kortex" target="_blank" rel="noopener">pub.dev</a>
+      <a href="https://github.com/DenersonNobre/Kortex" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
