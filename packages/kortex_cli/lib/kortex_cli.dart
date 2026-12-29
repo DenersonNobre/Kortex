@@ -12,6 +12,7 @@ import 'src/utils/cli_command.dart';
 import 'src/utils/cli_errors.dart';
 import 'src/utils/cli_exit_codes.dart';
 import 'src/utils/cli_file_writer.dart';
+import 'src/utils/cli_messages.dart';
 import 'src/utils/cli_options.dart';
 import 'src/utils/cli_process_runner.dart';
 
@@ -63,7 +64,7 @@ int runKortexCli(
 
   final first = positional.first;
   if (_isVersionToken(first)) {
-    stdout.writeln('kortex_cli $kortexCliVersion');
+    stdout.writeln(KortexCliMessages.versionLine(kortexCliVersion));
     return KortexExitCodes.success;
   }
 
@@ -79,7 +80,7 @@ int runKortexCli(
     }
     final targetCommand = commands[target];
     if (targetCommand == null) {
-      stderr.writeln('Comando invalido para help: $target');
+      stderr.writeln(KortexCliMessages.invalidHelpCommand(target));
       _printUsage(commands.values);
       return KortexExitCodes.usageError;
     }
@@ -89,7 +90,7 @@ int runKortexCli(
 
   final command = commands[first];
   if (command == null) {
-    stderr.writeln('Comando invalido: ${args.join(' ')}');
+    stderr.writeln(KortexCliMessages.invalidCommand(args.join(' ')));
     _printUsage(commands.values);
     return KortexExitCodes.usageError;
   }
@@ -109,10 +110,10 @@ int runKortexCli(
   } on KortexUsageError catch (error) {
     stderr.writeln(error.message);
     stderr.writeln('');
-    stderr.writeln('Use "kortex help ${command.name}" para ver a ajuda.');
+    stderr.writeln(KortexCliMessages.helpHint(command.name));
     return KortexExitCodes.usageError;
   } on IOException catch (error) {
-    stderr.writeln('Erro de I/O: $error');
+    stderr.writeln(KortexCliMessages.ioError('$error'));
     return KortexExitCodes.ioError;
   }
 }
@@ -123,34 +124,20 @@ bool _isHelpToken(String token) =>
 bool _isVersionToken(String token) => token == '--version' || token == '-v';
 
 void _printUsage(Iterable<IKortexCliCommand> commands) {
-  stdout.writeln('kortex_cli — Scaffolding para apps Kortex');
+  stdout.writeln(KortexCliMessages.cliDescription);
   stdout.writeln('');
-  stdout.writeln('Uso:');
+  stdout.writeln(KortexCliMessages.usageHeader);
   for (final cmd in commands) {
     stdout.writeln('  ${cmd.usage}');
   }
-  stdout.writeln(
-    '  kortex help [comando]                 Exibe ajuda geral ou de um comando',
-  );
-  stdout.writeln(
-    '  kortex --version                      Exibe a versao do CLI',
-  );
+  stdout.writeln(KortexCliMessages.usageHelpLine);
+  stdout.writeln(KortexCliMessages.usageVersionLine);
   stdout.writeln('');
-  stdout.writeln('Opcoes:');
-  stdout.writeln(
-    '  --force               Sobrescreve arquivos gerados existentes',
-  );
-  stdout.writeln(
-    '  --dry-run             Exibe os arquivos sem gravar em disco',
-  );
-  stdout.writeln(
-    '  --platforms=<lista>   Plataformas passadas ao `flutter create`',
-  );
-  stdout.writeln(
-    '  --org=<org>           Organizacao passada ao `flutter create`',
-  );
-  stdout.writeln(
-    '  --no-flutter-create   Pula `flutter create` no comando `create`',
-  );
-  stdout.writeln('  --no-pub              Pula `flutter pub get` ao final');
+  stdout.writeln(KortexCliMessages.optionsHeader);
+  stdout.writeln(KortexCliMessages.optionForce);
+  stdout.writeln(KortexCliMessages.optionDryRun);
+  stdout.writeln(KortexCliMessages.optionPlatforms);
+  stdout.writeln(KortexCliMessages.optionOrg);
+  stdout.writeln(KortexCliMessages.optionNoFlutterCreate);
+  stdout.writeln(KortexCliMessages.optionNoPub);
 }

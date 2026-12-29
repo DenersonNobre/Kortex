@@ -5,6 +5,7 @@ import '../utils/cli_command.dart';
 import '../utils/cli_errors.dart';
 import '../utils/cli_exit_codes.dart';
 import '../utils/cli_file_writer.dart';
+import '../utils/cli_messages.dart';
 import '../utils/cli_options.dart';
 import '../utils/cli_path_guard.dart';
 import '../utils/cli_process_runner.dart';
@@ -26,32 +27,23 @@ class InitAppCommand implements IKortexCliCommand {
   String get name => 'init';
 
   @override
-  String get usage =>
-      'kortex init [app_name] [opcoes]       Inicializa estrutura Kortex no diretório atual';
+  String get usage => KortexCliMessages.initUsage;
 
   @override
   void printHelp() {
-    stdout.writeln('Uso:');
-    stdout.writeln(
-      '  kortex init [app_name] [opcoes]       Inicializa estrutura Kortex no diretório atual',
-    );
+    stdout.writeln(KortexCliMessages.usageHeader);
+    stdout.writeln('  ${KortexCliMessages.initUsage}');
     stdout.writeln('');
-    stdout.writeln('Opcoes:');
-    stdout.writeln(
-      '  --force                  Sobrescreve arquivos gerados existentes',
-    );
-    stdout.writeln(
-      '  --dry-run                Exibe os arquivos sem gravar em disco',
-    );
-    stdout.writeln(
-      '  --no-pub                 Pula `flutter pub get` ao final',
-    );
+    stdout.writeln(KortexCliMessages.optionsHeader);
+    stdout.writeln(KortexCliMessages.initOptionForce);
+    stdout.writeln(KortexCliMessages.initOptionDryRun);
+    stdout.writeln(KortexCliMessages.initOptionNoPub);
     stdout.writeln('');
-    stdout.writeln('Exemplos:');
-    stdout.writeln('  kortex init');
-    stdout.writeln('  kortex init meu_app');
-    stdout.writeln('  kortex init --dry-run');
-    stdout.writeln('  kortex init meu_app --no-pub');
+    stdout.writeln(KortexCliMessages.examplesHeader);
+    stdout.writeln(KortexCliMessages.initExampleBasic);
+    stdout.writeln(KortexCliMessages.initExampleNamed);
+    stdout.writeln(KortexCliMessages.initExampleDryRun);
+    stdout.writeln(KortexCliMessages.initExampleNoPub);
   }
 
   @override
@@ -68,7 +60,7 @@ class InitAppCommand implements IKortexCliCommand {
         : args.first;
     final appName = _guard.requireValidName(
       normalizePackageName(rawName),
-      field: 'app name',
+      field: KortexCliMessages.fieldAppName,
     );
 
     final pubspecFile = File(
@@ -93,7 +85,9 @@ class InitAppCommand implements IKortexCliCommand {
     if (opts.dryRun) {
       printDryRunPlan(workingDirectory, files);
       if (hasExistingPubspec && !effectiveForce) {
-        stdout.writeln('  ~ pubspec.yaml (garantir dependencia kortex_lib)');
+        stdout.writeln(
+          KortexCliMessages.dryRunEnsureKortexDependency('pubspec.yaml'),
+        );
       }
       return KortexExitCodes.success;
     }
@@ -124,13 +118,15 @@ class InitAppCommand implements IKortexCliCommand {
       ], workingDirectory: workingDirectory.path);
       if (result.exitCode != 0) {
         throw KortexIoError(
-          'flutter pub get failed (exit ${result.exitCode}): '
-          '${result.stderr}${result.stdout}',
+          KortexCliMessages.flutterPubGetFailed(
+            result.exitCode,
+            '${result.stderr}${result.stdout}',
+          ),
         );
       }
     }
 
-    stdout.writeln('App Kortex inicializado em ${workingDirectory.path}');
+    stdout.writeln(KortexCliMessages.appInitialized(workingDirectory.path));
     return KortexExitCodes.success;
   }
 }

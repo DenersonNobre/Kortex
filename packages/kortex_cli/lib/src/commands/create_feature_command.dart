@@ -8,6 +8,7 @@ import '../utils/cli_command.dart';
 import '../utils/cli_errors.dart';
 import '../utils/cli_exit_codes.dart';
 import '../utils/cli_file_writer.dart';
+import '../utils/cli_messages.dart';
 import '../utils/cli_options.dart';
 import '../utils/cli_path_guard.dart';
 import '../utils/naming.dart';
@@ -23,32 +24,25 @@ class CreateFeatureCommand implements IKortexCliCommand {
   String get name => 'feature';
 
   @override
-  String get usage =>
-      'kortex feature <module_name> <feature_name> [entity] [--force]  Cria feature em um módulo';
+  String get usage => KortexCliMessages.featureUsage;
 
   @override
   void printHelp() {
-    stdout.writeln('Uso:');
-    stdout.writeln(
-      '  kortex feature <module_name> <feature_name> [entity] [--force]  Cria feature em um módulo',
-    );
+    stdout.writeln(KortexCliMessages.usageHeader);
+    stdout.writeln('  ${KortexCliMessages.featureUsage}');
     stdout.writeln('');
-    stdout.writeln('Argumentos:');
-    stdout.writeln('  module_name              Nome do modulo existente');
-    stdout.writeln('  feature_name             Nome da feature (snake_case)');
-    stdout.writeln(
-      '  entity                   Nome da entidade (opcional; default: singular de module_name)',
-    );
+    stdout.writeln(KortexCliMessages.argumentsHeader);
+    stdout.writeln(KortexCliMessages.featureArgModuleName);
+    stdout.writeln(KortexCliMessages.featureArgFeatureName);
+    stdout.writeln(KortexCliMessages.featureArgEntity);
     stdout.writeln('');
-    stdout.writeln('Opcoes:');
-    stdout.writeln(
-      '  --force                  Sobrescreve arquivos gerados existentes',
-    );
+    stdout.writeln(KortexCliMessages.optionsHeader);
+    stdout.writeln(KortexCliMessages.featureOptionForce);
     stdout.writeln('');
-    stdout.writeln('Exemplos:');
-    stdout.writeln('  kortex feature clientes salvar_cliente');
-    stdout.writeln('  kortex feature clientes editar_cliente cliente');
-    stdout.writeln('  kortex feature pedidos cancelar_pedido pedido --force');
+    stdout.writeln(KortexCliMessages.examplesHeader);
+    stdout.writeln(KortexCliMessages.featureExampleBasic);
+    stdout.writeln(KortexCliMessages.featureExampleWithEntity);
+    stdout.writeln(KortexCliMessages.featureExampleForce);
   }
 
   @override
@@ -59,15 +53,19 @@ class CreateFeatureCommand implements IKortexCliCommand {
     KortexCliOptions? options,
   }) {
     if (args.length < 2) {
-      throw const KortexUsageError(
-        'Usage: kortex feature <module_name> <feature_name> [entity].',
-      );
+      throw const KortexUsageError(KortexCliMessages.featureMissingArgs);
     }
-    final moduleName = _guard.requireValidName(args[0], field: 'module name');
-    final featureName = _guard.requireValidName(args[1], field: 'feature name');
+    final moduleName = _guard.requireValidName(
+      args[0],
+      field: KortexCliMessages.fieldModuleName,
+    );
+    final featureName = _guard.requireValidName(
+      args[1],
+      field: KortexCliMessages.fieldFeatureName,
+    );
     final entityName = _guard.requireValidName(
       args.length > 2 ? args[2] : toEntityName(moduleName),
-      field: 'entity name',
+      field: KortexCliMessages.fieldEntityName,
     );
     final entityPascal = toPascalCase(entityName);
     final featurePascal = toPascalCase(featureName);
@@ -128,7 +126,7 @@ class CreateFeatureCommand implements IKortexCliCommand {
     for (final (relativePath, content) in files) {
       _writer.writeFile(workingDirectory, relativePath, content, force: force);
     }
-    stdout.writeln('Feature "$featureName" criada em $featureBase');
+    stdout.writeln(KortexCliMessages.featureCreated(featureName, featureBase));
     return KortexExitCodes.success;
   }
 }

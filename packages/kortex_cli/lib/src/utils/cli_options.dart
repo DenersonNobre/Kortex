@@ -1,5 +1,6 @@
 import 'cli_command.dart';
 import 'cli_errors.dart';
+import 'cli_messages.dart';
 
 /// Parsed global and scaffold options for a `kortex_cli` invocation.
 class KortexCliOptions {
@@ -61,7 +62,7 @@ KortexCliOptions parseKortexCliArgs(List<String> args) {
     } else if (arg == '--help' || arg == '--version') {
       positional.add(arg);
     } else if (arg.startsWith('--')) {
-      throw KortexUsageError('Unknown option: $arg');
+      throw KortexUsageError(KortexCliMessages.unknownOption(arg));
     } else {
       positional.add(arg);
     }
@@ -81,14 +82,14 @@ KortexCliOptions parseKortexCliArgs(List<String> args) {
 
 String _consumeNext(List<String> args, int index, String flag) {
   if (index >= args.length) {
-    throw KortexUsageError('Missing value for $flag.');
+    throw KortexUsageError(KortexCliMessages.missingValueForFlag(flag));
   }
   return _requireValue(args[index], flag);
 }
 
 String _requireValue(String value, String flag) {
   if (value.trim().isEmpty || value.startsWith('--')) {
-    throw KortexUsageError('Missing value for $flag.');
+    throw KortexUsageError(KortexCliMessages.missingValueForFlag(flag));
   }
   return value.trim();
 }

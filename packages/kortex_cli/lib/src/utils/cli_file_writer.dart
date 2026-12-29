@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'cli_errors.dart';
+import 'cli_messages.dart';
 import 'cli_path_guard.dart';
 
 /// Porta de escrita no sistema de arquivos (DIP).
@@ -31,9 +32,7 @@ class DiskCliFileWriter implements ICliFileWriter {
     final normalized = relativePath.replaceAll('/', Platform.pathSeparator);
     final file = File('${root.path}${Platform.pathSeparator}$normalized');
     if (file.existsSync() && !force) {
-      throw KortexIoError(
-        'File already exists: $relativePath (use --force to overwrite).',
-      );
+      throw KortexIoError(KortexCliMessages.fileAlreadyExists(relativePath));
     }
     file.parent.createSync(recursive: true);
     _guard.requireInsideRoot(root, relativePath);
