@@ -3,7 +3,7 @@
   "displayName": "Kortex for Flutter",
   "description": "CLI generators, doctor checks, and Dart snippets for the Kortex architecture.",
   "version": "0.1.0",
-  "publisher": "kortex",
+  "publisher": "DenersonNobre",
   "engines": {
     "vscode": "^1.85.0"
   },
