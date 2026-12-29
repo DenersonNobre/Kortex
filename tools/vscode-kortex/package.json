@@ -4,6 +4,12 @@
   "description": "CLI generators, doctor checks, and Dart snippets for the Kortex architecture.",
   "version": "0.1.0",
   "publisher": "DenersonNobre",
+  "license": "MIT",
+  "icon": "assets/kortex_logo.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DenersonNobre/Kortex"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
