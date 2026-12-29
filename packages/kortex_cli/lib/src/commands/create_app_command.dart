@@ -18,6 +18,7 @@ import '../utils/cli_command.dart';
 import '../utils/cli_errors.dart';
 import '../utils/cli_exit_codes.dart';
 import '../utils/cli_file_writer.dart';
+import '../utils/cli_messages.dart';
 import '../utils/cli_options.dart';
 import '../utils/cli_path_guard.dart';
 import '../utils/cli_process_runner.dart';
@@ -68,9 +69,9 @@ void writeAppScaffoldFiles(
 }
 
 void printDryRunPlan(Directory root, List<(String, String)> files) {
-  stdout.writeln('[dry-run] Alvo: ${root.path}');
+  stdout.writeln(KortexCliMessages.dryRunTarget(root.path));
   for (final (relativePath, _) in files) {
-    stdout.writeln('  + $relativePath');
+    stdout.writeln(KortexCliMessages.dryRunFile(relativePath));
   }
 }
 
@@ -89,41 +90,26 @@ class CreateAppCommand implements IKortexCliCommand {
   String get name => 'create';
 
   @override
-  String get usage =>
-      'kortex create <app_name> [opcoes]     Cria projeto Flutter + estrutura Kortex';
+  String get usage => KortexCliMessages.createUsage;
 
   @override
   void printHelp() {
-    stdout.writeln('Uso:');
-    stdout.writeln(
-      '  kortex create <app_name> [opcoes]     Cria projeto Flutter + estrutura Kortex',
-    );
+    stdout.writeln(KortexCliMessages.usageHeader);
+    stdout.writeln('  ${KortexCliMessages.createUsage}');
     stdout.writeln('');
-    stdout.writeln('Opcoes:');
-    stdout.writeln(
-      '  --force                  Sobrescreve arquivos gerados existentes',
-    );
-    stdout.writeln(
-      '  --dry-run                Exibe os arquivos sem gravar em disco',
-    );
-    stdout.writeln(
-      '  --platforms=<lista>      Plataformas passadas ao `flutter create`',
-    );
-    stdout.writeln(
-      '  --org=<org>              Organizacao passada ao `flutter create`',
-    );
-    stdout.writeln('  --no-flutter-create      Pula `flutter create`');
-    stdout.writeln(
-      '  --no-pub                 Pula `flutter pub get` ao final',
-    );
+    stdout.writeln(KortexCliMessages.optionsHeader);
+    stdout.writeln(KortexCliMessages.createOptionForce);
+    stdout.writeln(KortexCliMessages.createOptionDryRun);
+    stdout.writeln(KortexCliMessages.createOptionPlatforms);
+    stdout.writeln(KortexCliMessages.createOptionOrg);
+    stdout.writeln(KortexCliMessages.createOptionNoFlutterCreate);
+    stdout.writeln(KortexCliMessages.createOptionNoPub);
     stdout.writeln('');
-    stdout.writeln('Exemplos:');
-    stdout.writeln('  kortex create meu_app');
-    stdout.writeln(
-      '  kortex create meu_app --platforms=android,ios --org=com.exemplo',
-    );
-    stdout.writeln('  kortex create meu_app --dry-run');
-    stdout.writeln('  kortex create meu_app --no-flutter-create --no-pub');
+    stdout.writeln(KortexCliMessages.examplesHeader);
+    stdout.writeln(KortexCliMessages.createExampleBasic);
+    stdout.writeln(KortexCliMessages.createExamplePlatforms);
+    stdout.writeln(KortexCliMessages.createExampleDryRun);
+    stdout.writeln(KortexCliMessages.createExampleNoFlutter);
   }
 
   @override
@@ -134,11 +120,14 @@ class CreateAppCommand implements IKortexCliCommand {
     KortexCliOptions? options,
   }) {
     if (args.isEmpty) {
-      throw const KortexUsageError('Missing <app_name> for "create".');
+      throw const KortexUsageError(KortexCliMessages.missingAppNameForCreate);
     }
     final opts = options ?? KortexCliOptions(positional: args, force: force);
     final effectiveForce = force || opts.force;
-    final appName = _guard.requireValidName(args.first, field: 'app name');
+    final appName = _guard.requireValidName(
+      args.first,
+      field: KortexCliMessages.fieldAppName,
+    );
     final root = Directory(
       '${workingDirectory.path}${Platform.pathSeparator}$appName',
     );
@@ -168,7 +157,7 @@ class CreateAppCommand implements IKortexCliCommand {
     if (opts.runPubGet) {
       _runFlutterPubGet(root);
     }
-    stdout.writeln('App "$appName" criado em ${root.path}');
+    stdout.writeln(KortexCliMessages.appCreated(appName, root.path));
     return KortexExitCodes.success;
   }
 
@@ -180,14 +169,12 @@ class CreateAppCommand implements IKortexCliCommand {
     required bool force,
   }) {
     if (root.existsSync() && root.listSync().isNotEmpty && !force) {
-      throw KortexIoError(
-        'Directory already exists and is not empty: $appName (use --force to overwrite).',
-      );
+      throw KortexIoError(KortexCliMessages.directoryExistsNotEmpty(appName));
     }
 
     final files = appScaffoldFiles(appName, includeAnalysisOptions: false);
     if (opts.dryRun) {
-      stdout.writeln('[dry-run] Executaria: flutter create --no-pub $appName');
+      stdout.writeln(KortexCliMessages.dryRunWouldRunFlutterCreate(appName));
       printDryRunPlan(root, files);
       return KortexExitCodes.success;
     }
@@ -208,8 +195,10 @@ class CreateAppCommand implements IKortexCliCommand {
     );
     if (createResult.exitCode != 0) {
       throw KortexIoError(
-        'flutter create failed (exit ${createResult.exitCode}): '
-        '${createResult.stderr}${createResult.stdout}',
+        KortexCliMessages.flutterCreateFailed(
+          createResult.exitCode,
+          '${createResult.stderr}${createResult.stdout}',
+        ),
       );
     }
 
@@ -219,7 +208,7 @@ class CreateAppCommand implements IKortexCliCommand {
     if (opts.runPubGet) {
       _runFlutterPubGet(root);
     }
-    stdout.writeln('App "$appName" criado em ${root.path}');
+    stdout.writeln(KortexCliMessages.appCreated(appName, root.path));
     return KortexExitCodes.success;
   }
 
@@ -230,8 +219,10 @@ class CreateAppCommand implements IKortexCliCommand {
     ], workingDirectory: root.path);
     if (result.exitCode != 0) {
       throw KortexIoError(
-        'flutter pub get failed (exit ${result.exitCode}): '
-        '${result.stderr}${result.stdout}',
+        KortexCliMessages.flutterPubGetFailed(
+          result.exitCode,
+          '${result.stderr}${result.stdout}',
+        ),
       );
     }
   }

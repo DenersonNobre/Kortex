@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'cli_errors.dart';
+import 'cli_messages.dart';
 
 /// Guard that validates names and keeps every generated path inside the
 /// target root.
@@ -17,10 +18,7 @@ class KortexPathGuard {
   /// spaces, dots or path separators).
   String requireValidName(String name, {String field = 'name'}) {
     if (!_validNamePattern.hasMatch(name)) {
-      throw KortexUsageError(
-        'Invalid $field "$name": use only letters, digits, "_" or "-" '
-        '(no spaces, dots or path separators).',
-      );
+      throw KortexUsageError(KortexCliMessages.invalidName(field, name));
     }
     return name;
   }
@@ -36,9 +34,7 @@ class KortexPathGuard {
       requireInsideRoot(root, relativePath);
       if (force) continue;
       if (File(_join(root.path, relativePath)).existsSync()) {
-        throw KortexIoError(
-          'Refusing to overwrite existing file: $relativePath (use --force).',
-        );
+        throw KortexIoError(KortexCliMessages.refuseOverwrite(relativePath));
       }
     }
   }
@@ -48,10 +44,14 @@ class KortexPathGuard {
   void requireInsideRoot(Directory root, String relativePath) {
     final relative = relativePath.replaceAll('/', Platform.pathSeparator);
     if (_segments(relative).contains('..')) {
-      throw KortexUsageError('Path traversal rejected: "$relativePath".');
+      throw KortexUsageError(
+        KortexCliMessages.pathTraversalRejected(relativePath),
+      );
     }
     if (_isAbsolute(relative)) {
-      throw KortexUsageError('Absolute path rejected: "$relativePath".');
+      throw KortexUsageError(
+        KortexCliMessages.absolutePathRejected(relativePath),
+      );
     }
     final rootPath = _normalize(root.path);
     final targetPath = _normalize(
@@ -60,7 +60,7 @@ class KortexPathGuard {
     final prefix = '$rootPath${Platform.pathSeparator}';
     if (targetPath != rootPath && !targetPath.startsWith(prefix)) {
       throw KortexUsageError(
-        'Path escapes the working directory: "$relativePath".',
+        KortexCliMessages.pathEscapesWorkingDirectory(relativePath),
       );
     }
 
@@ -80,7 +80,7 @@ class KortexPathGuard {
       if (FileSystemEntity.typeSync(candidate, followLinks: false) ==
           FileSystemEntityType.link) {
         throw KortexUsageError(
-          'Path traverses a symbolic link: "$displayPath".',
+          KortexCliMessages.pathTraversesSymlink(displayPath),
         );
       }
     }
@@ -92,7 +92,9 @@ class KortexPathGuard {
     while (!existing.existsSync()) {
       final parent = existing.parent;
       if (parent.path == existing.path) {
-        throw KortexIoError('Could not resolve output root: ${root.path}.');
+        throw KortexIoError(
+          KortexCliMessages.couldNotResolveOutputRoot(root.path),
+        );
       }
       final segment = existing.uri.pathSegments
           .where((part) => part.isNotEmpty)

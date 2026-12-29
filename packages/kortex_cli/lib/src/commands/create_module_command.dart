@@ -11,6 +11,7 @@ import '../utils/cli_command.dart';
 import '../utils/cli_errors.dart';
 import '../utils/cli_exit_codes.dart';
 import '../utils/cli_file_writer.dart';
+import '../utils/cli_messages.dart';
 import '../utils/cli_options.dart';
 import '../utils/cli_path_guard.dart';
 import '../utils/naming.dart';
@@ -26,34 +27,25 @@ class CreateModuleCommand implements IKortexCliCommand {
   String get name => 'module';
 
   @override
-  String get usage =>
-      'kortex module <module_name> [entity] [--force]  Cria módulo feature-first (base + feature inicial)';
+  String get usage => KortexCliMessages.moduleUsage;
 
   @override
   void printHelp() {
-    stdout.writeln('Uso:');
-    stdout.writeln(
-      '  kortex module <module_name> [entity] [--force]  Cria módulo feature-first (base + feature inicial)',
-    );
+    stdout.writeln(KortexCliMessages.usageHeader);
+    stdout.writeln('  ${KortexCliMessages.moduleUsage}');
     stdout.writeln('');
-    stdout.writeln('Argumentos:');
-    stdout.writeln('  module_name              Nome do modulo (snake_case)');
-    stdout.writeln(
-      '  entity                   Nome da entidade (opcional; default: singular de module_name)',
-    );
+    stdout.writeln(KortexCliMessages.argumentsHeader);
+    stdout.writeln(KortexCliMessages.moduleArgModuleName);
+    stdout.writeln(KortexCliMessages.moduleArgEntity);
     stdout.writeln('');
-    stdout.writeln('Opcoes:');
-    stdout.writeln(
-      '  --force                  Sobrescreve arquivos gerados existentes',
-    );
-    stdout.writeln(
-      '  --no-wire                Nao registra automaticamente o modulo no AppModule',
-    );
+    stdout.writeln(KortexCliMessages.optionsHeader);
+    stdout.writeln(KortexCliMessages.moduleOptionForce);
+    stdout.writeln(KortexCliMessages.moduleOptionNoWire);
     stdout.writeln('');
-    stdout.writeln('Exemplos:');
-    stdout.writeln('  kortex module clientes');
-    stdout.writeln('  kortex module clientes cliente');
-    stdout.writeln('  kortex module pedidos pedido --force');
+    stdout.writeln(KortexCliMessages.examplesHeader);
+    stdout.writeln(KortexCliMessages.moduleExampleBasic);
+    stdout.writeln(KortexCliMessages.moduleExampleWithEntity);
+    stdout.writeln(KortexCliMessages.moduleExampleForce);
   }
 
   @override
@@ -64,14 +56,15 @@ class CreateModuleCommand implements IKortexCliCommand {
     KortexCliOptions? options,
   }) {
     if (args.isEmpty) {
-      throw const KortexUsageError(
-        'Usage: kortex module <module_name> [entity].',
-      );
+      throw const KortexUsageError(KortexCliMessages.moduleMissingArgs);
     }
-    final moduleName = _guard.requireValidName(args[0], field: 'module name');
+    final moduleName = _guard.requireValidName(
+      args[0],
+      field: KortexCliMessages.fieldModuleName,
+    );
     final entityName = _guard.requireValidName(
       args.length > 1 ? args[1] : toEntityName(moduleName),
-      field: 'entity name',
+      field: KortexCliMessages.fieldEntityName,
     );
     final modulePascal = toPascalCase(moduleName);
     final entityPascal = toPascalCase(entityName);
@@ -158,7 +151,7 @@ class CreateModuleCommand implements IKortexCliCommand {
       );
     }
 
-    stdout.writeln('Módulo "$moduleName" criado em $base');
+    stdout.writeln(KortexCliMessages.moduleCreated(moduleName, base));
     return KortexExitCodes.success;
   }
 
