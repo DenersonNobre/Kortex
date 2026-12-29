@@ -7,6 +7,9 @@ import 'src/commands/create_app_command.dart';
 import 'src/commands/create_feature_command.dart';
 import 'src/commands/create_module_command.dart';
 import 'src/commands/create_page_command.dart';
+import 'src/commands/create_repository_command.dart';
+import 'src/commands/create_service_command.dart';
+import 'src/commands/create_usecase_command.dart';
 import 'src/commands/doctor_command.dart';
 import 'src/commands/init_app_command.dart';
 import 'src/utils/cli_command.dart';
@@ -51,6 +54,9 @@ int runKortexCli(
       CreateModuleCommand(writer),
       CreateFeatureCommand(writer),
       CreatePageCommand(writer),
+      CreateServiceCommand(writer),
+      CreateRepositoryCommand(writer),
+      CreateUsecaseCommand(writer),
       const DoctorCommand(),
     ])
       cmd.name: cmd,
