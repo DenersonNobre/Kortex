@@ -12,6 +12,9 @@ abstract class IKortexCliCommand {
     bool force = false,
     KortexCliOptions? options,
   });
+
+  /// Prints detailed help for this command (options and examples).
+  void printHelp();
 }
 
 /// Flag que autoriza sobrescrever arquivos gerados existentes.

@@ -93,6 +93,40 @@ class CreateAppCommand implements IKortexCliCommand {
       'kortex create <app_name> [opcoes]     Cria projeto Flutter + estrutura Kortex';
 
   @override
+  void printHelp() {
+    stdout.writeln('Uso:');
+    stdout.writeln(
+      '  kortex create <app_name> [opcoes]     Cria projeto Flutter + estrutura Kortex',
+    );
+    stdout.writeln('');
+    stdout.writeln('Opcoes:');
+    stdout.writeln(
+      '  --force                  Sobrescreve arquivos gerados existentes',
+    );
+    stdout.writeln(
+      '  --dry-run                Exibe os arquivos sem gravar em disco',
+    );
+    stdout.writeln(
+      '  --platforms=<lista>      Plataformas passadas ao `flutter create`',
+    );
+    stdout.writeln(
+      '  --org=<org>              Organizacao passada ao `flutter create`',
+    );
+    stdout.writeln(
+      '  --no-flutter-create      Pula `flutter create`',
+    );
+    stdout.writeln('  --no-pub                 Pula `flutter pub get` ao final');
+    stdout.writeln('');
+    stdout.writeln('Exemplos:');
+    stdout.writeln('  kortex create meu_app');
+    stdout.writeln(
+      '  kortex create meu_app --platforms=android,ios --org=com.exemplo',
+    );
+    stdout.writeln('  kortex create meu_app --dry-run');
+    stdout.writeln('  kortex create meu_app --no-flutter-create --no-pub');
+  }
+
+  @override
   int execute(
     List<String> args,
     Directory workingDirectory, {

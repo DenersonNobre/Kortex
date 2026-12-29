@@ -23,6 +23,11 @@ export 'src/utils/cli_options.dart';
 export 'src/utils/cli_path_guard.dart';
 export 'src/utils/cli_process_runner.dart';
 
+/// Current `kortex_cli` package version.
+///
+/// Keep in sync with `packages/kortex_cli/pubspec.yaml`.
+const String kortexCliVersion = '0.2.1';
+
 /// Executes the `kortex` CLI with [args] in [workingDirectory].
 int runKortexCli(
   List<String> args,
@@ -51,18 +56,47 @@ int runKortexCli(
   }
 
   final positional = options.positional;
-  if (positional.isEmpty ||
-      positional.first == 'help' ||
-      positional.first == '--help') {
+  if (positional.isEmpty) {
     _printUsage(commands.values);
     return KortexExitCodes.success;
   }
 
-  final command = commands[positional.first];
+  final first = positional.first;
+  if (_isVersionToken(first)) {
+    stdout.writeln('kortex_cli $kortexCliVersion');
+    return KortexExitCodes.success;
+  }
+
+  if (_isHelpToken(first)) {
+    if (positional.length == 1) {
+      _printUsage(commands.values);
+      return KortexExitCodes.success;
+    }
+    final target = positional[1];
+    if (_isHelpToken(target)) {
+      _printUsage(commands.values);
+      return KortexExitCodes.success;
+    }
+    final targetCommand = commands[target];
+    if (targetCommand == null) {
+      stderr.writeln('Comando invalido para help: $target');
+      _printUsage(commands.values);
+      return KortexExitCodes.usageError;
+    }
+    targetCommand.printHelp();
+    return KortexExitCodes.success;
+  }
+
+  final command = commands[first];
   if (command == null) {
     stderr.writeln('Comando invalido: ${args.join(' ')}');
     _printUsage(commands.values);
     return KortexExitCodes.usageError;
+  }
+
+  if (positional.skip(1).any(_isHelpToken)) {
+    command.printHelp();
+    return KortexExitCodes.success;
   }
 
   try {
@@ -74,13 +108,19 @@ int runKortexCli(
     );
   } on KortexUsageError catch (error) {
     stderr.writeln(error.message);
-    _printUsage(commands.values);
+    stderr.writeln('');
+    stderr.writeln('Use "kortex help ${command.name}" para ver a ajuda.');
     return KortexExitCodes.usageError;
   } on IOException catch (error) {
     stderr.writeln('Erro de I/O: $error');
     return KortexExitCodes.ioError;
   }
 }
+
+bool _isHelpToken(String token) =>
+    token == 'help' || token == '--help' || token == '-h';
+
+bool _isVersionToken(String token) => token == '--version' || token == '-v';
 
 void _printUsage(Iterable<IKortexCliCommand> commands) {
   stdout.writeln('kortex_cli — Scaffolding para apps Kortex');
@@ -89,7 +129,8 @@ void _printUsage(Iterable<IKortexCliCommand> commands) {
   for (final cmd in commands) {
     stdout.writeln('  ${cmd.usage}');
   }
-  stdout.writeln('  kortex help                          Exibe esta ajuda');
+  stdout.writeln('  kortex help [comando]                 Exibe ajuda geral ou de um comando');
+  stdout.writeln('  kortex --version                      Exibe a versao do CLI');
   stdout.writeln('');
   stdout.writeln('Opcoes:');
   stdout.writeln(

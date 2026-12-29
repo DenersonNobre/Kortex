@@ -30,6 +30,30 @@ class CreateModuleCommand implements IKortexCliCommand {
       'kortex module <module_name> [entity] [--force]  Cria módulo feature-first (base + feature inicial)';
 
   @override
+  void printHelp() {
+    stdout.writeln('Uso:');
+    stdout.writeln(
+      '  kortex module <module_name> [entity] [--force]  Cria módulo feature-first (base + feature inicial)',
+    );
+    stdout.writeln('');
+    stdout.writeln('Argumentos:');
+    stdout.writeln('  module_name              Nome do modulo (snake_case)');
+    stdout.writeln(
+      '  entity                   Nome da entidade (opcional; default: singular de module_name)',
+    );
+    stdout.writeln('');
+    stdout.writeln('Opcoes:');
+    stdout.writeln(
+      '  --force                  Sobrescreve arquivos gerados existentes',
+    );
+    stdout.writeln('');
+    stdout.writeln('Exemplos:');
+    stdout.writeln('  kortex module clientes');
+    stdout.writeln('  kortex module clientes cliente');
+    stdout.writeln('  kortex module pedidos pedido --force');
+  }
+
+  @override
   int execute(
     List<String> args,
     Directory workingDirectory, {

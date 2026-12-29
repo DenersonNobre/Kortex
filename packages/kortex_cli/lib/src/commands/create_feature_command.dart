@@ -27,6 +27,31 @@ class CreateFeatureCommand implements IKortexCliCommand {
       'kortex feature <module_name> <feature_name> [entity] [--force]  Cria feature em um módulo';
 
   @override
+  void printHelp() {
+    stdout.writeln('Uso:');
+    stdout.writeln(
+      '  kortex feature <module_name> <feature_name> [entity] [--force]  Cria feature em um módulo',
+    );
+    stdout.writeln('');
+    stdout.writeln('Argumentos:');
+    stdout.writeln('  module_name              Nome do modulo existente');
+    stdout.writeln('  feature_name             Nome da feature (snake_case)');
+    stdout.writeln(
+      '  entity                   Nome da entidade (opcional; default: singular de module_name)',
+    );
+    stdout.writeln('');
+    stdout.writeln('Opcoes:');
+    stdout.writeln(
+      '  --force                  Sobrescreve arquivos gerados existentes',
+    );
+    stdout.writeln('');
+    stdout.writeln('Exemplos:');
+    stdout.writeln('  kortex feature clientes salvar_cliente');
+    stdout.writeln('  kortex feature clientes editar_cliente cliente');
+    stdout.writeln('  kortex feature pedidos cancelar_pedido pedido --force');
+  }
+
+  @override
   int execute(
     List<String> args,
     Directory workingDirectory, {
