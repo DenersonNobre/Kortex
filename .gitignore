@@ -33,3 +33,7 @@ poc/build/
 example/build/
 
 **/build/
+
+# VS Code extension build artifacts
+tools/vscode-kortex/node_modules/
+tools/vscode-kortex/out/
