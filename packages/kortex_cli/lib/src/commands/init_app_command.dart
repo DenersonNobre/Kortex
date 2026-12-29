@@ -30,6 +30,29 @@ class InitAppCommand implements IKortexCliCommand {
       'kortex init [app_name] [opcoes]       Inicializa estrutura Kortex no diretório atual';
 
   @override
+  void printHelp() {
+    stdout.writeln('Uso:');
+    stdout.writeln(
+      '  kortex init [app_name] [opcoes]       Inicializa estrutura Kortex no diretório atual',
+    );
+    stdout.writeln('');
+    stdout.writeln('Opcoes:');
+    stdout.writeln(
+      '  --force                  Sobrescreve arquivos gerados existentes',
+    );
+    stdout.writeln(
+      '  --dry-run                Exibe os arquivos sem gravar em disco',
+    );
+    stdout.writeln('  --no-pub                 Pula `flutter pub get` ao final');
+    stdout.writeln('');
+    stdout.writeln('Exemplos:');
+    stdout.writeln('  kortex init');
+    stdout.writeln('  kortex init meu_app');
+    stdout.writeln('  kortex init --dry-run');
+    stdout.writeln('  kortex init meu_app --no-pub');
+  }
+
+  @override
   int execute(
     List<String> args,
     Directory workingDirectory, {

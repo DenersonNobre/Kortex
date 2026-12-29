@@ -27,6 +27,31 @@ class CreatePageCommand implements IKortexCliCommand {
       'kortex page <module_name> <page_name> [entity] [--force]  Cria feature/view em lib/modules/<module_name>/features/<page_name>/';
 
   @override
+  void printHelp() {
+    stdout.writeln('Uso:');
+    stdout.writeln(
+      '  kortex page <module_name> <page_name> [entity] [--force]  Cria feature/view em lib/modules/<module_name>/features/<page_name>/',
+    );
+    stdout.writeln('');
+    stdout.writeln('Argumentos:');
+    stdout.writeln('  module_name              Nome do modulo');
+    stdout.writeln('  page_name                Nome da pagina/feature (snake_case)');
+    stdout.writeln(
+      '  entity                   Nome da entidade (opcional; default: singular de module_name)',
+    );
+    stdout.writeln('');
+    stdout.writeln('Opcoes:');
+    stdout.writeln(
+      '  --force                  Sobrescreve arquivos gerados existentes',
+    );
+    stdout.writeln('');
+    stdout.writeln('Exemplos:');
+    stdout.writeln('  kortex page clientes detalhe_cliente');
+    stdout.writeln('  kortex page clientes listar_clientes cliente');
+    stdout.writeln('  kortex page pedidos detalhe_pedido pedido --force');
+  }
+
+  @override
   int execute(
     List<String> args,
     Directory workingDirectory, {

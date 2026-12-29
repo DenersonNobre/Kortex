@@ -53,7 +53,9 @@ KortexCliOptions parseKortexCliArgs(List<String> args) {
       org = _requireValue(arg.substring('--org='.length), '--org');
     } else if (arg == '--org') {
       org = _consumeNext(args, ++i, '--org');
-    } else if (arg.startsWith('--') && arg != '--help') {
+    } else if (arg == '--help' || arg == '--version') {
+      positional.add(arg);
+    } else if (arg.startsWith('--')) {
       throw KortexUsageError('Unknown option: $arg');
     } else {
       positional.add(arg);
