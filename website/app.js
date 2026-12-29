@@ -83,12 +83,18 @@ langBtn.addEventListener('click', () => {
   applyLang(localStorage.getItem('kortex-lang') === 'pt' ? 'en' : 'pt');
 });
 
-document.querySelectorAll('.tab').forEach((tab) => {
+document.querySelectorAll('.tabs__item').forEach((tab) => {
   tab.addEventListener('click', () => {
     const target = tab.getAttribute('data-tab');
-    document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-    document.querySelectorAll('.code-pane').forEach((p) => p.classList.remove('active'));
-    tab.classList.add('active');
-    document.getElementById(`code-${target}`)?.classList.add('active');
+    document
+      .querySelectorAll('.tabs__item')
+      .forEach((t) => t.classList.remove('tabs__item--active'));
+    document
+      .querySelectorAll('.code-panel__pane')
+      .forEach((p) => p.classList.remove('code-panel__pane--active'));
+    tab.classList.add('tabs__item--active');
+    document
+      .getElementById(`code-${target}`)
+      ?.classList.add('code-panel__pane--active');
   });
 });
