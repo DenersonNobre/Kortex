@@ -1,3 +1,7 @@
+## Unreleased
+
+- Add an interactive `kortex create` wizard when no app name is provided.
+
 ## 0.2.1
 
 - Update app and module scaffolding templates to canonical kortex umbrella standard.

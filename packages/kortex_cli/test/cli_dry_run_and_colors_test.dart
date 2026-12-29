@@ -20,10 +20,7 @@ void main() {
     });
 
     test('module --dry-run does not write files to disk', () {
-      final exitCode = runKortexCli(
-        ['module', 'orders', '--dry-run'],
-        tempDir,
-      );
+      final exitCode = runKortexCli(['module', 'orders', '--dry-run'], tempDir);
       expect(exitCode, KortexExitCodes.success);
       expect(
         Directory('${tempDir.path}/lib/modules/orders').existsSync(),
@@ -32,10 +29,12 @@ void main() {
     });
 
     test('feature --dry-run does not write files to disk', () {
-      final exitCode = runKortexCli(
-        ['feature', 'orders', 'cancel_order', '--dry-run'],
-        tempDir,
-      );
+      final exitCode = runKortexCli([
+        'feature',
+        'orders',
+        'cancel_order',
+        '--dry-run',
+      ], tempDir);
       expect(exitCode, KortexExitCodes.success);
       expect(
         Directory('${tempDir.path}/lib/modules/orders/features/cancel_order')
@@ -45,10 +44,12 @@ void main() {
     });
 
     test('page --dry-run does not write files to disk', () {
-      final exitCode = runKortexCli(
-        ['page', 'orders', 'order_detail', '--dry-run'],
-        tempDir,
-      );
+      final exitCode = runKortexCli([
+        'page',
+        'orders',
+        'order_detail',
+        '--dry-run',
+      ], tempDir);
       expect(exitCode, KortexExitCodes.success);
       expect(
         Directory('${tempDir.path}/lib/modules/orders/features/order_detail')

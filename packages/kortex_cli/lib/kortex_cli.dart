@@ -16,6 +16,7 @@ import 'src/utils/cli_file_writer.dart';
 import 'src/utils/cli_messages.dart';
 import 'src/utils/cli_options.dart';
 import 'src/utils/cli_process_runner.dart';
+import 'src/utils/cli_prompt.dart';
 
 export 'src/utils/cli_command.dart' show kortexForceFlag;
 export 'src/utils/cli_errors.dart';
@@ -24,6 +25,7 @@ export 'src/utils/cli_file_writer.dart';
 export 'src/utils/cli_options.dart';
 export 'src/utils/cli_path_guard.dart';
 export 'src/utils/cli_process_runner.dart';
+export 'src/utils/cli_prompt.dart';
 
 /// Current `kortex_cli` package version.
 ///
@@ -36,10 +38,15 @@ int runKortexCli(
   Directory workingDirectory, {
   ICliFileWriter writer = const DiskCliFileWriter(),
   ICliProcessRunner processRunner = const SystemCliProcessRunner(),
+  CliPromptReader promptReader = terminalCliPromptReader,
 }) {
   final commands = <String, IKortexCliCommand>{
     for (final cmd in [
-      CreateAppCommand(writer, processRunner: processRunner),
+      CreateAppCommand(
+        writer,
+        processRunner: processRunner,
+        promptReader: promptReader,
+      ),
       InitAppCommand(writer, processRunner: processRunner),
       CreateModuleCommand(writer),
       CreateFeatureCommand(writer),

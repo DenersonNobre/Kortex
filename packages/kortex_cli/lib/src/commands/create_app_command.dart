@@ -22,6 +22,7 @@ import '../utils/cli_messages.dart';
 import '../utils/cli_options.dart';
 import '../utils/cli_path_guard.dart';
 import '../utils/cli_process_runner.dart';
+import '../utils/cli_prompt.dart';
 
 List<(String, String)> appScaffoldFiles(
   String appName, {
@@ -79,12 +80,14 @@ class CreateAppCommand implements IKortexCliCommand {
   const CreateAppCommand(
     this._writer, {
     this.processRunner = const SystemCliProcessRunner(),
+    this.promptReader = terminalCliPromptReader,
   });
 
   static const KortexPathGuard _guard = KortexPathGuard();
 
   final ICliFileWriter _writer;
   final ICliProcessRunner processRunner;
+  final CliPromptReader promptReader;
 
   @override
   String get name => 'create';
@@ -119,22 +122,24 @@ class CreateAppCommand implements IKortexCliCommand {
     bool force = false,
     KortexCliOptions? options,
   }) {
+    var opts = options ?? KortexCliOptions(positional: args, force: force);
+    final appName = args.isEmpty ? _promptForAppName() : args.first;
     if (args.isEmpty) {
-      throw const KortexUsageError(KortexCliMessages.missingAppNameForCreate);
+      final prompted = _promptForOptions(opts);
+      opts = prompted;
     }
-    final opts = options ?? KortexCliOptions(positional: args, force: force);
     final effectiveForce = force || opts.force;
-    final appName = _guard.requireValidName(
-      args.first,
+    final validatedAppName = _guard.requireValidName(
+      appName,
       field: KortexCliMessages.fieldAppName,
     );
     final root = Directory(
-      '${workingDirectory.path}${Platform.pathSeparator}$appName',
+      '${workingDirectory.path}${Platform.pathSeparator}$validatedAppName',
     );
 
     if (opts.runFlutterCreate) {
       return _createWithFlutter(
-        appName,
+        validatedAppName,
         root,
         workingDirectory,
         opts,
@@ -142,7 +147,7 @@ class CreateAppCommand implements IKortexCliCommand {
       );
     }
 
-    final files = appScaffoldFiles(appName);
+    final files = appScaffoldFiles(validatedAppName);
     _guard.requireWritable(
       root,
       files.map((file) => file.$1).toList(),
@@ -157,8 +162,37 @@ class CreateAppCommand implements IKortexCliCommand {
     if (opts.runPubGet) {
       _runFlutterPubGet(root);
     }
-    stdout.writeln(KortexCliMessages.appCreated(appName, root.path));
+    stdout.writeln(KortexCliMessages.appCreated(validatedAppName, root.path));
     return KortexExitCodes.success;
+  }
+
+  String _promptForAppName() {
+    final answer = promptReader(KortexCliMessages.promptAppName);
+    if (answer == null || answer.trim().isEmpty) {
+      throw const KortexUsageError(KortexCliMessages.missingAppNameForCreate);
+    }
+    return answer.trim();
+  }
+
+  KortexCliOptions _promptForOptions(KortexCliOptions options) {
+    final org = options.org ?? _promptOptional(KortexCliMessages.promptOrg);
+    final platforms =
+        options.platforms ?? _promptOptional(KortexCliMessages.promptPlatforms);
+    return KortexCliOptions(
+      positional: options.positional,
+      force: options.force,
+      dryRun: options.dryRun,
+      runFlutterCreate: options.runFlutterCreate,
+      runPubGet: options.runPubGet,
+      wireModule: options.wireModule,
+      org: org,
+      platforms: platforms,
+    );
+  }
+
+  String? _promptOptional(String prompt) {
+    final answer = promptReader(prompt)?.trim();
+    return answer == null || answer.isEmpty ? null : answer;
   }
 
   int _createWithFlutter(

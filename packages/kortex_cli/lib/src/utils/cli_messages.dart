@@ -85,7 +85,7 @@ abstract final class KortexCliMessages {
   // create command
   // ---------------------------------------------------------------------------
   static const String createUsage =
-      'kortex create <app_name> [options]     Creates a Flutter project + Kortex structure';
+      'kortex create [app_name] [options]     Creates a Flutter project + Kortex structure';
   static const String createOptionForce =
       '  --force                  Overwrites existing generated files';
   static const String createOptionDryRun =
@@ -108,6 +108,10 @@ abstract final class KortexCliMessages {
 
   static const String missingAppNameForCreate =
       'Missing <app_name> for "create".';
+  static const String promptAppName = 'App name: ';
+  static const String promptOrg = 'Organization (optional): ';
+  static const String promptPlatforms =
+      'Platforms (optional, comma-separated): ';
 
   static String directoryExistsNotEmpty(String appName) =>
       'Directory already exists and is not empty: $appName (use --force to overwrite).';
