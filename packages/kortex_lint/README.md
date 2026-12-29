@@ -11,6 +11,16 @@ plugins:
   kortex_lint: ^0.1.0
 ```
 
+## Recommended preset
+
+To enable all 4 Kortex lint rules at once, include the bundled preset:
+
+```yaml
+include: package:kortex_lint/recommended.yaml
+```
+
+The preset enables: void_kortex_side_effect_in_computed, void_kortex_signal_in_build, void_undisposed_kortex_signal, and equire_i_prefix_for_abstractions.
+
 ## Rules
 
 ### 1. `avoid_kortex_side_effect_in_computed`

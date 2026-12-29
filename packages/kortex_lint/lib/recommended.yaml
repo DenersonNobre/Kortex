@@ -1,0 +1,7 @@
+plugins:
+  kortex_lint:
+    diagnostics:
+      avoid_kortex_side_effect_in_computed: true
+      avoid_kortex_signal_in_build: true
+      avoid_undisposed_kortex_signal: true
+      require_i_prefix_for_abstractions: true
