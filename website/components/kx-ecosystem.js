@@ -23,7 +23,7 @@ class KxEcosystem extends HTMLElement {
         ([name, desc]) => `
           <a class="o-card o-card--link" href="https://pub.dev/packages/${name}" target="_blank" rel="noopener">
             <h3 class="o-card__title">${name}</h3>
-            <p class="o-card__body">${desc}</p>
+            <p class="o-card__body" data-i18n="eco.${name}">${desc}</p>
           </a>
         `,
       )
