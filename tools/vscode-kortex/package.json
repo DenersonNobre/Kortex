@@ -11,16 +11,6 @@
     "Snippets",
     "Other"
   ],
-  "activationEvents": [
-    "onCommand:kortex.createApp",
-    "onCommand:kortex.createModule",
-    "onCommand:kortex.createFeature",
-    "onCommand:kortex.createPage",
-    "onCommand:kortex.createService",
-    "onCommand:kortex.createRepository",
-    "onCommand:kortex.createUsecase",
-    "onCommand:kortex.doctor"
-  ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
