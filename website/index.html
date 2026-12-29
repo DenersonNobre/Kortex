@@ -3,133 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kortex — Feature-First Architecture & Reactive State for Flutter</title>
+  <title>Kortex — Feature-First Architecture &amp; Reactive State for Flutter</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="page">
-  <header class="navbar">
-    <div class="l-container navbar__inner">
-      <a href="#" class="brand">
-        <span class="brand__badge">K</span>
-        <span class="brand__name">Kortex</span>
-      </a>
-      <nav class="navbar__links">
-        <a class="navbar__link" href="#quickstart" data-i18n="nav.quickstart">Quick Start</a>
-        <a class="navbar__link" href="#ecosystem" data-i18n="nav.ecosystem">Ecosystem</a>
-        <a class="navbar__link" href="#examples" data-i18n="nav.examples">Examples</a>
-        <a class="navbar__link" href="https://pub.dev/packages/kortex" target="_blank" rel="noopener">pub.dev</a>
-        <a class="navbar__link" href="https://github.com/DenersonNobre/Kortex" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-      <div class="navbar__actions">
-        <button id="lang-toggle" class="o-btn o-btn--sm o-btn--ghost" type="button" aria-label="Toggle language">PT-BR</button>
-        <button id="theme-toggle" class="o-btn o-btn--sm o-btn--ghost" type="button" aria-label="Toggle theme">☀️</button>
-      </div>
-    </div>
-  </header>
-
+  <kx-navbar></kx-navbar>
   <main>
-    <section class="hero l-container">
-      <div class="o-pill hero__pill" data-i18n="hero.pill">Flutter • Feature-First • Zero Magic</div>
-      <h1 class="hero__title" data-i18n="hero.title">Reactive state & clean architecture for Flutter, without the boilerplate.</h1>
-      <p class="hero__subtitle" data-i18n="hero.subtitle">
-        Explicit scoping, fine-grained signals, modular routing, CLI scaffolding, static lint rules, and VS Code tooling — built as one cohesive ecosystem.
-      </p>
-      <div class="hero__cta">
-        <a class="o-btn o-btn--primary" href="#quickstart" data-i18n="hero.ctaPrimary">Get Started</a>
-        <a class="o-btn o-btn--secondary" href="https://github.com/DenersonNobre/Kortex" target="_blank" rel="noopener" data-i18n="hero.ctaSecondary">View on GitHub</a>
-      </div>
-    </section>
-
-    <section id="quickstart" class="section l-container">
-      <h2 class="section__title" data-i18n="quickstart.title">Quick Start</h2>
-      <div class="l-grid l-grid--2">
-        <div class="o-card">
-          <h3 class="o-card__title" data-i18n="quickstart.cliTitle">1. Scaffold with Kortex CLI</h3>
-          <pre class="o-code"><code>dart pub global activate kortex_cli
-kortex create my_app
-cd my_app
-kortex module orders</code></pre>
-        </div>
-        <div class="o-card">
-          <h3 class="o-card__title" data-i18n="quickstart.pkgTitle">2. Or add the umbrella package</h3>
-          <pre class="o-code"><code>flutter pub add kortex
-flutter pub add --dev kortex_lint</code></pre>
-          <p class="o-card__note" data-i18n="quickstart.pkgNote">Includes all 12 runtime packages + recommended lint rules.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="ecosystem" class="section l-container">
-      <h2 class="section__title" data-i18n="ecosystem.title">Ecosystem</h2>
-      <div class="l-grid l-grid--3">
-        <div class="o-card">
-          <h3 class="o-card__title">kortex_state</h3>
-          <p class="o-card__body" data-i18n="eco.state">Fine-grained signals, computed values, effects, async resources, and explicit KortexScope DI.</p>
-        </div>
-        <div class="o-card">
-          <h3 class="o-card__title">kortex_core</h3>
-          <p class="o-card__body" data-i18n="eco.core">Result, Failures, Mediator, UseCases, Money, Logger, Telemetry, and Sync/Auth ports.</p>
-        </div>
-        <div class="o-card">
-          <h3 class="o-card__title">kortex_router</h3>
-          <p class="o-card__body" data-i18n="eco.router">Typed modular routing with shell navigation and clean module contexts.</p>
-        </div>
-        <div class="o-card">
-          <h3 class="o-card__title">kortex_forms &amp; kortex_widgets</h3>
-          <p class="o-card__body" data-i18n="eco.forms">Reactive form fields, validators, and declarative UI building blocks.</p>
-        </div>
-        <div class="o-card">
-          <h3 class="o-card__title">kortex_rest, sqlite &amp; persist</h3>
-          <p class="o-card__body" data-i18n="eco.data">Resilient HTTP client with circuit breaker, SQLite provider, and persisted signals.</p>
-        </div>
-        <div class="o-card">
-          <h3 class="o-card__title">kortex_cli, lint &amp; VS Code</h3>
-          <p class="o-card__body" data-i18n="eco.tooling">Interactive wizard, doctor checks, 8 analyzer rules with quick fixes, and IDE snippets.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="examples" class="section l-container">
-      <h2 class="section__title" data-i18n="examples.title">Code in Action</h2>
-      <div class="tabs">
-        <button class="tabs__item tabs__item--active" data-tab="signals" type="button">Signals</button>
-        <button class="tabs__item" data-tab="page" type="button">IKortexPage</button>
-        <button class="tabs__item" data-tab="module" type="button">AppModule</button>
-      </div>
-      <div class="o-card code-panel">
-        <pre id="code-signals" class="o-code code-panel__pane code-panel__pane--active"><code>final count = KortexSignal&lt;int&gt;(0);
-final doubled = KortexComputed(() =&gt; count.value * 2);
-
-count.value++;
-print(doubled.value); // 2</code></pre>
-        <pre id="code-page" class="o-code code-panel__pane"><code>class OrdersPage extends IKortexPage&lt;OrdersController&gt; {
-  const OrdersPage({super.key});
-
-  @override
-  Widget buildPage(BuildContext context, OrdersController controller) {
-    return KortexBuilder(
-      builder: (_) =&gt; Text('Total: ${controller.total.value}'),
-    );
-  }
-}</code></pre>
-        <pre id="code-module" class="o-code code-panel__pane"><code>class AppModule extends KortexModule {
-  @override
-  List&lt;KortexProvider&gt; get providers =&gt; [
-    KortexProvider((_) =&gt; AppController()),
-  ];
-}</code></pre>
-      </div>
-    </section>
+    <kx-hero></kx-hero>
+    <kx-quickstart></kx-quickstart>
+    <kx-ecosystem></kx-ecosystem>
+    <kx-examples></kx-examples>
   </main>
+  <kx-footer></kx-footer>
 
-  <footer class="footer l-container">
-    <span class="footer__copy">MIT License • Kortex Ecosystem</span>
-    <div class="footer__links">
-      <a class="footer__link" href="https://pub.dev/packages/kortex" target="_blank" rel="noopener">pub.dev</a>
-      <a class="footer__link" href="https://github.com/DenersonNobre/Kortex" target="_blank" rel="noopener">GitHub</a>
-    </div>
-  </footer>
-
+  <script src="components/kx-navbar.js"></script>
+  <script src="components/kx-hero.js"></script>
+  <script src="components/kx-quickstart.js"></script>
+  <script src="components/kx-ecosystem.js"></script>
+  <script src="components/kx-examples.js"></script>
+  <script src="components/kx-footer.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
