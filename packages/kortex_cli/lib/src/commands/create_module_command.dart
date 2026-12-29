@@ -46,6 +46,9 @@ class CreateModuleCommand implements IKortexCliCommand {
     stdout.writeln(
       '  --force                  Sobrescreve arquivos gerados existentes',
     );
+    stdout.writeln(
+      '  --no-wire                Nao registra automaticamente o modulo no AppModule',
+    );
     stdout.writeln('');
     stdout.writeln('Exemplos:');
     stdout.writeln('  kortex module clientes');
@@ -146,7 +149,59 @@ class CreateModuleCommand implements IKortexCliCommand {
     for (final (relativePath, content) in files) {
       _writer.writeFile(workingDirectory, relativePath, content, force: force);
     }
+
+    if (options?.wireModule ?? true) {
+      _wireModuleInAppModule(
+        workingDirectory,
+        moduleName: moduleName,
+        modulePascal: modulePascal,
+      );
+    }
+
     stdout.writeln('Módulo "$moduleName" criado em $base');
     return KortexExitCodes.success;
+  }
+
+  void _wireModuleInAppModule(
+    Directory workingDirectory, {
+    required String moduleName,
+    required String modulePascal,
+  }) {
+    final sep = Platform.pathSeparator;
+    final appModuleFile = File(
+      '${workingDirectory.path}${sep}lib${sep}app${sep}app_module.dart',
+    );
+    if (!appModuleFile.existsSync()) return;
+
+    var content = appModuleFile.readAsStringSync();
+    final importLine =
+        "import '../modules/$moduleName/${moduleName}_context.dart';";
+    if (!content.contains(importLine)) {
+      final homeImport = "import '../modules/home/home_context.dart';";
+      if (content.contains(homeImport)) {
+        content = content.replaceFirst(homeImport, '$homeImport\n$importLine');
+      } else {
+        content = '$importLine\n$content';
+      }
+    }
+
+    final moduleInstance = 'const ${modulePascal}Module()';
+    if (!content.contains('${modulePascal}Module(')) {
+      final modulesRegex = RegExp(
+        r'(List<IKortexModule>\s+get\s+modules\s*=>\s*\[)([^\]]*)(\];)',
+      );
+      content = content.replaceFirstMapped(modulesRegex, (match) {
+        final prefix = match.group(1)!;
+        final body = match.group(2)!.trim();
+        final suffix = match.group(3)!;
+        if (body.isEmpty) {
+          return '$prefix$moduleInstance$suffix';
+        }
+        final separator = body.endsWith(',') ? ' ' : ', ';
+        return '$prefix$body$separator$moduleInstance$suffix';
+      });
+    }
+
+    appModuleFile.writeAsStringSync(content);
   }
 }

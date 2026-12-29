@@ -15,6 +15,10 @@ import 'features/$featureName/${featureName}_controller.dart';
 import 'features/$featureName/${featureName}_usecases.dart';
 import 'features/$featureName/${featureName}_view.dart';
 
+class ${modulePascal}Module extends k.IKortexModule {
+  const ${modulePascal}Module();
+}
+
 abstract final class ${modulePascal}Context {
   static Widget ${_lowerFirst(featurePascal)}() {
     final repository = const ${entityPascal}Repository();

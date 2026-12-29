@@ -9,6 +9,7 @@ class KortexCliOptions {
     this.dryRun = false,
     this.runFlutterCreate = true,
     this.runPubGet = true,
+    this.wireModule = true,
     this.platforms,
     this.org,
   });
@@ -18,6 +19,7 @@ class KortexCliOptions {
   final bool dryRun;
   final bool runFlutterCreate;
   final bool runPubGet;
+  final bool wireModule;
   final String? platforms;
   final String? org;
 }
@@ -28,6 +30,7 @@ KortexCliOptions parseKortexCliArgs(List<String> args) {
   var dryRun = false;
   var runFlutterCreate = true;
   var runPubGet = true;
+  var wireModule = true;
   String? platforms;
   String? org;
   final positional = <String>[];
@@ -42,6 +45,8 @@ KortexCliOptions parseKortexCliArgs(List<String> args) {
       runFlutterCreate = false;
     } else if (arg == '--no-pub') {
       runPubGet = false;
+    } else if (arg == '--no-wire') {
+      wireModule = false;
     } else if (arg.startsWith('--platforms=')) {
       platforms = _requireValue(
         arg.substring('--platforms='.length),
@@ -68,6 +73,7 @@ KortexCliOptions parseKortexCliArgs(List<String> args) {
     dryRun: dryRun,
     runFlutterCreate: runFlutterCreate,
     runPubGet: runPubGet,
+    wireModule: wireModule,
     platforms: platforms,
     org: org,
   );
