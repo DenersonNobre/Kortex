@@ -27,13 +27,13 @@ class CreateModuleCommand implements IKortexCliCommand {
 
   @override
   String get usage =>
-      'kortex module <module_name> [entity] [--force]  Cria módulo feature-first (base + feature inicial)';
+      'kortex module <module_name> [entity] [opcoes] Cria módulo feature-first (base + feature inicial)';
 
   @override
   void printHelp() {
     stdout.writeln('Uso:');
     stdout.writeln(
-      '  kortex module <module_name> [entity] [--force]  Cria módulo feature-first (base + feature inicial)',
+      '  kortex module <module_name> [entity] [opcoes] Cria módulo feature-first (base + feature inicial)',
     );
     stdout.writeln('');
     stdout.writeln('Argumentos:');
@@ -46,11 +46,15 @@ class CreateModuleCommand implements IKortexCliCommand {
     stdout.writeln(
       '  --force                  Sobrescreve arquivos gerados existentes',
     );
+    stdout.writeln(
+      '  --no-wire                Nao auto-registra o modulo no app_module.dart',
+    );
     stdout.writeln('');
     stdout.writeln('Exemplos:');
     stdout.writeln('  kortex module clientes');
     stdout.writeln('  kortex module clientes cliente');
     stdout.writeln('  kortex module pedidos pedido --force');
+    stdout.writeln('  kortex module clientes --no-wire');
   }
 
   @override
@@ -146,7 +150,135 @@ class CreateModuleCommand implements IKortexCliCommand {
     for (final (relativePath, content) in files) {
       _writer.writeFile(workingDirectory, relativePath, content, force: force);
     }
+
+    final wire = options?.wire ?? true;
+    final dryRun = options?.dryRun ?? false;
+    if (wire && !dryRun) {
+      _wireModuleInAppModule(
+        workingDirectory,
+        moduleName: moduleName,
+        modulePascal: modulePascal,
+      );
+    }
+
     stdout.writeln('Módulo "$moduleName" criado em $base');
     return KortexExitCodes.success;
+  }
+
+  void _wireModuleInAppModule(
+    Directory workingDirectory, {
+    required String moduleName,
+    required String modulePascal,
+  }) {
+    final appModulePath =
+        '${workingDirectory.path}'
+        '${Platform.pathSeparator}lib'
+        '${Platform.pathSeparator}app'
+        '${Platform.pathSeparator}app_module.dart';
+    final appModuleFile = File(appModulePath);
+    if (!appModuleFile.existsSync()) {
+      return;
+    }
+
+    final original = appModuleFile.readAsStringSync();
+    var updated = original;
+
+    final importLine =
+        "import '../modules/$moduleName/${moduleName}_context.dart';";
+    final contextFile = File(
+      '${workingDirectory.path}${Platform.pathSeparator}lib${Platform.pathSeparator}modules${Platform.pathSeparator}$moduleName${Platform.pathSeparator}${moduleName}_context.dart',
+    );
+    final contextSource = contextFile.existsSync()
+        ? contextFile.readAsStringSync()
+        : '';
+    final className = contextSource.contains('class ${modulePascal}Context')
+        ? '${modulePascal}Context'
+        : '${modulePascal}Module';
+    final moduleInstance = '$className()';
+
+    final hasImport = updated.contains(importLine);
+    final hasModule = RegExp(
+      '\\b(?:${RegExp.escape(modulePascal)}Module|${RegExp.escape(modulePascal)}Context)\\s*\\(',
+    ).hasMatch(updated);
+
+    if (!hasImport) {
+      updated = _insertImport(updated, importLine, moduleName);
+    }
+
+    if (!hasModule) {
+      updated = _insertModule(updated, moduleInstance);
+    }
+
+    if (updated != original) {
+      appModuleFile.writeAsStringSync(updated);
+      stdout.writeln(
+        'Modulo "$moduleName" registrado em lib/app/app_module.dart',
+      );
+    }
+  }
+
+  String _insertImport(String content, String importLine, String moduleName) {
+    final importPattern = RegExp(
+      r"^import\s+'../modules/[^']+';\s*$",
+      multiLine: true,
+    );
+    final matches = importPattern.allMatches(content).toList();
+    if (matches.isNotEmpty) {
+      final last = matches.last;
+      return content.replaceRange(last.end, last.end, '\n$importLine');
+    }
+
+    final anyImport = RegExp(r"^import\s+'[^']+';\s*$", multiLine: true);
+    final anyMatches = anyImport.allMatches(content).toList();
+    if (anyMatches.isNotEmpty) {
+      final last = anyMatches.last;
+      return content.replaceRange(last.end, last.end, '\n$importLine');
+    }
+
+    return '$importLine\n$content';
+  }
+
+  String _insertModule(String content, String moduleInstance) {
+    final modulesBlock = RegExp(
+      r'(List<IKortexModule>\s+get\s+modules\s*=>\s*\[)([\s\S]*?)(\];)',
+    );
+    final match = modulesBlock.firstMatch(content);
+    if (match == null) {
+      return content;
+    }
+
+    final prefix = match.group(1)!;
+    final inner = match.group(2) ?? '';
+    final suffix = match.group(3)!;
+
+    if (inner.trim().isEmpty) {
+      return content.replaceRange(
+        match.start,
+        match.end,
+        '$prefix$moduleInstance$suffix',
+      );
+    }
+
+    if (!inner.contains('\n')) {
+      final trimmedRight = inner.trimRight();
+      final needsComma = !trimmedRight.trim().endsWith(',');
+      return content.replaceRange(
+        match.start,
+        match.end,
+        '$prefix$trimmedRight${needsComma ? ',' : ''} $moduleInstance$suffix',
+      );
+    }
+
+    final trimmedRight = inner.trimRight();
+    final needsComma = !trimmedRight.trim().endsWith(',');
+    final indentMatches = RegExp(r'\n(\s*)[^\n\s]').allMatches(inner).toList();
+    final indent = indentMatches.isNotEmpty
+        ? indentMatches.last.group(1)!
+        : '        ';
+    final closingIndentMatch = RegExp(r'\n(\s*)$').firstMatch(inner);
+    final closingIndent = closingIndentMatch?.group(1) ?? '      ';
+    final replacement =
+        '$prefix$trimmedRight${needsComma ? ',' : ''}\n$indent$moduleInstance,\n$closingIndent$suffix';
+    return content.replaceRange(match.start, match.end, replacement);
   }
 }
