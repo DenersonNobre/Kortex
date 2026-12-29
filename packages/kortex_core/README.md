@@ -2,6 +2,6 @@
 
 Core patterns (`IResult`, `IUseCase`), `Money`, `Logger`, `SecretCipher`, `Debouncer`, `AsyncCache`, `AsyncLock`, `StateMachine`, `Specification`, `PageResult`, `UserSession`, and validators — without `http` or `sqflite`.
 
-## Quando usar / Quando NÃO usar
-- **Quando usar**: domínio, casos de uso, `IResult`, `Money`, logging e utilitários compartilhados.
-- **Quando NÃO usar**: não usar `SecretCipher` para segredos críticos em produção (AES-CFB64 sem AEAD/salt).
+## When to use / When NOT to use
+- **When to use**: domain, use cases, `IResult`, `Money`, logging, and shared utilities.
+- **When NOT to use**: do not use `SecretCipher` (deprecated) for critical production secrets (legacy AES-CFB64 without AEAD/salt).
