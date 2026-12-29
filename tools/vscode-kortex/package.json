@@ -1,0 +1,95 @@
+{
+  "name": "kortex-vscode",
+  "displayName": "Kortex for Flutter",
+  "description": "CLI generators, doctor checks, and Dart snippets for the Kortex architecture.",
+  "version": "0.1.0",
+  "publisher": "kortex",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Snippets",
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:kortex.createApp",
+    "onCommand:kortex.createModule",
+    "onCommand:kortex.createFeature",
+    "onCommand:kortex.createPage",
+    "onCommand:kortex.createService",
+    "onCommand:kortex.createRepository",
+    "onCommand:kortex.createUsecase",
+    "onCommand:kortex.doctor"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "kortex.createApp",
+        "title": "Kortex: Create App"
+      },
+      {
+        "command": "kortex.createModule",
+        "title": "Kortex: Create Module"
+      },
+      {
+        "command": "kortex.createFeature",
+        "title": "Kortex: Create Feature"
+      },
+      {
+        "command": "kortex.createPage",
+        "title": "Kortex: Create Page"
+      },
+      {
+        "command": "kortex.createService",
+        "title": "Kortex: Create Service"
+      },
+      {
+        "command": "kortex.createRepository",
+        "title": "Kortex: Create Repository"
+      },
+      {
+        "command": "kortex.createUsecase",
+        "title": "Kortex: Create Usecase"
+      },
+      {
+        "command": "kortex.doctor",
+        "title": "Kortex: Run Doctor"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "kortex.createModule",
+          "when": "explorerResourceIsFolder",
+          "group": "kortex@1"
+        },
+        {
+          "command": "kortex.createFeature",
+          "when": "explorerResourceIsFolder",
+          "group": "kortex@2"
+        },
+        {
+          "command": "kortex.createPage",
+          "when": "explorerResourceIsFolder",
+          "group": "kortex@3"
+        }
+      ]
+    },
+    "snippets": [
+      {
+        "language": "dart",
+        "path": "./snippets/kortex.code-snippets"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}

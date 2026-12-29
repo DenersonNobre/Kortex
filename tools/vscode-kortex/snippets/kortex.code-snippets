@@ -1,0 +1,30 @@
+{
+  "Kortex Signal": {
+    "prefix": "ksignal",
+    "body": [
+      "final ${1:count} = KortexSignal<${2:int}>(${3:0});"
+    ],
+    "description": "Creates a KortexSignal"
+  },
+  "Kortex Computed": {
+    "prefix": "kcomputed",
+    "body": [
+      "final ${1:doubled} = KortexComputed(() => ${2:count}.value * 2);"
+    ],
+    "description": "Creates a KortexComputed"
+  },
+  "Kortex Page": {
+    "prefix": "kpage",
+    "body": [
+      "class ${1:Home}Page extends IKortexPage<${2:HomeController}> {",
+      "  const ${1:Home}Page({super.key});",
+      "",
+      "  @override",
+      "  Widget buildPage(BuildContext context, ${2:HomeController} controller) {",
+      "    return ${3:const Placeholder()};",
+      "  }",
+      "}"
+    ],
+    "description": "Creates an IKortexPage"
+  }
+}
