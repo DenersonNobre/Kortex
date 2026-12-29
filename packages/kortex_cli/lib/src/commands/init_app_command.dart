@@ -43,7 +43,9 @@ class InitAppCommand implements IKortexCliCommand {
     stdout.writeln(
       '  --dry-run                Exibe os arquivos sem gravar em disco',
     );
-    stdout.writeln('  --no-pub                 Pula `flutter pub get` ao final');
+    stdout.writeln(
+      '  --no-pub                 Pula `flutter pub get` ao final',
+    );
     stdout.writeln('');
     stdout.writeln('Exemplos:');
     stdout.writeln('  kortex init');

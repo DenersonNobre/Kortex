@@ -35,7 +35,9 @@ class CreatePageCommand implements IKortexCliCommand {
     stdout.writeln('');
     stdout.writeln('Argumentos:');
     stdout.writeln('  module_name              Nome do modulo');
-    stdout.writeln('  page_name                Nome da pagina/feature (snake_case)');
+    stdout.writeln(
+      '  page_name                Nome da pagina/feature (snake_case)',
+    );
     stdout.writeln(
       '  entity                   Nome da entidade (opcional; default: singular de module_name)',
     );

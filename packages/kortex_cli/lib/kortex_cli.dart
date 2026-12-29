@@ -129,8 +129,12 @@ void _printUsage(Iterable<IKortexCliCommand> commands) {
   for (final cmd in commands) {
     stdout.writeln('  ${cmd.usage}');
   }
-  stdout.writeln('  kortex help [comando]                 Exibe ajuda geral ou de um comando');
-  stdout.writeln('  kortex --version                      Exibe a versao do CLI');
+  stdout.writeln(
+    '  kortex help [comando]                 Exibe ajuda geral ou de um comando',
+  );
+  stdout.writeln(
+    '  kortex --version                      Exibe a versao do CLI',
+  );
   stdout.writeln('');
   stdout.writeln('Opcoes:');
   stdout.writeln(

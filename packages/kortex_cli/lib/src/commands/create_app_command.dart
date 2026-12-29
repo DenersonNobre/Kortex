@@ -112,10 +112,10 @@ class CreateAppCommand implements IKortexCliCommand {
     stdout.writeln(
       '  --org=<org>              Organizacao passada ao `flutter create`',
     );
+    stdout.writeln('  --no-flutter-create      Pula `flutter create`');
     stdout.writeln(
-      '  --no-flutter-create      Pula `flutter create`',
+      '  --no-pub                 Pula `flutter pub get` ao final',
     );
-    stdout.writeln('  --no-pub                 Pula `flutter pub get` ao final');
     stdout.writeln('');
     stdout.writeln('Exemplos:');
     stdout.writeln('  kortex create meu_app');
