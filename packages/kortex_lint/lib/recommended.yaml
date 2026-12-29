@@ -5,3 +5,5 @@ plugins:
       avoid_kortex_signal_in_build: true
       avoid_undisposed_kortex_signal: true
       require_i_prefix_for_abstractions: true
+      kortex_no_flutter_in_domain: true
+      kortex_use_signal_value: true
