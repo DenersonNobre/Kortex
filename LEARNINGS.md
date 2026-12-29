@@ -394,3 +394,6 @@
 - **Causa**: constraints diretas incompatíveis para a mesma dependência durante a resolução do workspace.
 - **Correção**: alinhar a constraint do exemplo para `^0.3.0` e regenerar seu lockfile com o Flutter SDK Puro `v3-47-6` fixado no monorepo.
 - **Evidência**: com Flutter Puro `v3-47-6`, `flutter pub get` no exemplo resolveu `kortex 0.3.0` e `kortex_router 0.1.1`; `flutter pub get` na raiz terminou com `Got dependencies!` e resolveu o exemplo no workspace.
+# Aprendizado do CLI interativo
+
+- Quando um comando CLI passa a solicitar entrada, injete um leitor no entrypoint para manter testes determinísticos e preservar o caminho de argumentos explícitos sem prompts.
