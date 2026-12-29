@@ -3,7 +3,9 @@ import 'package:analysis_server_plugin/registry.dart';
 import 'package:kortex_lint/src/rules/avoid_kortex_side_effect_in_computed.dart';
 import 'package:kortex_lint/src/rules/avoid_kortex_signal_in_build.dart';
 import 'package:kortex_lint/src/rules/avoid_undisposed_kortex_signal.dart';
+import 'package:kortex_lint/src/rules/kortex_dispose_effect.dart';
 import 'package:kortex_lint/src/rules/kortex_no_flutter_in_domain.dart';
+import 'package:kortex_lint/src/rules/kortex_no_global_locator.dart';
 import 'package:kortex_lint/src/rules/kortex_use_signal_value.dart';
 import 'package:kortex_lint/src/rules/require_i_prefix_for_abstractions.dart';
 
@@ -23,5 +25,7 @@ class KortexLintPlugin extends Plugin {
     registry.registerWarningRule(RequireIPrefixForAbstractions());
     registry.registerWarningRule(KortexNoFlutterInDomain());
     registry.registerWarningRule(KortexUseSignalValue());
+    registry.registerWarningRule(KortexDisposeEffect());
+    registry.registerWarningRule(KortexNoGlobalLocator());
   }
 }

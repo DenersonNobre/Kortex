@@ -7,3 +7,5 @@ plugins:
       require_i_prefix_for_abstractions: true
       kortex_no_flutter_in_domain: true
       kortex_use_signal_value: true
+      kortex_dispose_effect: true
+      kortex_no_global_locator: true
