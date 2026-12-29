@@ -2,6 +2,7 @@ class KxHero extends HTMLElement {
   connectedCallback() {
     this.innerHTML = `
       <section class="hero l-container">
+        <img class="hero__logo" src="assets/kortex_logo.png" alt="Kortex" />
         <div class="o-pill hero__pill" data-i18n="hero.pill">Flutter • Feature-First • Zero Magic</div>
         <h1 class="hero__title" data-i18n="hero.title">Reactive state &amp; clean architecture for Flutter, without the boilerplate.</h1>
         <p class="hero__subtitle" data-i18n="hero.subtitle">

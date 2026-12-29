@@ -1,21 +1,21 @@
 :root {
-  --bg: #0b0f17;
-  --surface: #121826;
-  --border: #232d42;
-  --text: #e6edf7;
-  --muted: #93a4bf;
-  --accent: #3b82f6;
-  --accent-2: #22d3ee;
+  --bg: #160e0a;
+  --surface: #221610;
+  --border: #3b261c;
+  --text: #fdf4ec;
+  --muted: #cbb4a3;
+  --accent: #e07a47;
+  --accent-2: #f4b183;
 }
 
 [data-theme="light"] {
-  --bg: #f8fafc;
+  --bg: #fffaf5;
   --surface: #ffffff;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --muted: #475569;
-  --accent: #2563eb;
-  --accent-2: #0891b2;
+  --border: #ead8c8;
+  --text: #2a1810;
+  --muted: #6b4c3b;
+  --accent: #c95d2b;
+  --accent-2: #e07a47;
 }
 
 * {
@@ -198,15 +198,21 @@
   text-decoration: none;
 }
 
-.brand__badge {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
+.brand__logo {
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
-  font-weight: 800;
+  object-fit: cover;
+}
+
+.hero__logo {
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  object-fit: cover;
+  margin: 0 auto 20px;
+  display: block;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
 .hero {

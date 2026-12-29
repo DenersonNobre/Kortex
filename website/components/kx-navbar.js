@@ -4,7 +4,7 @@ class KxNavbar extends HTMLElement {
       <header class="navbar">
         <div class="l-container navbar__inner">
           <a href="#" class="brand">
-            <span class="brand__badge">K</span>
+            <img class="brand__logo" src="assets/kortex_logo.png" alt="Kortex logo" />
             <span class="brand__name">Kortex</span>
           </a>
           <nav class="navbar__links">
